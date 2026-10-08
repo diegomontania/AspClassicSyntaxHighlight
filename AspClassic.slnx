@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AspClassic.Core.Tests/AspClassic.Core.Tests.csproj" />
+  <Project Path="AspClassic.Core/AspClassic.Core.csproj" />
+</Solution>

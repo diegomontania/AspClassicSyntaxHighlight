@@ -1,0 +1,213 @@
+using AspClassic.Core.Model;
+using AspClassic.Core.Structure;
+using Xunit;
+
+namespace AspClassic.Core.Tests
+{
+    public class StructureBuilderTests
+    {
+        private static Region[] Regions(string src)
+        {
+            return AspParser.Parse(src).Regions.OrderBy(r => r.Start).ThenBy(r => r.End).ToArray();
+        }
+
+        private static void AssertRegions(string src, params (BlockKind kind, int startLine, int endLine)[] expected)
+        {
+            var actual = Regions(src);
+            Assert.Equal(expected.Length, actual.Length);
+            for (int i = 0; i < expected.Length; i++)
+            {
+                Assert.Equal(expected[i].kind, actual[i].Kind);
+                Assert.Equal(expected[i].startLine, actual[i].StartLine);
+                Assert.Equal(expected[i].endLine, actual[i].EndLine);
+            }
+        }
+
+        // 6.2 item 1: If de uma linha não abre bloco
+
+        [Fact]
+        public void IfUmaLinha_NaoAbreBloco()
+        {
+            AssertRegions("<% If a Then b\nEnd If %>");
+            AssertRegions("<% If a Then b Else c\nEnd If %>");
+            AssertRegions("<% If a Then b : c\nEnd If %>");
+        }
+
+        [Fact]
+        public void IfComComentarioAposThen_AbreBloco()
+        {
+            AssertRegions("<% If a Then ' c\nEnd If %>", (BlockKind.If, 1, 2));
+        }
+
+        [Fact]
+        public void IfComBloco_AbreEFecha()
+        {
+            AssertRegions("<% If a Then\nb = 1\nEnd If %>", (BlockKind.If, 1, 3));
+        }
+
+        // 6.2 item 2: continuação de linha mantém a linha lógica
+
+        [Fact]
+        public void Continuacao_IfUmaLinha()
+        {
+            AssertRegions("<% If a Then _\nb\nEnd If %>");
+        }
+
+        [Fact]
+        public void Continuacao_AbreBloco()
+        {
+            AssertRegions("<% If a Then _\n' c\nEnd If %>", (BlockKind.If, 1, 3));
+        }
+
+        // 6.2 item 4: Exit não abre nem fecha
+
+        [Fact]
+        public void Exit_NaoAbreNemFecha()
+        {
+            AssertRegions("<% Sub S\nExit Sub\nEnd Sub %>", (BlockKind.Sub, 1, 3));
+        }
+
+        // 6.2 item 5: Else If (duas palavras) aninha; ElseIf não
+
+        [Fact]
+        public void ElseIf_MesmoBloco()
+        {
+            AssertRegions("<% If a Then\nElseIf b Then\nEnd If %>", (BlockKind.If, 1, 3));
+        }
+
+        [Fact]
+        public void ElseIfSeparado_AbreAninhado()
+        {
+            AssertRegions("<% If a Then\nElse If b Then\nEnd If\nEnd If %>",
+                (BlockKind.If, 1, 4), (BlockKind.If, 2, 3));
+        }
+
+        // 6.2 item 6: palavra-chave em string ou comentário é ignorada
+
+        [Fact]
+        public void KeywordEmStringOuComentario_Ignorada()
+        {
+            AssertRegions("<% Sub S\ns = \"Next\"\n' End Sub\nREM End Sub\nEnd Sub %>", (BlockKind.Sub, 1, 5));
+        }
+
+        // 6.2 item 7 / R2: blocos atravessam segmentos <% %>
+
+        [Fact]
+        public void BlocoAtravessaSegmentos()
+        {
+            AssertRegions("<% If x Then %>\n<p>html</p>\n<% End If %>", (BlockKind.If, 1, 3));
+        }
+
+        // R4: <% vale dentro de comentário HTML
+
+        [Fact]
+        public void AspDentroDeComentarioHtml()
+        {
+            AssertRegions("<!-- <% If x Then %> -->\n<% End If %>", (BlockKind.If, 1, 2));
+        }
+
+        // R6: script de servidor e de cliente
+
+        [Fact]
+        public void ScriptServer_BlocosReconhecidos()
+        {
+            AssertRegions("<script runat=\"server\">\nIf x Then\nEnd If\n</script>", (BlockKind.If, 2, 3));
+        }
+
+        [Fact]
+        public void ScriptClienteJs_BlocosIgnorados()
+        {
+            AssertRegions("<script>\nIf x Then\nEnd If\n</script>");
+        }
+
+        // Identificador após '.' não fecha bloco (rs.End)
+
+        [Fact]
+        public void MetodoAposPonto_NaoFechaBloco()
+        {
+            AssertRegions("<% Sub S\nrs.End\nEnd Sub %>", (BlockKind.Sub, 1, 3));
+        }
+
+        // Do While / Loop While / While-Wend
+
+        [Fact]
+        public void DoWhile_NaoAbreWhile()
+        {
+            AssertRegions("<% Do While cond\nLoop %>", (BlockKind.Do, 1, 2));
+        }
+
+        [Fact]
+        public void LoopWhile_FechaDo()
+        {
+            AssertRegions("<% Do\nLoop While cond %>", (BlockKind.Do, 1, 2));
+        }
+
+        [Fact]
+        public void WhileWend()
+        {
+            AssertRegions("<% While cond\nWend %>", (BlockKind.While, 1, 2));
+        }
+
+        // Next com variável; For Each
+
+        [Fact]
+        public void NextComVariavel_FechaFor()
+        {
+            AssertRegions("<% For i = 1 To 3\nNext i %>", (BlockKind.For, 1, 2));
+        }
+
+        [Fact]
+        public void ForEach()
+        {
+            AssertRegions("<% For Each x In coll\nNext %>", (BlockKind.For, 1, 2));
+        }
+
+        // Enum
+
+        [Fact]
+        public void Enum_AbreEFecha()
+        {
+            AssertRegions("<% Enum E\nA = 1\nEnd Enum %>", (BlockKind.Enum, 1, 3));
+        }
+
+        // Case-insensitive
+
+        [Fact]
+        public void CaseInsensitive()
+        {
+            AssertRegions("<% IF x THEN\nEND IF %>", (BlockKind.If, 1, 2));
+        }
+
+        // R8: recuperação de erro
+
+        [Fact]
+        public void FechadorOrfao_Ignorado()
+        {
+            AssertRegions("<% End If %>");
+        }
+
+        [Fact]
+        public void FechadorMaisProfundo_DescartaIntermediarios()
+        {
+            AssertRegions("<% If a Then\nFor i = 1 To 3\nEnd If %>", (BlockKind.If, 1, 3));
+        }
+
+        [Fact]
+        public void AbridorSemFechador_NaoGeraRegiao()
+        {
+            AssertRegions("<% If x Then\nb = 1 %>");
+        }
+
+        [Fact]
+        public void AspNaoFechado_NaoLanca()
+        {
+            AssertRegions("<% If x Then");
+        }
+
+        [Fact]
+        public void Vazio_SemRegioes()
+        {
+            AssertRegions("");
+        }
+    }
+}
