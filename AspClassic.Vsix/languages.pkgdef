@@ -1,0 +1,8 @@
+; Registra o repositório TextMate com as gramáticas da extensão.
+; A associação de extensão vem de "fileTypes" dentro do arquivo .tmLanguage.
+[$RootKey$\TextMate\Repositories]
+"AspClassic"="$PackageFolder$\Grammars"
+
+; language-configuration (comentários, pares de colchetes, aspas)
+[$RootKey$\TextMate\LanguageConfiguration\GrammarMapping]
+"text.html.asp"="$PackageFolder$\Grammars\asp.configuration.json"

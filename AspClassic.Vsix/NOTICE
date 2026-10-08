@@ -1,0 +1,13 @@
+ASP Classic Syntax Highlight
+
+This extension includes third-party code and data under the MIT License.
+
+Grammars and language configuration:
+- asp.html.tmLanguage.json and asp.configuration.json are derived from
+  zbecknell/asp-classic-support (https://github.com/zbecknell/asp-classic-support),
+  which derives its ASP syntax from the "Classic ASP Syntaxes and Snippets"
+  extension by Jintae Joo (https://github.com/jtjoo/vscode-classic-asp-extension),
+  converted from the TextMate ASP bundle (c) Microsoft Corporation.
+- The grammar includes "text.html.basic" patterns from the VS Code HTML grammar.
+
+MIT license texts: see the Licenses/ folder.
