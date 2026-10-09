@@ -11,3 +11,12 @@ Grammars and language configuration:
 - The grammar includes "text.html.basic" patterns from the VS Code HTML grammar.
 
 MIT license texts: see the Licenses/ folder.
+
+Definitions data (VBScript built-ins, ASP objects, keywords):
+- zbecknell/asp-classic-support (MIT) - definitions/__functions.asp, __objects.asp,
+  src/definitions/keywords.json, operators.json
+  Copyright (c) 2021 Zachary Becknell
+- Serpen/VBS-VSCode (MIT) - lineage of the definitions
+  Copyright (c) 2020 Serpen
+ASP intrinsics authored for this extension (Server/Session/Application/
+ObjectContext/ASPError) - no external source.

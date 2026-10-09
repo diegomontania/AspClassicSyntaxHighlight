@@ -1,0 +1,3680 @@
+{
+  "entries": [
+    {
+      "name": "Abs",
+      "kind": "function",
+      "signature": "Function Abs(expr) \u0027 As Integer",
+      "summary": "Returns the absolute value of a number.",
+      "parameters": [
+        {
+          "name": "expr",
+          "doc": "Any valid numeric expression."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Array",
+      "kind": "function",
+      "signature": "Function Array(arglist)",
+      "summary": "Returns a Variant containing an array.",
+      "parameters": [
+        {
+          "name": "arglist",
+          "doc": "arglist argument is a comma-delimited list of values that are assigned to the elements of an array"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Asc",
+      "kind": "function",
+      "signature": "Function Asc(char)",
+      "summary": "Returns the unicode code of a character.",
+      "parameters": [
+        {
+          "name": "char",
+          "doc": "The character to get the code for. If a string is used, the code for the first character is given."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "AscB",
+      "kind": "function",
+      "signature": "Function AscB(char)",
+      "summary": "Returns the ANSI character code corresponding to the first letter in a string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "AscW",
+      "kind": "function",
+      "signature": "Function AscW(char)",
+      "summary": "Function that returns the Unicode (wide) character code that represents a specific Unicode character.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Atn",
+      "kind": "function",
+      "signature": "Function Atn(number)",
+      "summary": "Returns the arctangent of a number.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CBool",
+      "kind": "function",
+      "signature": "Function CBool(expr) \u0027 As Boolean",
+      "summary": "Returns an expression that has been converted to a Variant of subtype Boolean.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CByte",
+      "kind": "function",
+      "signature": "Function CByte(expr) \u0027 As Byte",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CCur",
+      "kind": "function",
+      "signature": "Function CCur(expr) \u0027 As Currency",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CDate",
+      "kind": "function",
+      "signature": "Function CDate(expr) \u0027 As Date",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CDbl",
+      "kind": "function",
+      "signature": "Function CDbl(expr) \u0027 As Double",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Chr",
+      "kind": "function",
+      "signature": "Function Chr(charcode)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "ChrB",
+      "kind": "function",
+      "signature": "Function ChrB(charcode)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "ChrW",
+      "kind": "function",
+      "signature": "Function ChrW(charcode)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CInt",
+      "kind": "function",
+      "signature": "Function CInt(expr) \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CLng",
+      "kind": "function",
+      "signature": "Function CLng(expr) \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Cos",
+      "kind": "function",
+      "signature": "Function Cos(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CreateObject",
+      "kind": "function",
+      "signature": "Function CreateObject(classname)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CreateObject",
+      "kind": "function",
+      "signature": "Function CreateObject(classname, location)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CSng",
+      "kind": "function",
+      "signature": "Function CSng(expr) \u0027 As Single",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "CStr",
+      "kind": "function",
+      "signature": "Function CStr(expr) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Date",
+      "kind": "function",
+      "signature": "Function Date()",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "DateAdd",
+      "kind": "function",
+      "signature": "Function DateAdd(interval, number, date)",
+      "summary": "Returns a date to which a specified time interval has been added.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval you want to add"
+        },
+        {
+          "name": "number",
+          "doc": "Numeric expression that is the number of interval you want to add. The numeric expression can either be positive, for dates in the future, or negative, for dates in the past."
+        },
+        {
+          "name": "date",
+          "doc": "Variant or literal representing the date to which interval is added."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DateDiff",
+      "kind": "function",
+      "signature": "Function DateDiff(interval, date1, date2)",
+      "summary": "Returns the number of intervals between two dates.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval you want to use to calculate the differences between date1 and date2"
+        },
+        {
+          "name": "date1",
+          "doc": "Date expressions. Two dates you want to use in the calculation."
+        },
+        {
+          "name": "date2",
+          "doc": "Date expressions. Two dates you want to use in the calculation."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DateDiff",
+      "kind": "function",
+      "signature": "Function DateDiff(interval, date1, date2, firstdayofweek)",
+      "summary": "Returns the number of intervals between two dates.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval you want to use to calculate the differences between date1 and date2"
+        },
+        {
+          "name": "date1",
+          "doc": "Date expressions. Two dates you want to use in the calculation."
+        },
+        {
+          "name": "date2",
+          "doc": "Date expressions. Two dates you want to use in the calculation."
+        },
+        {
+          "name": "firstdayofweek",
+          "doc": "Constant that specifies the day of the week. If not specified, Sunday is assumed"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DateDiff",
+      "kind": "function",
+      "signature": "Function DateDiff(interval, date1, date2, firstdayofweek, firstweekofyear)",
+      "summary": "Returns the number of intervals between two dates.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval you want to use to calculate the differences between date1 and date2"
+        },
+        {
+          "name": "date1",
+          "doc": "Date expressions. Two dates you want to use in the calculation."
+        },
+        {
+          "name": "date2",
+          "doc": "Date expressions. Two dates you want to use in the calculation."
+        },
+        {
+          "name": "firstdayofweek",
+          "doc": "Constant that specifies the day of the week. If not specified, Sunday is assumed"
+        },
+        {
+          "name": "firstweekofyear",
+          "doc": "Constant that specifies the first week of the year. If not specified, the first week is assumed to be the week in which January 1 occurs"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DatePart",
+      "kind": "function",
+      "signature": "Function DatePart(interval, date)",
+      "summary": "Returns the specified part of a given date.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval of time you want to return"
+        },
+        {
+          "name": "date",
+          "doc": "Date expression you want to evaluate"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DatePart",
+      "kind": "function",
+      "signature": "Function DatePart(interval, date, firstdayofweek)",
+      "summary": "Returns the specified part of a given date.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval of time you want to return"
+        },
+        {
+          "name": "date",
+          "doc": "Date expression you want to evaluate"
+        },
+        {
+          "name": "firstdayofweek",
+          "doc": "Constant that specifies the day of the week. If not specified, Sunday is assumed"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DatePart",
+      "kind": "function",
+      "signature": "Function DatePart(interval, date, firstdayofweek, firstweekofyear)",
+      "summary": "Returns the specified part of a given date.",
+      "parameters": [
+        {
+          "name": "interval",
+          "doc": "String expression that is the interval of time you want to return"
+        },
+        {
+          "name": "date",
+          "doc": "Date expression you want to evaluate"
+        },
+        {
+          "name": "firstdayofweek",
+          "doc": "Constant that specifies the day of the week. If not specified, Sunday is assumed"
+        },
+        {
+          "name": "firstweekofyear",
+          "doc": "Constant that specifies the first week of the year. If not specified, the first week is assumed to be the week in which January 1 occurs"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DateSerial",
+      "kind": "function",
+      "signature": "Function DateSerial(year, month, day)",
+      "summary": "Returns a Variant of subtype Date for a specified year, month, and day.",
+      "parameters": [
+        {
+          "name": "year",
+          "doc": "Number between 100 and 9999, inclusive, or a numeric expression."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "DateValue",
+      "kind": "function",
+      "signature": "Function DateValue(date)",
+      "summary": "Returns a Variant of subtype Date.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Day",
+      "kind": "function",
+      "signature": "Function Day(date)",
+      "summary": "Returns a whole number between 1 and 31, inclusive, representing the day of the month.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Escape",
+      "kind": "function",
+      "signature": "Function Escape(str) \u0027 As String",
+      "summary": "Returns",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Eval",
+      "kind": "function",
+      "signature": "Function Eval(expr)",
+      "summary": "Evaluates an expression and returns the result.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Exp",
+      "kind": "function",
+      "signature": "Function Exp(number)",
+      "summary": "Returns e (the base of natural logarithms) raised to a power.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Filter",
+      "kind": "function",
+      "signature": "Function Filter(InputStrings, Value)",
+      "summary": "Returns a zero-based array containing a subset of a string array based on a specified filter criteria.",
+      "parameters": [
+        {
+          "name": "InputStrings",
+          "doc": "One-dimensional array of strings to be searched."
+        },
+        {
+          "name": "Value",
+          "doc": "String to search for."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Filter",
+      "kind": "function",
+      "signature": "Function Filter(InputStrings, Value, Include)",
+      "summary": "Returns a zero-based array containing a subset of a string array based on a specified filter criteria.",
+      "parameters": [
+        {
+          "name": "InputStrings",
+          "doc": "One-dimensional array of strings to be searched."
+        },
+        {
+          "name": "Value",
+          "doc": "String to search for."
+        },
+        {
+          "name": "Include",
+          "doc": "Boolean value indicating whether to return substrings that include or exclude Value. If Include is True, Filter returns the subset of the array that contains Value as a substring. If Include is False, Filter returns the subset of the array that does not contain Value as a substring."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Filter",
+      "kind": "function",
+      "signature": "Function Filter(InputStrings, Value, Include, Compare)",
+      "summary": "Returns a zero-based array containing a subset of a string array based on a specified filter criteria.",
+      "parameters": [
+        {
+          "name": "InputStrings",
+          "doc": "One-dimensional array of strings to be searched."
+        },
+        {
+          "name": "Value",
+          "doc": "String to search for."
+        },
+        {
+          "name": "Include",
+          "doc": "Boolean value indicating whether to return substrings that include or exclude Value. If Include is True, Filter returns the subset of the array that contains Value as a substring. If Include is False, Filter returns the subset of the array that does not contain Value as a substring."
+        },
+        {
+          "name": "Compare",
+          "doc": "Numeric value indicating the kind of string comparison to use"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Fix",
+      "kind": "function",
+      "signature": "Function Fix(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatCurrency",
+      "kind": "function",
+      "signature": "Function FormatCurrency(Expression) \u0027 As String",
+      "summary": "Returns an expression formatted as a currency value using the currency symbol defined in the system control panel.",
+      "parameters": [
+        {
+          "name": "Expression",
+          "doc": "Expression to be formatted."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "FormatCurrency",
+      "kind": "function",
+      "signature": "Function FormatCurrency(Expression, NumDigitsAfterDecimal) \u0027 As String",
+      "summary": "Returns an expression formatted as a currency value using the currency symbol defined in the system control panel.",
+      "parameters": [
+        {
+          "name": "Expression",
+          "doc": "Expression to be formatted."
+        },
+        {
+          "name": "NumDigitsAfterDecimal",
+          "doc": "Numeric value indicating how many places to the right of the decimal are displayed. Default value is -1, which indicates that the computer\u0027s regional settings are used"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "FormatCurrency",
+      "kind": "function",
+      "signature": "Function FormatCurrency(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit) \u0027 As String",
+      "summary": "Returns an expression formatted as a currency value using the currency symbol defined in the system control panel.",
+      "parameters": [
+        {
+          "name": "Expression",
+          "doc": "Expression to be formatted."
+        },
+        {
+          "name": "NumDigitsAfterDecimal",
+          "doc": "Numeric value indicating how many places to the right of the decimal are displayed. Default value is -1, which indicates that the computer\u0027s regional settings are used"
+        },
+        {
+          "name": "IncludeLeadingDigit",
+          "doc": "Tristate constant that indicates whether or not a leading zero is displayed for fractional values"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "FormatCurrency",
+      "kind": "function",
+      "signature": "Function FormatCurrency(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers) \u0027 As String",
+      "summary": "Returns an expression formatted as a currency value using the currency symbol defined in the system control panel.",
+      "parameters": [
+        {
+          "name": "Expression",
+          "doc": "Expression to be formatted."
+        },
+        {
+          "name": "NumDigitsAfterDecimal",
+          "doc": "Numeric value indicating how many places to the right of the decimal are displayed. Default value is -1, which indicates that the computer\u0027s regional settings are used"
+        },
+        {
+          "name": "IncludeLeadingDigit",
+          "doc": "Tristate constant that indicates whether or not a leading zero is displayed for fractional values"
+        },
+        {
+          "name": "UseParensForNegativeNumbers",
+          "doc": "Tristate constant that indicates whether or not to place negative values within parentheses"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "FormatCurrency",
+      "kind": "function",
+      "signature": "Function FormatCurrency(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits) \u0027 As String",
+      "summary": "Returns an expression formatted as a currency value using the currency symbol defined in the system control panel.",
+      "parameters": [
+        {
+          "name": "Expression",
+          "doc": "Expression to be formatted."
+        },
+        {
+          "name": "NumDigitsAfterDecimal",
+          "doc": "Numeric value indicating how many places to the right of the decimal are displayed. Default value is -1, which indicates that the computer\u0027s regional settings are used"
+        },
+        {
+          "name": "IncludeLeadingDigit",
+          "doc": "Tristate constant that indicates whether or not a leading zero is displayed for fractional values"
+        },
+        {
+          "name": "UseParensForNegativeNumbers",
+          "doc": "Tristate constant that indicates whether or not to place negative values within parentheses"
+        },
+        {
+          "name": "GroupDigits",
+          "doc": "Tristate constant that indicates whether or not numbers are grouped using the group delimiter specified in the computer\u0027s regional settings"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "FormatDateTime",
+      "kind": "function",
+      "signature": "Function FormatDateTime(Date) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatDateTime",
+      "kind": "function",
+      "signature": "Function FormatDateTime(Date, NamedFormat) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatNumber",
+      "kind": "function",
+      "signature": "Function FormatNumber(Expression) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatNumber",
+      "kind": "function",
+      "signature": "Function FormatNumber(Expression, NumDigitsAfterDecimal) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatNumber",
+      "kind": "function",
+      "signature": "Function FormatNumber(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatNumber",
+      "kind": "function",
+      "signature": "Function FormatNumber(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatNumber",
+      "kind": "function",
+      "signature": "Function FormatNumber(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatPercent",
+      "kind": "function",
+      "signature": "Function FormatPercent(Expression) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatPercent",
+      "kind": "function",
+      "signature": "Function FormatPercent(Expression, NumDigitsAfterDecimal) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatPercent",
+      "kind": "function",
+      "signature": "Function FormatPercent(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatPercent",
+      "kind": "function",
+      "signature": "Function FormatPercent(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "FormatPercent",
+      "kind": "function",
+      "signature": "Function FormatPercent(Expression, NumDigitsAfterDecimal, IncludeLeadingDigit, UseParensForNegativeNumbers, GroupDigits) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "GetLocale",
+      "kind": "function",
+      "signature": "Function GetLocale() \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "GetObject",
+      "kind": "function",
+      "signature": "Function GetObject(pathname) \u0027 As Object",
+      "summary": "?",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "GetObject",
+      "kind": "function",
+      "signature": "Function GetObject(pathname, classname) \u0027 As Object",
+      "summary": "?",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "GetRef",
+      "kind": "function",
+      "signature": "Function GetRef(procname)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "GetUILanguage",
+      "kind": "function",
+      "signature": "Function GetUILanguage() \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Hex",
+      "kind": "function",
+      "signature": "Function Hex(number) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Hour",
+      "kind": "function",
+      "signature": "Function Hour(time) \u0027 As Integer",
+      "summary": "Returns a whole number between 0 and 23, inclusive, representing the hour of the day.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InputBox",
+      "kind": "function",
+      "signature": "Function InputBox(prompt)",
+      "summary": "Displays a prompt in a dialog box, waits for the user to input text or click a button, and returns the contents of the text box.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InputBox",
+      "kind": "function",
+      "signature": "Function InputBox(prompt, title)",
+      "summary": "Displays a prompt in a dialog box, waits for the user to input text or click a button, and returns the contents of the text box.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InputBox",
+      "kind": "function",
+      "signature": "Function InputBox(prompt, title, default)",
+      "summary": "Displays a prompt in a dialog box, waits for the user to input text or click a button, and returns the contents of the text box.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InputBox",
+      "kind": "function",
+      "signature": "Function InputBox(prompt, title, default, xpos)",
+      "summary": "Displays a prompt in a dialog box, waits for the user to input text or click a button, and returns the contents of the text box.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InputBox",
+      "kind": "function",
+      "signature": "Function InputBox(prompt, title, default, xpos, ypos)",
+      "summary": "Displays a prompt in a dialog box, waits for the user to input text or click a button, and returns the contents of the text box.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InputBox",
+      "kind": "function",
+      "signature": "Function InputBox(prompt, title, default, xpos, ypos, helpfile, context)",
+      "summary": "Displays a prompt in a dialog box, waits for the user to input text or click a button, and returns the contents of the text box.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStr",
+      "kind": "function",
+      "signature": "Function InStr(string1, string2) \u0027 As Long",
+      "summary": "[Returns the position of the first occurrence of one string within another.](https://www.w3schools.com/asp/func_instr.asp)",
+      "parameters": [
+        {
+          "name": "string1",
+          "doc": "The string to be searched"
+        },
+        {
+          "name": "string2",
+          "doc": "The string expression to search for"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "InStr",
+      "kind": "function",
+      "signature": "Function InStr(start, string1, string2) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [
+        {
+          "name": "start",
+          "doc": "Specifies the starting position for search"
+        },
+        {
+          "name": "string1",
+          "doc": "The string to be searched"
+        },
+        {
+          "name": "string2",
+          "doc": "The string expression to search for"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "InStr",
+      "kind": "function",
+      "signature": "Function InStr(string1, string2, compare) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [
+        {
+          "name": "string1",
+          "doc": "The string to be searched"
+        },
+        {
+          "name": "string2",
+          "doc": "The string expression to search for"
+        },
+        {
+          "name": "compare",
+          "doc": "Specifies the string comparison to use"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "InStr",
+      "kind": "function",
+      "signature": "Function InStr(start, string1, string2, compare) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [
+        {
+          "name": "start",
+          "doc": "Specifies the starting position for search"
+        },
+        {
+          "name": "string1",
+          "doc": "The string to be searched"
+        },
+        {
+          "name": "string2",
+          "doc": "The string expression to search for"
+        },
+        {
+          "name": "compare",
+          "doc": "Specifies the string comparison to use"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "InStrB",
+      "kind": "function",
+      "signature": "Function InStrB(string1, string2) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStrB",
+      "kind": "function",
+      "signature": "Function InStrB(start, string1, string2) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStrB",
+      "kind": "function",
+      "signature": "Function InStrB(string1, string2, compare) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStrB",
+      "kind": "function",
+      "signature": "Function InStrB(start, string1, string2, compare) \u0027 As Long",
+      "summary": "Returns the position of the first occurrence of one string within another.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStrRev",
+      "kind": "function",
+      "signature": "Function InStrRev(string1, string2) \u0027 As Long",
+      "summary": "Returns the position of an occurrence of one string within another, from the end of string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStrRev",
+      "kind": "function",
+      "signature": "Function InStrRev(string1, string2, start) \u0027 As Long",
+      "summary": "Returns the position of an occurrence of one string within another, from the end of string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "InStrRev",
+      "kind": "function",
+      "signature": "Function InStrRev(string1, string2, start, compare) \u0027 As Long",
+      "summary": "Returns the position of an occurrence of one string within another, from the end of string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Int",
+      "kind": "function",
+      "signature": "Function Int(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "IsArray",
+      "kind": "function",
+      "signature": "Function IsArray(var) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "IsDate",
+      "kind": "function",
+      "signature": "Function IsDate(expr) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "IsEmpty",
+      "kind": "function",
+      "signature": "Function IsEmpty(expr) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "IsNull",
+      "kind": "function",
+      "signature": "Function IsNull(expr) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "IsNumeric",
+      "kind": "function",
+      "signature": "Function IsNumeric(expr) \u0027 As Boolean",
+      "summary": "Returns a Boolean value indicating whether an expression can be evaluated as a number.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "IsObject",
+      "kind": "function",
+      "signature": "Function IsObject(Fooey) \u0027 As Boolean",
+      "summary": "Bar",
+      "parameters": [
+        {
+          "name": "Fooey",
+          "doc": "$2"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Join",
+      "kind": "function",
+      "signature": "Function Join(list) \u0027 As String",
+      "summary": "Returns a string created by joining a number of substrings contained in an array.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Join",
+      "kind": "function",
+      "signature": "Function Join(list, delimiter) \u0027 As String",
+      "summary": "Returns a string created by joining a number of substrings contained in an array.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LBound",
+      "kind": "function",
+      "signature": "Function LBound(arrayname)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LBound",
+      "kind": "function",
+      "signature": "Function LBound(arrayname, dimension)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LCase",
+      "kind": "function",
+      "signature": "Function LCase(str) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Left",
+      "kind": "function",
+      "signature": "Function Left(str, length) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LeftB",
+      "kind": "function",
+      "signature": "Function LeftB(str, length) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Len",
+      "kind": "function",
+      "signature": "Function Len(str) \u0027 As Long",
+      "summary": "Returns the number of characters in a string or the number of bytes required to store a variable.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LenB",
+      "kind": "function",
+      "signature": "Function LenB(str) \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LoadPicture",
+      "kind": "function",
+      "signature": "Function LoadPicture(picturename)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Log",
+      "kind": "function",
+      "signature": "Function Log(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "LTrim",
+      "kind": "function",
+      "signature": "Function LTrim(str) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Mid",
+      "kind": "function",
+      "signature": "Function Mid(str, start) \u0027 As String",
+      "summary": "Returns a specified number of characters from a string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Mid",
+      "kind": "function",
+      "signature": "Function Mid(str, start, length) \u0027 As String",
+      "summary": "Returns a specified number of characters from a string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "MidB",
+      "kind": "function",
+      "signature": "Function MidB(str, start) \u0027 As String",
+      "summary": "Returns a specified number of characters from a string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "MidB",
+      "kind": "function",
+      "signature": "Function MidB(str, start, length) \u0027 As String",
+      "summary": "Returns a specified number of characters from a string.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Minute",
+      "kind": "function",
+      "signature": "Function Minute(time) \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Month",
+      "kind": "function",
+      "signature": "Function Month(date) \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "MonthName",
+      "kind": "function",
+      "signature": "Function MonthName(date) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "MonthName",
+      "kind": "function",
+      "signature": "Function MonthName(date, abbrevation) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "MsgBox",
+      "kind": "function",
+      "signature": "Function MsgBox(prompt)",
+      "summary": "Displays a message in a dialog box, waits for the user to click a button, and returns a value indicating which button the user clicked.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "doc": "String expression displayed as the message in the dialog box"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "MsgBox",
+      "kind": "function",
+      "signature": "Function MsgBox(prompt, buttons)",
+      "summary": "Displays a message in a dialog box, waits for the user to click a button, and returns a value indicating which button the user clicked.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "doc": "String expression displayed as the message in the dialog box"
+        },
+        {
+          "name": "buttons",
+          "doc": "Numeric expression that is the sum of values specifying the number and type of buttons to display, the icon style to use, the identity of the default button, and the modality of the message box. If omitted, the default value for buttons is 0."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "MsgBox",
+      "kind": "function",
+      "signature": "Function MsgBox(prompt, buttons, title)",
+      "summary": "Displays a message in a dialog box, waits for the user to click a button, and returns a value indicating which button the user clicked.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "doc": "String expression displayed as the message in the dialog box"
+        },
+        {
+          "name": "buttons",
+          "doc": "Numeric expression that is the sum of values specifying the number and type of buttons to display, the icon style to use, the identity of the default button, and the modality of the message box. If omitted, the default value for buttons is 0."
+        },
+        {
+          "name": "title",
+          "doc": "String expression displayed in the title bar of the dialog box. If you omit title, the application name is placed in the title bar."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "MsgBox",
+      "kind": "function",
+      "signature": "Function MsgBox(prompt, buttons, title, helpfile, context)",
+      "summary": "Displays a message in a dialog box, waits for the user to click a button, and returns a value indicating which button the user clicked.",
+      "parameters": [
+        {
+          "name": "prompt",
+          "doc": "String expression displayed as the message in the dialog box"
+        },
+        {
+          "name": "buttons",
+          "doc": "Numeric expression that is the sum of values specifying the number and type of buttons to display, the icon style to use, the identity of the default button, and the modality of the message box. If omitted, the default value for buttons is 0."
+        },
+        {
+          "name": "title",
+          "doc": "String expression displayed in the title bar of the dialog box. If you omit title, the application name is placed in the title bar."
+        },
+        {
+          "name": "helpfile",
+          "doc": "String expression that identifies the Help file to use to provide context-sensitive Help for the dialog box. If helpfile is provided, context must also be provided. Not available on 16-bit platforms."
+        },
+        {
+          "name": "context",
+          "doc": "Numeric expression that identifies the Help context number assigned by the Help author to the appropriate Help topic. If context is provided, helpfile must also be provided. Not available on 16-bit platforms."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Now",
+      "kind": "function",
+      "signature": "Function Now \u0027 As Date",
+      "summary": "Returns the current date and time according to the setting of your computer\u0027s system date and time.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Oct",
+      "kind": "function",
+      "signature": "Function Oct(number) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Replace",
+      "kind": "function",
+      "signature": "Function Replace(str, find, replacewith) \u0027 As String",
+      "summary": "Returns a string in which a specified substring has been replaced with another substring.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Replace",
+      "kind": "function",
+      "signature": "Function Replace(str, find, replacewith, start) \u0027 As String",
+      "summary": "Returns a string in which a specified substring has been replaced with another substring.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Replace",
+      "kind": "function",
+      "signature": "Function Replace(str, find, replacewith, start, count) \u0027 As String",
+      "summary": "Returns a string in which a specified substring has been replaced with another substring a specified number of times.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Replace",
+      "kind": "function",
+      "signature": "Function Replace(str, find, replacewith, start, count, compare) \u0027 As String",
+      "summary": "Returns a string in which a specified substring has been replaced with another substring a specified number of times.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "RGB",
+      "kind": "function",
+      "signature": "Function RGB(red, green, blue) \u0027 As Long",
+      "summary": "Returns a whole number representing an RGB color value.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Right",
+      "kind": "function",
+      "signature": "Function Right(str, length) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "RightB",
+      "kind": "function",
+      "signature": "Function RightB(str, length) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Rnd",
+      "kind": "function",
+      "signature": "Function Rnd()",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Rnd",
+      "kind": "function",
+      "signature": "Function Rnd(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Round",
+      "kind": "function",
+      "signature": "Function Round(number, digits)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "RTrim",
+      "kind": "function",
+      "signature": "Function RTrim(str) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "ScriptEngine",
+      "kind": "function",
+      "signature": "Function ScriptEngine \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "ScriptEngineBuildVersion",
+      "kind": "function",
+      "signature": "Function ScriptEngineBuildVersion \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "ScriptEngineMajorVersion",
+      "kind": "function",
+      "signature": "Function ScriptEngineMajorVersion \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "ScriptEngineMinorVersion",
+      "kind": "function",
+      "signature": "Function ScriptEngineMinorVersion \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Second",
+      "kind": "function",
+      "signature": "Function Second(time)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "SetLocale",
+      "kind": "function",
+      "signature": "Function SetLocale(int)",
+      "summary": "undocumented",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Sgn",
+      "kind": "function",
+      "signature": "Function Sgn(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Sin",
+      "kind": "function",
+      "signature": "Function Sin(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Space",
+      "kind": "function",
+      "signature": "Function Space(number) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Split",
+      "kind": "function",
+      "signature": "Function Split(str)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Split",
+      "kind": "function",
+      "signature": "Function Split(str, delimiter)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Split",
+      "kind": "function",
+      "signature": "Function Split(str, delimiter, count)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Split",
+      "kind": "function",
+      "signature": "Function Split(str, delimiter, count, compare)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Sqr",
+      "kind": "function",
+      "signature": "Function Sqr(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "StrComp",
+      "kind": "function",
+      "signature": "Function StrComp(string1, string2)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "StrComp",
+      "kind": "function",
+      "signature": "Function StrComp(string1, string2, compare)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "StrReverse",
+      "kind": "function",
+      "signature": "Function StrReverse(str)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Tan",
+      "kind": "function",
+      "signature": "Function Tan(number)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Time",
+      "kind": "function",
+      "signature": "Function Time",
+      "summary": "Returns the current system time.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Timer",
+      "kind": "function",
+      "signature": "Function Timer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "TimeSerial",
+      "kind": "function",
+      "signature": "Function TimeSerial(hour, minute, second)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "TimeValue",
+      "kind": "function",
+      "signature": "Function TimeValue(time)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Trim",
+      "kind": "function",
+      "signature": "Function Trim(str) \u0027 As String",
+      "summary": "Removes spaces on both sides of a string.",
+      "parameters": [
+        {
+          "name": "str",
+          "doc": "A string expression."
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "TypeName",
+      "kind": "function",
+      "signature": "Function TypeName(var) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "UBound",
+      "kind": "function",
+      "signature": "Function UBound(arrayname) \u0027 As Long",
+      "summary": "Returns the largest available subscript for the indicated dimension of an array.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "UBound",
+      "kind": "function",
+      "signature": "Function UBound(arrayname, dimension) \u0027 As Long",
+      "summary": "Returns the largest available subscript for the indicated dimension of an array.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "UCase",
+      "kind": "function",
+      "signature": "Function UCase(str) \u0027 As String",
+      "summary": "Returns a string that has been converted to uppercase.",
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Unescape",
+      "kind": "function",
+      "signature": "Function Unescape(str) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "VarType",
+      "kind": "function",
+      "signature": "Function VarType(var) \u0027 as Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Weekday",
+      "kind": "function",
+      "signature": "Function Weekday(date) \u0027 as Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Weekday",
+      "kind": "function",
+      "signature": "Function Weekday(date, firstdayofweek) \u0027 as Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "WeekdayName",
+      "kind": "function",
+      "signature": "Function WeekdayName(weekday) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "WeekdayName",
+      "kind": "function",
+      "signature": "Function WeekdayName(weekday, abbreviate) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "WeekdayName",
+      "kind": "function",
+      "signature": "Function WeekdayName(weekday, abbreviate, firstdayofweek) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Year",
+      "kind": "function",
+      "signature": "Function Year(date)",
+      "summary": "Returns a whole number representing the year.",
+      "parameters": [
+        {
+          "name": "date",
+          "doc": "Any expression that can represent a date"
+        }
+      ],
+      "className": null
+    },
+    {
+      "name": "Write",
+      "kind": "sub",
+      "signature": "Sub Write(str)",
+      "summary": null,
+      "parameters": [],
+      "className": "Debug"
+    },
+    {
+      "name": "WriteLine",
+      "kind": "sub",
+      "signature": "Sub WriteLine(str)",
+      "summary": null,
+      "parameters": [],
+      "className": "Debug"
+    },
+    {
+      "name": "Add",
+      "kind": "sub",
+      "signature": "Sub Add(key, value)",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "CompareMode",
+      "kind": "property get",
+      "signature": "Property Get CompareMode \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "CompareMode",
+      "kind": "property let",
+      "signature": "Property Let CompareMode(Mode)",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Count",
+      "kind": "property get",
+      "signature": "Property Get Count \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Exists",
+      "kind": "function",
+      "signature": "Function Exists(key) \u0027 as Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "HashVal",
+      "kind": "property get",
+      "signature": "Property Get HashVal(key) \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Item",
+      "kind": "property get",
+      "signature": "Public Default Property Get Item(key)",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Items",
+      "kind": "function",
+      "signature": "Function Items(key) \u0027 As Variant",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Key",
+      "kind": "property get",
+      "signature": "Property Get Key(key)",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Keys",
+      "kind": "function",
+      "signature": "Function Keys() \u0027 As Variant",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Remove",
+      "kind": "sub",
+      "signature": "Sub Remove(key)",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "RemoveAll",
+      "kind": "sub",
+      "signature": "Sub RemoveAll()",
+      "summary": null,
+      "parameters": [],
+      "className": "Dictionary"
+    },
+    {
+      "name": "Clear",
+      "kind": "sub",
+      "signature": "Sub Clear()",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "Description",
+      "kind": "property get",
+      "signature": "Property Get Description",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "HelpContext",
+      "kind": "property get",
+      "signature": "Property Get HelpContext",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "HelpFile",
+      "kind": "property get",
+      "signature": "Property Get HelpFile",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "Number",
+      "kind": "property get",
+      "signature": "Property Get Number",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "Raise",
+      "kind": "sub",
+      "signature": "Sub Raise(number)",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "Raise",
+      "kind": "sub",
+      "signature": "Sub Raise(number, source, description, helpfile, helpcontext)",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "Source",
+      "kind": "property get",
+      "signature": "Property Get Source",
+      "summary": null,
+      "parameters": [],
+      "className": "Err"
+    },
+    {
+      "name": "Attributes",
+      "kind": "property get",
+      "signature": "Property Get Attributes \u0027 as Long",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Copy",
+      "kind": "sub",
+      "signature": "Sub Copy(Destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Copy",
+      "kind": "sub",
+      "signature": "Sub Copy(Destination, OverWriteFiles)",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "DateCreated",
+      "kind": "property get",
+      "signature": "Property Get DateCreated \u0027 as Date",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "DateLastAccessed",
+      "kind": "property get",
+      "signature": "Property Get DateLastAccessed \u0027 as Date",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "DateLastModified",
+      "kind": "property get",
+      "signature": "Property Get DateLastModified \u0027 as Date",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Delete",
+      "kind": "sub",
+      "signature": "Sub Delete()",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Delete",
+      "kind": "sub",
+      "signature": "Sub Delete(Force)",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Drive",
+      "kind": "property get",
+      "signature": "Property Get Drive \u0027 as Drive",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Move",
+      "kind": "sub",
+      "signature": "Sub Move(Destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Name",
+      "kind": "property get",
+      "signature": "Property Get Name \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "OpenAsTextStream",
+      "kind": "function",
+      "signature": "Function OpenAsTextStream() \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "OpenAsTextStream",
+      "kind": "function",
+      "signature": "Function OpenAsTextStream(IOMode) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "OpenAsTextStream",
+      "kind": "function",
+      "signature": "Function OpenAsTextStream(IOMode, Format) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "ParentFolder",
+      "kind": "property get",
+      "signature": "Property Get ParentFolder \u0027 As Folder",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Path",
+      "kind": "property get",
+      "signature": "Property Get Path \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "ShortName",
+      "kind": "property get",
+      "signature": "Property Get ShortName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "ShortPath",
+      "kind": "property get",
+      "signature": "Property Get ShortPath \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Size",
+      "kind": "property get",
+      "signature": "Property Get Size \u0027 as Long",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Type",
+      "kind": "property get",
+      "signature": "Property Get Type \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "File"
+    },
+    {
+      "name": "Attributes",
+      "kind": "property get",
+      "signature": "Property Get Attributes \u0027 as Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Copy",
+      "kind": "sub",
+      "signature": "Sub Copy(Destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Copy",
+      "kind": "sub",
+      "signature": "Sub Copy(Destination, OverWriteFiles)",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "DateCreated",
+      "kind": "property get",
+      "signature": "Property Get DateCreated \u0027 as Date",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "DateLastAccessed",
+      "kind": "property get",
+      "signature": "Property Get DateLastAccessed \u0027 as Date",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "DateLastModified",
+      "kind": "property get",
+      "signature": "Property Get DateLastModified \u0027 as Date",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Delete",
+      "kind": "sub",
+      "signature": "Sub Delete()",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Delete",
+      "kind": "sub",
+      "signature": "Sub Delete(Force)",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Drive",
+      "kind": "property get",
+      "signature": "Property Get Drive \u0027 as Drive",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Files",
+      "kind": "property get",
+      "signature": "Property Get Files \u0027 as FileCollection",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "IsRootFolder",
+      "kind": "property get",
+      "signature": "Property Get IsRootFolder \u0027 as Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Move",
+      "kind": "sub",
+      "signature": "Sub Move(Destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Name",
+      "kind": "property get",
+      "signature": "Property Get Name \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "CreateTextFile",
+      "kind": "function",
+      "signature": "Function CreateTextFile(FileName) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "CreateTextFile",
+      "kind": "function",
+      "signature": "Function CreateTextFile(FileName, Overwrite) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "CreateTextFile",
+      "kind": "function",
+      "signature": "Function CreateTextFile(FileName, Overwrite, Unicode) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "ParentFolder",
+      "kind": "property get",
+      "signature": "Property Get ParentFolder \u0027 As Folder",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Path",
+      "kind": "property get",
+      "signature": "Property Get Path \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "ShortName",
+      "kind": "property get",
+      "signature": "Property Get ShortName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "ShortPath",
+      "kind": "property get",
+      "signature": "Property Get ShortPath \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Size",
+      "kind": "property get",
+      "signature": "Property Get Size \u0027 as Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "SubFolders",
+      "kind": "property get",
+      "signature": "Property Get SubFolders \u0027 as FolderCollection",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "Type",
+      "kind": "property get",
+      "signature": "Property Get Type \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Folder"
+    },
+    {
+      "name": "BuildPath",
+      "kind": "function",
+      "signature": "Function BuildPath(path, name) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CopyFile",
+      "kind": "sub",
+      "signature": "Sub CopyFile(source, destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CopyFile",
+      "kind": "sub",
+      "signature": "Sub CopyFile(source, destination, overwrite)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CopyFolder",
+      "kind": "sub",
+      "signature": "Sub CopyFolder(source, destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CopyFolder",
+      "kind": "sub",
+      "signature": "Sub CopyFolder(source, destination, overwrite)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CreateFolder",
+      "kind": "function",
+      "signature": "Function CreateFolder(foldername) \u0027 As Folder",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CreateTextFile",
+      "kind": "function",
+      "signature": "Function CreateTextFile(filename) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CreateTextFile",
+      "kind": "function",
+      "signature": "Function CreateTextFile(filename, overwrite) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "CreateTextFile",
+      "kind": "function",
+      "signature": "Function CreateTextFile(filename, overwrite, unicode) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "DeleteFile",
+      "kind": "sub",
+      "signature": "Sub DeleteFile(filename)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "DeleteFile",
+      "kind": "sub",
+      "signature": "Sub DeleteFile(filename, force)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "DeleteFolder",
+      "kind": "sub",
+      "signature": "Sub DeleteFolder(filename)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "DeleteFolder",
+      "kind": "sub",
+      "signature": "Sub DeleteFolder(filename, force)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "Drives",
+      "kind": "property get",
+      "signature": "Property Get Drives \u0027 As DriveCollection",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "DriveExists",
+      "kind": "function",
+      "signature": "Function DriveExists(drive) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "FileExists",
+      "kind": "function",
+      "signature": "Function FileExists(filename) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "FolderExists",
+      "kind": "function",
+      "signature": "Function FolderExists(foldername) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetAbsolutePathName",
+      "kind": "function",
+      "signature": "Function GetAbsolutePathName(path) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetBaseName",
+      "kind": "function",
+      "signature": "Function GetBaseName(path) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetDrive",
+      "kind": "function",
+      "signature": "Function GetDrive(drive) \u0027 As Drive",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetDriveName",
+      "kind": "function",
+      "signature": "Function GetDriveName(drive) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetExtensionName",
+      "kind": "function",
+      "signature": "Function GetExtensionName(path) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetFile",
+      "kind": "function",
+      "signature": "Function GetFile(filename) \u0027 As File",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetFileName",
+      "kind": "function",
+      "signature": "Function GetFileName(filename) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetFileVersion",
+      "kind": "function",
+      "signature": "Function GetFileVersion(filename) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetFolder",
+      "kind": "function",
+      "signature": "Function GetFolder(foldername) \u0027 As Folder",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetParentFolderName",
+      "kind": "function",
+      "signature": "Function GetParentFolderName(foldername) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetSpecialFolder",
+      "kind": "function",
+      "signature": "Function GetSpecialFolder(folderspec) \u0027 As Folder",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetStandardStream",
+      "kind": "function",
+      "signature": "Function GetStandardStream(StandardStreamType) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetStandardStream",
+      "kind": "function",
+      "signature": "Function GetStandardStream(StandardStreamType, Unicode) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "GetTempName",
+      "kind": "function",
+      "signature": "Function GetTempName() \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "MoveFile",
+      "kind": "sub",
+      "signature": "Sub MoveFile(source, destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "MoveFolder",
+      "kind": "sub",
+      "signature": "Sub MoveFolder(source, destination)",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "OpenTextFile",
+      "kind": "function",
+      "signature": "Function OpenTextFile(filename) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "OpenTextFile",
+      "kind": "function",
+      "signature": "Function OpenTextFile(filename, iomode) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "OpenTextFile",
+      "kind": "function",
+      "signature": "Function OpenTextFile(filename, iomode, create) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "OpenTextFile",
+      "kind": "function",
+      "signature": "Function OpenTextFile(filename, iomode, create, format) \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "FileSystemObject"
+    },
+    {
+      "name": "AvailableSpace",
+      "kind": "property get",
+      "signature": "Property Get AvailableSpace \u0027 As Double",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "DriveLetter",
+      "kind": "property get",
+      "signature": "Property Get DriveLetter \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "DriveType",
+      "kind": "property get",
+      "signature": "Property Get DriveType \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "FileSystem",
+      "kind": "property get",
+      "signature": "Property Get FileSystem \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "FreeSpace",
+      "kind": "property get",
+      "signature": "Property Get FreeSpace \u0027 As Double",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "IsReady",
+      "kind": "property get",
+      "signature": "Property Get IsReady \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "Path",
+      "kind": "property get",
+      "signature": "Property Get Path \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "RootFolder",
+      "kind": "property get",
+      "signature": "Property Get RootFolder \u0027 As Folder",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "SerialNumber",
+      "kind": "property get",
+      "signature": "Property Get SerialNumber \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "ShareName",
+      "kind": "property get",
+      "signature": "Property Get ShareName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "TotalSize",
+      "kind": "property get",
+      "signature": "Property Get TotalSize \u0027 As Double",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "VolumeName",
+      "kind": "property get",
+      "signature": "Property Get VolumeName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Drive"
+    },
+    {
+      "name": "FirstIndex",
+      "kind": "property get",
+      "signature": "Property Get FirstIndex \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Match"
+    },
+    {
+      "name": "Length",
+      "kind": "property get",
+      "signature": "Property Get Length \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "Match"
+    },
+    {
+      "name": "SubMatches",
+      "kind": "property get",
+      "signature": "Property Get SubMatches \u0027 As String()",
+      "summary": null,
+      "parameters": [],
+      "className": "Match"
+    },
+    {
+      "name": "Value",
+      "kind": "property get",
+      "signature": "Property Get Value \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Match"
+    },
+    {
+      "name": "Execute",
+      "kind": "function",
+      "signature": "Function Execute(str) \u0027 as Object",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "Global",
+      "kind": "property get",
+      "signature": "Property Get Global \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "Global",
+      "kind": "property let",
+      "signature": "Property Let Global(b)",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "IgnoreCase",
+      "kind": "property get",
+      "signature": "Property Get IgnoreCase \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "IgnoreCase",
+      "kind": "property let",
+      "signature": "Property Let IgnoreCase(b)",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "Pattern",
+      "kind": "property get",
+      "signature": "Property Get Pattern \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "Pattern",
+      "kind": "property let",
+      "signature": "Property Let Pattern(s)",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "Replace",
+      "kind": "function",
+      "signature": "Function Replace(string1, string2) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "Test",
+      "kind": "function",
+      "signature": "Function Test(str) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "RegExp"
+    },
+    {
+      "name": "AtEndOfLine",
+      "kind": "property get",
+      "signature": "Property Get AtEndOfLine \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "AtEndOfStream",
+      "kind": "property get",
+      "signature": "Property Get AtEndOfStream \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Close",
+      "kind": "sub",
+      "signature": "Sub Close()",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Column",
+      "kind": "property get",
+      "signature": "Property Get Column \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Line",
+      "kind": "property get",
+      "signature": "Property Get Line \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Read",
+      "kind": "function",
+      "signature": "Function Read(Characters) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "ReadAll",
+      "kind": "function",
+      "signature": "Function ReadAll() \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "ReadLine",
+      "kind": "function",
+      "signature": "Function ReadLine() \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Skip",
+      "kind": "sub",
+      "signature": "Sub Skip(Characters)",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "SkipLine",
+      "kind": "sub",
+      "signature": "Sub SkipLine()",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Write",
+      "kind": "sub",
+      "signature": "Sub Write(Text)",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "WriteBlankLines",
+      "kind": "sub",
+      "signature": "Sub WriteBlankLines(Lines)",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "WriteLine",
+      "kind": "sub",
+      "signature": "Sub WriteLine()",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "WriteLine",
+      "kind": "sub",
+      "signature": "Sub WriteLine(text)",
+      "summary": null,
+      "parameters": [],
+      "className": "TextStream"
+    },
+    {
+      "name": "Application",
+      "kind": "property get",
+      "signature": "Property Get Application",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Arguments",
+      "kind": "property get",
+      "signature": "Property Get Arguments",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "BuildVersion",
+      "kind": "property get",
+      "signature": "Property Get BuildVersion \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "ConnectObject",
+      "kind": "sub",
+      "signature": "Sub ConnectObject(objEventSource, strPrefix)",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "CreateObject",
+      "kind": "function",
+      "signature": "Function CreateObject(strProgID) \u0027 As Object",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "CreateObject",
+      "kind": "function",
+      "signature": "Function CreateObject(strProgID, strPrefix) \u0027 As Object",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "DisconnectObject",
+      "kind": "sub",
+      "signature": "Sub DisconnectObject(obj)",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Echo",
+      "kind": "sub",
+      "signature": "Sub Echo(args)",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "FullName",
+      "kind": "property get",
+      "signature": "Property Get FullName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "GetObject",
+      "kind": "function",
+      "signature": "Function GetObject(strPathname) \u0027 As Object",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "GetObject",
+      "kind": "function",
+      "signature": "Function GetObject(strPathname, strProgID) \u0027 As Object",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "GetObject",
+      "kind": "function",
+      "signature": "Function GetObject(strPathname, strProgID, strPrefix) \u0027 As Object",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Interactive",
+      "kind": "property get",
+      "signature": "Property Get Interactive \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Name",
+      "kind": "property get",
+      "signature": "Property Get Name \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Path",
+      "kind": "property get",
+      "signature": "Property Get Path \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Quit",
+      "kind": "sub",
+      "signature": "Sub Quit()",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Quit",
+      "kind": "sub",
+      "signature": "Sub Quit(ErrorCode)",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "ScriptFullName",
+      "kind": "property get",
+      "signature": "Property Get ScriptFullName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "ScriptName",
+      "kind": "property get",
+      "signature": "Property Get ScriptName \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Sleep",
+      "kind": "sub",
+      "signature": "Sub Sleep(ms)",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "StdErr",
+      "kind": "property get",
+      "signature": "Property Get StdErr \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "StdIn",
+      "kind": "property get",
+      "signature": "Property Get StdIn \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "StdOut",
+      "kind": "property get",
+      "signature": "Property Get StdOut \u0027 As TextStream",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "TimeOut",
+      "kind": "property get",
+      "signature": "Property Get TimeOut \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "Version",
+      "kind": "property get",
+      "signature": "Property Get Version \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "WScript"
+    },
+    {
+      "name": "AppActivate",
+      "kind": "function",
+      "signature": "Function AppActivate(App, Wait) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "CreateShortcut",
+      "kind": "function",
+      "signature": "Function CreateShortcut(PathLink)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "Exec",
+      "kind": "function",
+      "signature": "Function Exec(Command)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "ExpandEnvironmentStrings",
+      "kind": "function",
+      "signature": "Function ExpandEnvironmentStrings(Src) \u0027 As String",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "LogEvent",
+      "kind": "function",
+      "signature": "Function LogEvent(Type, Message, Target) \u0027 As Boolean",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "Popup",
+      "kind": "function",
+      "signature": "Function Popup(Text, SecondsToWait, Title, Type) \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "RegDelete",
+      "kind": "sub",
+      "signature": "Sub RegDelete(Name)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "RegRead",
+      "kind": "function",
+      "signature": "Function RegRead(Name)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "RegWrite",
+      "kind": "sub",
+      "signature": "Sub RegWrite(Name, Value, Type)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "Run",
+      "kind": "function",
+      "signature": "Function Run(Command, WindowStyle, WaitOnReturn) \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "SendKeys",
+      "kind": "sub",
+      "signature": "Sub SendKeys(Keys, Wait)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "Environment",
+      "kind": "property get",
+      "signature": "Public Default Property Get Environment(Type)",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "CurrentDirectory",
+      "kind": "property get",
+      "signature": "Property Get CurrentDirectory",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "CurrentDirectory",
+      "kind": "property let",
+      "signature": "Property Let CurrentDirectory",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "SpecialFolders",
+      "kind": "property get",
+      "signature": "Property Get SpecialFolders",
+      "summary": null,
+      "parameters": [],
+      "className": "Shell"
+    },
+    {
+      "name": "Handle",
+      "kind": "property get",
+      "signature": "Property Get Handle \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Render",
+      "kind": "sub",
+      "signature": "Sub Render(hdc, x, y, cx, cy, xSrc, ySrc, cxSrc, cySrc, prcWBounds)",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Height",
+      "kind": "property get",
+      "signature": "Property Get Height \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "hPal",
+      "kind": "property get",
+      "signature": "Property Get hPal \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Type",
+      "kind": "property get",
+      "signature": "Property Get Type \u0027 As Integer",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Width",
+      "kind": "property get",
+      "signature": "Property Get Width \u0027 As Long",
+      "summary": null,
+      "parameters": [],
+      "className": null
+    },
+    {
+      "name": "Cookies",
+      "kind": "function",
+      "signature": "Function Cookies(name)",
+      "summary": "[Used to set or get cookie values. If the cookie does not exist, it will be created, and take the value that is specified.](https://www.w3schools.com/asp/coll_cookies_response.asp)",
+      "parameters": [
+        {
+          "name": "name",
+          "doc": "The name of the cookie to get."
+        }
+      ],
+      "className": "Response"
+    },
+    {
+      "name": "Buffer",
+      "kind": "property get",
+      "signature": "Property Get Buffer",
+      "summary": "[A boolean value that specifies whether to buffer the page output or not.](https://www.w3schools.com/asp/prop_buffer.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "CacheControl",
+      "kind": "property get",
+      "signature": "Property Get CacheControl",
+      "summary": "[A cache control header that can be set to \u0022Public\u0022 or \u0022Private\u0022.](https://www.w3schools.com/asp/prop_cachecontrol.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Charset",
+      "kind": "property get",
+      "signature": "Property Get Charset",
+      "summary": "[Appends the name of a character-set to the content-type header in the Response object.](https://www.w3schools.com/asp/prop_charset.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "ContentType",
+      "kind": "property get",
+      "signature": "Property Get ContentType",
+      "summary": "[Sets the HTTP content type for the Response object.](https://www.w3schools.com/asp/prop_contenttype.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Expires",
+      "kind": "property get",
+      "signature": "Property Get Expires",
+      "summary": "[Sets how long (in minutes) a page will be cached on a browser before it expires.](https://www.w3schools.com/asp/prop_expires.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "ExpiresAbsolute",
+      "kind": "property get",
+      "signature": "Property Get ExpiresAbsolute",
+      "summary": "(Sets a date and time when a page cached on a browser will expire.)[https://www.w3schools.com/asp/prop_expiresabsolute.asp]",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "IsClientConnected",
+      "kind": "property get",
+      "signature": "Property Get IsClientConnected",
+      "summary": "(Indicates if the client has disconnected from the server.)[https://www.w3schools.com/asp/prop_isclientconnected.asp]",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Pics",
+      "kind": "property get",
+      "signature": "Property Get Pics",
+      "summary": "[Appends a value to the PICS label response header.](https://www.w3schools.com/asp/prop_pics.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Status",
+      "kind": "property get",
+      "signature": "Property Get Status",
+      "summary": "[Specifies the value of the status line returned by the server.](https://www.w3schools.com/asp/prop_status.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "AddHeader",
+      "kind": "function",
+      "signature": "Function AddHeader(name, value)",
+      "summary": "[Adds a new HTTP header and a value to the HTTP response.](https://www.w3schools.com/asp/met_addheader.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "AppendToLog",
+      "kind": "function",
+      "signature": "Function AppendToLog(value)",
+      "summary": "[Adds a string to the end of the server log entry.]()",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "BinaryWrite",
+      "kind": "function",
+      "signature": "Function BinaryWrite(data)",
+      "summary": "[Writes data directly to the output without any character conversion.](https://www.w3schools.com/asp/met_binarywrite.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Clear",
+      "kind": "function",
+      "signature": "Function Clear()",
+      "summary": "[Clears any buffered HTML output](https://www.w3schools.com/asp/met_clear.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "End",
+      "kind": "function",
+      "signature": "Function End()",
+      "summary": "[Stops processing a script and returns the current result.](https://www.w3schools.com/asp/met_end.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Flush",
+      "kind": "function",
+      "signature": "Function Flush()",
+      "summary": "[Sends buffered HTML output immediately.](https://www.w3schools.com/asp/met_flush.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Redirect",
+      "kind": "function",
+      "signature": "Function Redirect(url)",
+      "summary": "[Redirects the user to a different URL.](https://www.w3schools.com/asp/met_redirect.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "Write",
+      "kind": "function",
+      "signature": "Function Write(data)",
+      "summary": "[Writes a specified string to the output.](https://www.w3schools.com/asp/met_write_response.asp)",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "ClientCertificate",
+      "kind": "function",
+      "signature": "Function ClientCertificate()",
+      "summary": "Contains all the field values stored in the client certificate.",
+      "parameters": [],
+      "className": "Request"
+    },
+    {
+      "name": "Cookies",
+      "kind": "function",
+      "signature": "Function Cookies(name)",
+      "summary": "[Contains all the cookie values sent in a HTTP request.](https://www.w3schools.com/asp/coll_cookies_request.asp)",
+      "parameters": [
+        {
+          "name": "name",
+          "doc": "The name of the cookie."
+        }
+      ],
+      "className": "Request"
+    },
+    {
+      "name": "Form",
+      "kind": "function",
+      "signature": "Function Form(element)",
+      "summary": "[Contains all the form (input) values from a form that uses the post method.](https://www.w3schools.com/asp/coll_form.asp)",
+      "parameters": [
+        {
+          "name": "element",
+          "doc": "The name of the form element from which the collection is to retrieve values."
+        }
+      ],
+      "className": "Request"
+    },
+    {
+      "name": "QueryString",
+      "kind": "function",
+      "signature": "Function QueryString(variable)",
+      "summary": "[Contains all the variable values in a HTTP query string.](https://www.w3schools.com/asp/coll_querystring.asp)",
+      "parameters": [
+        {
+          "name": "variable",
+          "doc": "The name of the variable in the HTTP query string to retrieve."
+        }
+      ],
+      "className": "Request"
+    },
+    {
+      "name": "ServerVariables",
+      "kind": "function",
+      "signature": "Function ServerVariables(server_variable)",
+      "summary": "[Contains all the server variable values.](https://www.w3schools.com/asp/coll_servervariables.asp)",
+      "parameters": [
+        {
+          "name": "server_variable",
+          "doc": "The name of the [server variable](https://www.w3schools.com/asp/coll_servervariables.asp#sv) to retrieve."
+        }
+      ],
+      "className": "Request"
+    },
+    {
+      "name": "TotalBytes",
+      "kind": "property get",
+      "signature": "Property Get TotalBytes",
+      "summary": "[Returns the total number of bytes the client sent in the body of the request.](https://www.w3schools.com/asp/prop_totalbytes.asp)",
+      "parameters": [],
+      "className": "Request"
+    },
+    {
+      "name": "BinaryRead",
+      "kind": "function",
+      "signature": "Function BinaryRead(count)",
+      "summary": "[Retrieves the data sent to the server from the client as part of a post request and stores it in a safe array.](https://www.w3schools.com/asp/met_binaryread.asp)",
+      "parameters": [
+        {
+          "name": "count",
+          "doc": "Specifies how many bytes to read from the client."
+        }
+      ],
+      "className": "Request"
+    },
+    {
+      "name": "ScriptTimeout",
+      "kind": "property get",
+      "signature": "Property Get ScriptTimeout",
+      "summary": "The ScriptTimeout property sets or returns the maximum number of seconds a script can run before it is terminated. The default value is 90 seconds.",
+      "parameters": [],
+      "className": "Server"
+    },
+    {
+      "name": "ScriptTimeout",
+      "kind": "property let",
+      "signature": "Property Let ScriptTimeout(seconds)",
+      "summary": null,
+      "parameters": [],
+      "className": "Server"
+    },
+    {
+      "name": "CreateObject",
+      "kind": "function",
+      "signature": "Function CreateObject(progID)",
+      "summary": "Creates an instance of a server component.",
+      "parameters": [
+        {
+          "name": "progID",
+          "doc": "The type of component to create, e.g. \u0022Scripting.FileSystemObject\u0022."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "Execute",
+      "kind": "sub",
+      "signature": "Sub Execute(path)",
+      "summary": "Executes another ASP file and returns to the calling file after execution.",
+      "parameters": [
+        {
+          "name": "path",
+          "doc": "The location of the ASP file to execute."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "GetLastError",
+      "kind": "function",
+      "signature": "Function GetLastError()",
+      "summary": "Returns an ASPError object that describes the error condition that occurred.",
+      "parameters": [],
+      "className": "Server"
+    },
+    {
+      "name": "HTMLEncode",
+      "kind": "function",
+      "signature": "Function HTMLEncode(string)",
+      "summary": "Applies HTML encoding to a string (replaces \u0026amp;, \u0026lt;, \u0026gt;, quotes with entity references).",
+      "parameters": [
+        {
+          "name": "string",
+          "doc": "The string to encode."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "MapPath",
+      "kind": "function",
+      "signature": "Function MapPath(path)",
+      "summary": "Maps the specified virtual path to a physical path on the server.",
+      "parameters": [
+        {
+          "name": "path",
+          "doc": "A virtual path, e.g. \u0022/scripts/app.asp\u0022."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "Transfer",
+      "kind": "sub",
+      "signature": "Sub Transfer(path)",
+      "summary": "Sends all of the current state information to another ASP file, which then takes over processing of the page (control never returns).",
+      "parameters": [
+        {
+          "name": "path",
+          "doc": "The location of the ASP file to which control should be transferred."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "URLEncode",
+      "kind": "function",
+      "signature": "Function URLEncode(string)",
+      "summary": "Applies URL encoding rules (including escape characters) to a string.",
+      "parameters": [
+        {
+          "name": "string",
+          "doc": "The string to encode."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "URLPathEncode",
+      "kind": "function",
+      "signature": "Function URLPathEncode(string)",
+      "summary": "Applies URL encoding rules to a string, except that spaces are encoded as %20.",
+      "parameters": [
+        {
+          "name": "string",
+          "doc": "The string to encode."
+        }
+      ],
+      "className": "Server"
+    },
+    {
+      "name": "SessionID",
+      "kind": "property get",
+      "signature": "Property Get SessionID",
+      "summary": "A unique identifier for each user session.",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "Timeout",
+      "kind": "property get",
+      "signature": "Property Get Timeout",
+      "summary": "Sets or returns the timeout period (in minutes) for the Session object in this application.",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "Timeout",
+      "kind": "property let",
+      "signature": "Property Let Timeout(minutes)",
+      "summary": null,
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "CodePage",
+      "kind": "property get",
+      "signature": "Property Get CodePage",
+      "summary": "The code page (character set) used to display dynamic content.",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "CodePage",
+      "kind": "property let",
+      "signature": "Property Let CodePage(codepage)",
+      "summary": null,
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "LCID",
+      "kind": "property get",
+      "signature": "Property Get LCID",
+      "summary": "The locale identifier (LCID) used to display dynamic content, e.g. 1033 for US English.",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "LCID",
+      "kind": "property let",
+      "signature": "Property Let LCID(lcid)",
+      "summary": null,
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "Contents",
+      "kind": "function",
+      "signature": "Function Contents(key)",
+      "summary": "A collection of all items appended to the session through script commands (the default collection).",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "StaticObjects",
+      "kind": "function",
+      "signature": "Function StaticObjects(key)",
+      "summary": "A collection of all objects appended to the session with the \u0026lt;object\u0026gt; tag.",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "Abandon",
+      "kind": "sub",
+      "signature": "Sub Abandon()",
+      "summary": "Destroys every object in a user session and releases its resources.",
+      "parameters": [],
+      "className": "Session"
+    },
+    {
+      "name": "Contents",
+      "kind": "function",
+      "signature": "Function Contents(key)",
+      "summary": "A collection of all items appended to the application through script commands (the default collection).",
+      "parameters": [],
+      "className": "Application"
+    },
+    {
+      "name": "StaticObjects",
+      "kind": "function",
+      "signature": "Function StaticObjects(key)",
+      "summary": "A collection of all objects appended to the application with the \u0026lt;object\u0026gt; tag.",
+      "parameters": [],
+      "className": "Application"
+    },
+    {
+      "name": "Lock",
+      "kind": "sub",
+      "signature": "Sub Lock()",
+      "summary": "Prevents all other users from modifying the variables in the Application object (locks the application).",
+      "parameters": [],
+      "className": "Application"
+    },
+    {
+      "name": "Unlock",
+      "kind": "sub",
+      "signature": "Sub Unlock()",
+      "summary": "Enables other users to modify the variables in the Application object (releases the lock).",
+      "parameters": [],
+      "className": "Application"
+    },
+    {
+      "name": "SetAbort",
+      "kind": "sub",
+      "signature": "Sub SetAbort()",
+      "summary": "Declares that the transaction has failed (aborts the transaction).",
+      "parameters": [],
+      "className": "ObjectContext"
+    },
+    {
+      "name": "SetComplete",
+      "kind": "sub",
+      "signature": "Sub SetComplete()",
+      "summary": "Declares that the transaction has succeeded (commits the transaction).",
+      "parameters": [],
+      "className": "ObjectContext"
+    },
+    {
+      "name": "ASPCode",
+      "kind": "property get",
+      "signature": "Property Get ASPCode",
+      "summary": "Returns the error code generated by IIS.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "ASPDescription",
+      "kind": "property get",
+      "signature": "Property Get ASPDescription",
+      "summary": "Returns a detailed description of the error (if the error is ASP-related).",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "Category",
+      "kind": "property get",
+      "signature": "Property Get Category",
+      "summary": "Indicates whether the error was generated by IIS, a scripting language, or an external component.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "Column",
+      "kind": "property get",
+      "signature": "Property Get Column",
+      "summary": "Returns the column position within the ASP file that generated the error.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "Description",
+      "kind": "property get",
+      "signature": "Property Get Description",
+      "summary": "Returns a short description of the error.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "File",
+      "kind": "property get",
+      "signature": "Property Get File",
+      "summary": "Returns the name of the ASP file that generated the error.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "Line",
+      "kind": "property get",
+      "signature": "Property Get Line",
+      "summary": "Returns the line number within the ASP file that detected the error.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "Number",
+      "kind": "property get",
+      "signature": "Property Get Number",
+      "summary": "Returns the standard COM error code for the error.",
+      "parameters": [],
+      "className": "ASPError"
+    },
+    {
+      "name": "Source",
+      "kind": "property get",
+      "signature": "Property Get Source",
+      "summary": "Returns the actual source code of the line where the error occurred (if available).",
+      "parameters": [],
+      "className": "ASPError"
+    }
+  ],
+  "keywords": {
+    "Call": "Transfers control to a Sub procedure or Function procedure",
+    "Option Explicit": "Used at script level to force explicit declaration of all variables in that script.",
+    "On Error Resume Next": "Specifies that when a run-time error occurs, control goes to the statement immediately following the statement where the error occurred and execution continues",
+    "On Error Goto 0": "Disables any enabled error handler in the current procedure.",
+    "Property Get": "Property procedure, which gets the value of a property.",
+    "Property Let": "Property procedure, which assigns a value to a property.",
+    "Property Set": "Property procedure, which sets a reference to an object.",
+    "Randomize": "Initializes the random-number generator.",
+    "ReDim": "Used at the procedure level to reallocate storage space for dynamic array variables.",
+    "Step": "Amount counter is changed each time through the loop. If not specified, step defaults to one."
+  },
+  "operators": {
+    "And": "Performs a logical conjunction on two expressions.",
+    "Imp": "undocumented Used to perform a logical implication on two expressions.",
+    "Is": "Used to compare two object reference variables.",
+    "Mod": "Divides two integers and returns the integer remainder.",
+    "Not": "Performs logical negation on an expression.",
+    "Or": "Performs a logical disjunction on two expressions.",
+    "Xor": "Performs a logical exclusion on two expressions."
+  }
+}
