@@ -107,7 +107,17 @@ namespace AspClassic.Core.Coloring
 
         public static AspTokenCategory Map(Token token)
         {
-            if (token == null || token.Text == null) return AspTokenCategory.None;
+            if (token == null) return AspTokenCategory.None;
+            switch (token.Kind)
+            {
+                // Estes tipos vêm sem Text no lexer — antes do guard de Text.
+                case TokenKind.String: return AspTokenCategory.VbString;
+                case TokenKind.Comment: return AspTokenCategory.VbComment;
+                case TokenKind.Number: return AspTokenCategory.VbNumber;
+                case TokenKind.AspOpen:
+                case TokenKind.AspClose: return AspTokenCategory.AspDelimiter;
+            }
+            if (token.Text == null) return AspTokenCategory.None;
             switch (token.Kind)
             {
                 case TokenKind.Keyword:
@@ -135,11 +145,6 @@ namespace AspClassic.Core.Coloring
                     if (AspObjectMembers.TryGetAnywhere(token.Text, out var memberCategory))
                         return memberCategory;
                     return AspTokenCategory.None;
-                case TokenKind.String: return AspTokenCategory.VbString;
-                case TokenKind.Comment: return AspTokenCategory.VbComment;
-                case TokenKind.Number: return AspTokenCategory.VbNumber;
-                case TokenKind.AspOpen:
-                case TokenKind.AspClose: return AspTokenCategory.AspDelimiter;
                 default: return AspTokenCategory.None;
             }
         }
