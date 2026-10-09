@@ -26,30 +26,30 @@ namespace AspClassic.Core.Structure
                 switch (t.Text)
                 {
                     case "if":
-                        if (OpensBlock(tokens, i)) stack.Push(BlockKind.If, t.Start, t.Line);
+                        if (OpensBlock(tokens, i)) stack.Push(BlockKind.If, t.Start, t.End, t.Line);
                         break;
-                    case "sub": stack.Push(BlockKind.Sub, t.Start, t.Line); break;
-                    case "function": stack.Push(BlockKind.Function, t.Start, t.Line); break;
-                    case "class": stack.Push(BlockKind.Class, t.Start, t.Line); break;
-                    case "enum": stack.Push(BlockKind.Enum, t.Start, t.Line); break;
-                    case "property": stack.Push(BlockKind.Property, t.Start, t.Line); break;
-                    case "for": stack.Push(BlockKind.For, t.Start, t.Line); break;
-                    case "do": stack.Push(BlockKind.Do, t.Start, t.Line); break;
+                    case "sub": stack.Push(BlockKind.Sub, t.Start, t.End, t.Line); break;
+                    case "function": stack.Push(BlockKind.Function, t.Start, t.End, t.Line); break;
+                    case "class": stack.Push(BlockKind.Class, t.Start, t.End, t.Line); break;
+                    case "enum": stack.Push(BlockKind.Enum, t.Start, t.End, t.Line); break;
+                    case "property": stack.Push(BlockKind.Property, t.Start, t.End, t.Line); break;
+                    case "for": stack.Push(BlockKind.For, t.Start, t.End, t.Line); break;
+                    case "do": stack.Push(BlockKind.Do, t.Start, t.End, t.Line); break;
                     case "while":
-                        if (prev != "do" && prev != "loop") stack.Push(BlockKind.While, t.Start, t.Line);
+                        if (prev != "do" && prev != "loop") stack.Push(BlockKind.While, t.Start, t.End, t.Line);
                         break;
-                    case "select": stack.Push(BlockKind.SelectCase, t.Start, t.Line); break;
-                    case "with": stack.Push(BlockKind.With, t.Start, t.Line); break;
+                    case "select": stack.Push(BlockKind.SelectCase, t.Start, t.End, t.Line); break;
+                    case "with": stack.Push(BlockKind.With, t.Start, t.End, t.Line); break;
                     case "next":
                         // "Next" em "On Error Resume Next" não fecha For
                         // (senão o recovery desempilha até o For e destrói os
                         // blocos pais). "resume" não é keyword do lexer, então
                         // olha o token imediatamente anterior, não o prev.
                         if (i == 0 || !string.Equals(tokens[i - 1].Text, "resume", StringComparison.OrdinalIgnoreCase))
-                            Close(stack, regions, BlockKind.For, t.End, t.Line);
+                            Close(stack, regions, BlockKind.For, t.Start, t.End, t.Line);
                         break;
-                    case "loop": Close(stack, regions, BlockKind.Do, t.End, t.Line); break;
-                    case "wend": Close(stack, regions, BlockKind.While, t.End, t.Line); break;
+                    case "loop": Close(stack, regions, BlockKind.Do, t.Start, t.End, t.Line); break;
+                    case "wend": Close(stack, regions, BlockKind.While, t.Start, t.End, t.Line); break;
                     case "end":
                     {
                         var closeToken = PeekKeyword(tokens, i + 1);
@@ -58,7 +58,8 @@ namespace AspClassic.Core.Structure
                             var kind = CloseKindFor(closeToken.Text);
                             if (kind != null)
                             {
-                                Close(stack, regions, kind.Value, closeToken.End, closeToken.Line);
+                                // "End X": o fechador cobre do "end" ao fim do X.
+                                Close(stack, regions, kind.Value, t.Start, closeToken.End, closeToken.Line);
                                 i++; // consome o token X de "End X"
                                 prev = closeToken.Text;
                                 continue;
@@ -96,14 +97,15 @@ namespace AspClassic.Core.Structure
             return null;
         }
 
-        private static void Close(BlockStack stack, List<Region> regions, BlockKind kind, int end, int endLine)
+        private static void Close(BlockStack stack, List<Region> regions, BlockKind kind, int closerStart, int closerEnd, int closerLine)
         {
             if (stack.Count == 0) return; // fechador órfão: ignorar
             // Fechador que casa com item mais abaixo: desempilha até ele, descartando intermediários (R8).
             while (stack.Count > 0 && stack.TopKind != kind) stack.Pop();
             if (stack.Count == 0) return;
             var open = stack.Pop();
-            if (end > open.Start) regions.Add(new Region(kind, open.Start, end, open.Line, endLine));
+            if (closerEnd > open.Start)
+                regions.Add(new Region(kind, open.Start, closerEnd, open.Line, closerLine, open.OpenerEnd, closerStart));
         }
 
         // If de uma linha: há código depois do Then na mesma linha lógica.

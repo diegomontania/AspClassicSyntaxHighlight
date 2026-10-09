@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace AspClassic.Core.Structure
 {
-    /// <summary>Pilha de blocos abertos. Persiste entre segmentos &lt;% %&gt; (R2).</summary>
+    /// <summary>Pilha de blocos abertos. Persiste entre segmentes &lt;% %&gt; (R2).</summary>
     internal sealed class BlockStack
     {
         private readonly List<OpenBlock> _items = new List<OpenBlock>();
@@ -10,9 +10,9 @@ namespace AspClassic.Core.Structure
         public int Count => _items.Count;
         public BlockKind TopKind => _items[_items.Count - 1].Kind;
 
-        public void Push(BlockKind kind, int start, int line)
+        public void Push(BlockKind kind, int start, int openerEnd, int line)
         {
-            _items.Add(new OpenBlock(kind, start, line));
+            _items.Add(new OpenBlock(kind, start, openerEnd, line));
         }
 
         public OpenBlock Pop()
@@ -25,15 +25,17 @@ namespace AspClassic.Core.Structure
 
     internal struct OpenBlock
     {
-        public OpenBlock(BlockKind kind, int start, int line)
+        public OpenBlock(BlockKind kind, int start, int openerEnd, int line)
         {
             Kind = kind;
             Start = start;
+            OpenerEnd = openerEnd;
             Line = line;
         }
 
         public BlockKind Kind;
         public int Start;
+        public int OpenerEnd;
         public int Line;
     }
 }
