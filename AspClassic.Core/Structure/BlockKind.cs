@@ -12,6 +12,8 @@ namespace AspClassic.Core.Structure
         While,
         SelectCase,
         With,
-        Enum
+        Enum,
+        Html,
+        Js
     }
 }

@@ -52,7 +52,7 @@ namespace AspClassic.Vsix.Structure
                     _cachedParse = AspParser.Parse(snapshot.GetText());
                 }
                 result = new List<ITagSpan<IStructureTag>>();
-                var guides = StructureGuideBuilder.Build(snapshot.GetText(), _cachedParse.Regions);
+                var guides = StructureGuideBuilder.Build(snapshot.GetText(), _cachedParse.AllRegions);
                 foreach (var g in guides)
                 {
                     var span = new SnapshotSpan(snapshot, new Span(g.Outlining.Start, g.Outlining.Length));
@@ -95,7 +95,10 @@ namespace AspClassic.Vsix.Structure
         public Span? GuideLineSpan => new Span(_guide.GuideLine.Start, _guide.GuideLine.Length);
         public int? GuideLineHorizontalAnchorPoint => _guide.Anchor;
         public string Type => "Structural";
-        public bool IsCollapsible => true;
+        // O outlining já vem do AspOutliningTagger; IsCollapsible=true aqui
+        // faria o VS converter este tag em OUTRA região de colapso sobre a
+        // mesma função (dois cliques para expandir, linha seguinte colada).
+        public bool IsCollapsible => false;
         public bool IsDefaultCollapsed => false;
         public bool IsImplementation => false;
         public object GetCollapsedForm() => _collapsedForm;

@@ -13,11 +13,17 @@ namespace AspClassic.Core.Model
             {
                 var lex = new AspLexer(text).Tokenize();
                 var regions = StructureBuilder.Build(lex.Tokens);
-                return new ParseResult(lex.Tokens, lex.LineStates, regions);
+                // Marco 8: pares de tags HTML (R3-safe) e chaves JS em
+                // <script> de cliente, em listas separadas para não mudar o
+                // contrato de Regions.
+                var htmlRegions = HtmlRegionScanner.Scan(text, lex.Tokens);
+                var jsRegions = JsRegionScanner.Scan(text, lex.Tokens);
+                return new ParseResult(lex.Tokens, lex.LineStates, regions, htmlRegions, jsRegions);
             }
             catch
             {
-                return new ParseResult(new List<Token>(), new List<LineState>(), new List<Region>());
+                return new ParseResult(new List<Token>(), new List<LineState>(),
+                    new List<Region>(), new List<Region>(), new List<Region>());
             }
         }
     }

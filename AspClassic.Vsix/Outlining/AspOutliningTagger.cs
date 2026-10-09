@@ -48,7 +48,7 @@ namespace AspClassic.Vsix.Outlining
             }
             // Conversão pura vive no Core (OutlineSpanBuilder, testada):
             // o tagger só mapeia posições de texto para o snapshot.
-            var outlines = OutlineSpanBuilder.Build(snapshot.GetText(), _parseResult.Regions);
+            var outlines = OutlineSpanBuilder.Build(snapshot.GetText(), _parseResult.AllRegions);
             foreach (var o in outlines)
             {
                 var span = new SnapshotSpan(snapshot, Span.FromBounds(o.Start, o.End));

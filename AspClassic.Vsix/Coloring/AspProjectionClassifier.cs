@@ -36,6 +36,8 @@ namespace AspClassic.Vsix.Coloring
     {
         private readonly ITextBuffer _buffer;
         private readonly IClassificationTypeRegistryService _registry;
+        private ITextSnapshot _cachedSnapshot;
+        private IReadOnlyList<ClassifiedToken> _cachedTokens;
 
         public AspProjectionClassifier(ITextBuffer buffer, IClassificationTypeRegistryService registry)
         {
@@ -44,9 +46,13 @@ namespace AspClassic.Vsix.Coloring
             // A projeção do WebForms reconstrói (rebuilds) sem avisar o
             // agregador; sem isto, os spans ficam velhos e algumas palavras
             // perdem a cor até outro documento forçar repaint.
-            _buffer.Changed += (s, e) => ClassificationChanged?.Invoke(this,
-                new ClassificationChangedEventArgs(new SnapshotSpan(
-                    _buffer.CurrentSnapshot, 0, _buffer.CurrentSnapshot.Length)));
+            _buffer.Changed += (s, e) =>
+            {
+                _cachedSnapshot = null;
+                ClassificationChanged?.Invoke(this,
+                    new ClassificationChangedEventArgs(new SnapshotSpan(
+                        _buffer.CurrentSnapshot, 0, _buffer.CurrentSnapshot.Length)));
+            };
         }
 
         public event EventHandler<ClassificationChangedEventArgs> ClassificationChanged;
@@ -57,14 +63,17 @@ namespace AspClassic.Vsix.Coloring
             try
             {
                 var snapshot = _buffer.CurrentSnapshot;
-                // Sem cache: parse a cada query (0,65 ms por arquivo). A
-                // classificação é consultada por viewport; o custo é aceitável
-                // e elimina spans velhos após rebuild da projeção.
-                var text = snapshot.GetText();
-                var tokens = AspTokenClassifier.Classify(
-                    AspParser.Parse(text), text);
+                // Cache por snapshot: a classificação é consultada por
+                // viewport a cada scroll — parse por query travava o scroll.
+                if (_cachedSnapshot != snapshot)
+                {
+                    _cachedSnapshot = snapshot;
+                    var text = snapshot.GetText();
+                    _cachedTokens = AspTokenClassifier.Classify(
+                        AspParser.Parse(text), text);
+                }
                 var result = new List<ClassificationSpan>(256);
-                foreach (var token in tokens)
+                foreach (var token in _cachedTokens)
                 {
                     var start = token.Start;
                     var end = start + token.Length;
