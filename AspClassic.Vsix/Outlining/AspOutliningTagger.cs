@@ -51,7 +51,13 @@ namespace AspClassic.Vsix.Outlining
                 if (!spans.IntersectsWith(span)) continue;
                 // Texto colapsado: primeira linha útil do bloco + "..."
                 var hint = snapshot.GetText(startLine.Start, Math.Min(startLine.Length, 100)).TrimEnd() + " ...";
-                var collapsed = new SnapshotSpan(span.Start, span.End);
+                // Span colapsado termina ANTES da quebra de linha da última linha
+                // do bloco: incluir a quebra cola a linha seguinte ao texto
+                // colapsado e o hit-test de mouse do editor (SuggestionService)
+                // lança NRE sobre a borda (visto no ActivityLog do VS 2026).
+                var collapsedEnd = span.End - (endLine.LineBreakLength > 0 ? endLine.LineBreakLength : 0);
+                if (collapsedEnd < span.Start) collapsedEnd = span.Start;
+                var collapsed = new SnapshotSpan(span.Start, collapsedEnd);
                 yield return new TagSpan<IOutliningRegionTag>(
                     span, new OutliningRegionTag(false, false, hint, collapsed));
             }

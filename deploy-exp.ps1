@@ -33,7 +33,15 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 # when this marker changes. Without the touch, a new extension never loads and a
 # changed one keeps its stale MEF part definitions.
 $major = $vs.installationVersion.Split('.')[0]
-$marker = Join-Path $env:LOCALAPPDATA "Microsoft\VisualStudio\$major.0_$InstanceId$RootSuffix\Extensions\extensions.configurationchanged"
+$hive = Join-Path $env:LOCALAPPDATA "Microsoft\VisualStudio\$major.0_$InstanceId$RootSuffix"
+$marker = Join-Path $hive "Extensions\extensions.configurationchanged"
 if (-not (Test-Path $marker)) { New-Item -ItemType File -Path $marker | Out-Null }
 (Get-Item $marker).LastWriteTime = Get-Date
-Write-Host "Deployed to $RootSuffix; rescan marker touched: $marker"
+
+# The marker refreshes the extension list but NOT the MEF catalog list
+# (ComponentModelCache\*.catalogs): after an extension is disabled/removed and
+# re-enabled, VS keeps composing without its MEF parts. Clearing the cache
+# forces a full MEF rescan on next boot (first boot after clearing is slower).
+Remove-Item (Join-Path $hive "ComponentModelCache\*") -Recurse -Force -ErrorAction SilentlyContinue
+
+Write-Host "Deployed to $RootSuffix; rescan marker touched and MEF cache cleared: $hive"
