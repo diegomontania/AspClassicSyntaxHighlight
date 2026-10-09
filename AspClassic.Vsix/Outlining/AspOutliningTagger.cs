@@ -11,6 +11,7 @@ namespace AspClassic.Vsix.Outlining
     {
         private readonly ITextBuffer _buffer;
         private ParseResult _parseResult;
+        private int _probeVersion = -1;
 
         public AspOutliningTagger(ITextBuffer buffer)
         {
@@ -35,8 +36,26 @@ namespace AspClassic.Vsix.Outlining
 
         private IEnumerable<ITagSpan<IOutliningRegionTag>> GetTagsCore(NormalizedSnapshotSpanCollection spans)
         {
-            if (spans.Count == 0) yield break;
+            // Sem guard de spans vazio: o outlining manager do VS 2026 re-quer
+            // com coleção vazia em eventos de view (focus/projeção) e limpa
+            // TODAS as regiões se o tagger não devolve nada (RegionsChanged
+            // seguido de GetAllRegions=0, capturado em probe). Yield completo
+            // sempre; o agregador filtra o que não interessa.
             var snapshot = _buffer.CurrentSnapshot;
+            if (_probeVersion != snapshot.Version.VersionNumber)
+            {
+                _probeVersion = snapshot.Version.VersionNumber;
+                var req = spans.Count == 0 ? "(empty)" : $"{spans.Count} [{spans[0].Start.Position}-{spans[spans.Count - 1].End.Position}]";
+                try
+                {
+                    System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "AspClassicDiag.log"),
+                        $"{DateTime.Now:O} tagger GetTags ver={snapshot.Version.VersionNumber} requested={req}{Environment.NewLine}");
+                }
+                catch
+                {
+                    // diagnóstico nunca pode quebrar o editor
+                }
+            }
             if (_parseResult == null)
             {
                 // Reparse completo por enquanto (6.4: medir antes de otimizar;
@@ -45,11 +64,14 @@ namespace AspClassic.Vsix.Outlining
             }
             // Conversão pura vive no Core (OutlineSpanBuilder, testada):
             // o tagger só mapeia posições de texto para o snapshot.
+            // Sem filtro por spans pedidos: o outlining manager do VS 2026
+            // re-quer com ranges parciais e trata região ausente como removida
+            // (pai aninhado perde glifo, colapso desfaz). Yield completo mantém
+            // a árvore consistente em toda query; o agregador filtra.
             var outlines = OutlineSpanBuilder.Build(snapshot.GetText(), _parseResult.Regions);
             foreach (var o in outlines)
             {
                 var span = new SnapshotSpan(snapshot, Span.FromBounds(o.Start, o.End));
-                if (!spans.IntersectsWith(span)) continue;
                 var collapsed = new SnapshotSpan(snapshot, Span.FromBounds(o.CollapsedStart, o.CollapsedEnd));
                 yield return new TagSpan<IOutliningRegionTag>(
                     span, new OutliningRegionTag(false, false, o.Hint, collapsed));

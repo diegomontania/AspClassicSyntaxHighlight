@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using AspClassic.Core.Lexing;
 
@@ -39,7 +40,14 @@ namespace AspClassic.Core.Structure
                         break;
                     case "select": stack.Push(BlockKind.SelectCase, t.Start, t.Line); break;
                     case "with": stack.Push(BlockKind.With, t.Start, t.Line); break;
-                    case "next": Close(stack, regions, BlockKind.For, t.End, t.Line); break;
+                    case "next":
+                        // "Next" em "On Error Resume Next" não fecha For
+                        // (senão o recovery desempilha até o For e destrói os
+                        // blocos pais). "resume" não é keyword do lexer, então
+                        // olha o token imediatamente anterior, não o prev.
+                        if (i == 0 || !string.Equals(tokens[i - 1].Text, "resume", StringComparison.OrdinalIgnoreCase))
+                            Close(stack, regions, BlockKind.For, t.End, t.Line);
+                        break;
                     case "loop": Close(stack, regions, BlockKind.Do, t.End, t.Line); break;
                     case "wend": Close(stack, regions, BlockKind.While, t.End, t.Line); break;
                     case "end":

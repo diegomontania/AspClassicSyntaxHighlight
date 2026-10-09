@@ -26,6 +26,24 @@ namespace AspClassic.Core.Tests
         // 6.2 item 1: If de uma linha não abre bloco
 
         [Fact]
+        public void OnErrorResumeNext_NaoFechaFor()
+        {
+            // "Next" da frase "On Error Resume Next" não pode fechar For
+            // (o recovery desempilhava até o For e destruía os blocos pais).
+            AssertRegions("<% Sub S()\nOn Error Resume Next\nEnd Sub %>", (BlockKind.Sub, 1, 3));
+        }
+
+        [Fact]
+        public void OnErrorResumeNextDentroDeBloco_MantemPais()
+        {
+            // Function + If com
+            // Else contendo On Error Resume Next / Goto 0.
+            AssertRegions(
+                "<% Function F()\nIf a Then\nx = 1\nElse\nOn Error Resume Next\nOn Error Goto 0\nEnd If\nEnd Function %>",
+                (BlockKind.Function, 1, 8), (BlockKind.If, 2, 7));
+        }
+
+        [Fact]
         public void IfUmaLinha_NaoAbreBloco()
         {
             AssertRegions("<% If a Then b\nEnd If %>");
