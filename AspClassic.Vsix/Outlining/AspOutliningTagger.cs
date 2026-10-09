@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using AspClassic.Core.Model;
+using AspClassic.Core.Outlining;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Tagging;
 
@@ -35,31 +36,23 @@ namespace AspClassic.Vsix.Outlining
         private IEnumerable<ITagSpan<IOutliningRegionTag>> GetTagsCore(NormalizedSnapshotSpanCollection spans)
         {
             if (spans.Count == 0) yield break;
+            var snapshot = _buffer.CurrentSnapshot;
             if (_parseResult == null)
             {
                 // Reparse completo por enquanto (6.4: medir antes de otimizar;
                 // 0,65 ms por arquivo em média, pior caso 63 ms).
-                _parseResult = AspParser.Parse(_buffer.CurrentSnapshot.GetText());
+                _parseResult = AspParser.Parse(snapshot.GetText());
             }
-            var snapshot = _buffer.CurrentSnapshot;
-            foreach (var region in _parseResult.Regions)
+            // Conversão pura vive no Core (OutlineSpanBuilder, testada):
+            // o tagger só mapeia posições de texto para o snapshot.
+            var outlines = OutlineSpanBuilder.Build(snapshot.GetText(), _parseResult.Regions);
+            foreach (var o in outlines)
             {
-                var startLine = snapshot.GetLineFromPosition(Math.Min(region.Start, Math.Max(snapshot.Length - 1, 0)));
-                var endLine = snapshot.GetLineFromPosition(Math.Min(region.End, Math.Max(snapshot.Length - 1, 0)));
-                if (endLine.End <= startLine.Start) continue;
-                var span = new SnapshotSpan(snapshot, Span.FromBounds(startLine.Start, endLine.End));
+                var span = new SnapshotSpan(snapshot, Span.FromBounds(o.Start, o.End));
                 if (!spans.IntersectsWith(span)) continue;
-                // Texto colapsado: primeira linha útil do bloco + "..."
-                var hint = snapshot.GetText(startLine.Start, Math.Min(startLine.Length, 100)).TrimEnd() + " ...";
-                // Span colapsado termina ANTES da quebra de linha da última linha
-                // do bloco: incluir a quebra cola a linha seguinte ao texto
-                // colapsado e o hit-test de mouse do editor (SuggestionService)
-                // lança NRE sobre a borda (visto no ActivityLog do VS 2026).
-                var collapsedEnd = span.End - (endLine.LineBreakLength > 0 ? endLine.LineBreakLength : 0);
-                if (collapsedEnd < span.Start) collapsedEnd = span.Start;
-                var collapsed = new SnapshotSpan(span.Start, collapsedEnd);
+                var collapsed = new SnapshotSpan(snapshot, Span.FromBounds(o.CollapsedStart, o.CollapsedEnd));
                 yield return new TagSpan<IOutliningRegionTag>(
-                    span, new OutliningRegionTag(false, false, hint, collapsed));
+                    span, new OutliningRegionTag(false, false, o.Hint, collapsed));
             }
         }
 
