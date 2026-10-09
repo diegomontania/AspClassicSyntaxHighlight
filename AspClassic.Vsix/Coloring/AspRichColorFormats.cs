@@ -233,6 +233,20 @@ namespace AspClassic.Vsix.Coloring
     }
 
     [Export(typeof(EditorFormatDefinition))]
+    [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Variable)]
+    [Name("AspClassic.Variable.Format")]
+    [UserVisible(true)]
+    [Order(Before = "Default Priority")]
+    internal sealed class VariableFormat : ClassificationFormatDefinition
+    {
+        public VariableFormat()
+        {
+            DisplayName = "ASP Classic — Variable";
+            ForegroundColor = Color.FromRgb(0xD4, 0xD4, 0xD4); // cinza do operador "&"
+        }
+    }
+
+    [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Delimiter)]
     [Name("AspClassic.Delimiter.Format")]
     [UserVisible(true)]

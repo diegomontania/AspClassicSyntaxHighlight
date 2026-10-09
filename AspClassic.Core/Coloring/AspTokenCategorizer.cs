@@ -29,6 +29,7 @@ namespace AspClassic.Core.Coloring
         BuiltinFunction,     // support.function.vb: CStr UBound ...
         BuiltinConstant,     // vbCrLf vbTextCompare ...
         EventHandler,  // Session_OnStart Class_Initialize ...
+        Variable,      // identificador comum (variável) — cinza
     }
 
     public static class AspTokenCategorizer
@@ -41,7 +42,12 @@ namespace AspClassic.Core.Coloring
         private static readonly HashSet<string> DeclarationKeywords = Set(
             "call", "class", "const", "dim", "redim", "function", "sub",
             "property", "set", "let", "get", "new", "randomize", "option",
-            "explicit", "on", "error", "resume", "goto", "preserve", "stop");
+            "explicit", "on", "error", "resume", "goto", "preserve", "stop",
+            // palavras reservadas azuis (tipos e operadores-palavra)
+            "as", "boolean", "byte", "currency", "debug", "double", "enum",
+            "event", "implements", "integer", "long", "lset", "raiseevent",
+            "rset", "shared", "single", "type", "variant",
+            "and", "eqv", "imp", "is", "like", "mod", "not", "or", "typeof", "xor");
 
         private static readonly HashSet<string> Modifiers = Set(
             "private", "public", "default", "byref", "byval");
@@ -49,8 +55,7 @@ namespace AspClassic.Core.Coloring
         private static readonly HashSet<string> LanguageConstants = Set(
             "empty", "false", "nothing", "null", "true");
 
-        private static readonly HashSet<string> OperatorWords = Set(
-            "mod", "and", "not", "or", "xor", "is", "eqv", "imp");
+        private static readonly HashSet<string> OperatorWords = Set(); // palavras-operador viraram azuis (pedido do usuário)
 
         private static readonly HashSet<string> AspObjects = Set(
             "Application", "ObjectContext", "Request", "Response", "Server", "Session");
@@ -118,6 +123,12 @@ namespace AspClassic.Core.Coloring
                     if (EventHandlers.Contains(token.Text)) return AspTokenCategory.EventHandler;
                     if (LanguageConstants.Contains(token.Text)) return AspTokenCategory.ConstantLanguage;
                     if (OperatorWords.Contains(token.Text)) return AspTokenCategory.Operator;
+                    // O lexer só tokeniza como keyword os blocos estruturais;
+                    // Dim/To/ByVal/etc. chegam como Identifier — os conjuntos
+                    // de keywords valem aqui também.
+                    if (ControlFlow.Contains(token.Text)) return AspTokenCategory.ControlFlow;
+                    if (Modifiers.Contains(token.Text)) return AspTokenCategory.Modifier;
+                    if (DeclarationKeywords.Contains(token.Text)) return AspTokenCategory.VbKeyword;
                     // Membros de objetos intrínsecos colorem context-free
                     // (listas "Request: BinaryRead TotalBytes"); a regra do
                     // ponto no classifier corrige por objeto.

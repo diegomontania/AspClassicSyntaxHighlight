@@ -75,6 +75,13 @@ namespace AspClassic.Core.Coloring
                     }
                 }
 
+                // Identificador comum que sobrou: variável (cinza). Só existe
+                // em modo ASP — o lexer não tokeniza texto HTML.
+                if (t.Kind == TokenKind.Identifier && category == AspTokenCategory.None)
+                {
+                    category = AspTokenCategory.Variable;
+                }
+
                 result.Add(new ClassifiedToken(t.Start, t.Length, category));
             }
             return result;

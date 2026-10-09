@@ -25,7 +25,7 @@ namespace AspClassic.Core.Tests
             // guia: do TOPO da linha do abridor ao fim da linha do fechador
             Assert.Equal(0, g.GuideLine.Start);
             Assert.Equal(src.Length, g.GuideLine.End);
-            // âncora: início do statement (primeiro não-branco da linha)
+            // âncora: posição absoluta do primeiro não-branco da linha 1
             Assert.Equal(0, g.Anchor);
         }
 
@@ -34,7 +34,8 @@ namespace AspClassic.Core.Tests
         {
             var src = "<%\r\n    Private Function F()\r\nx = 1\r\n    End Function\r\n%>";
             var g = Build(src)[0];
-            Assert.Equal(4, g.Anchor); // coluna do "Private", não do "Function"
+            // posição absoluta do "P" (linha 2 começa em 3; +4 de indentação)
+            Assert.Equal(8, g.Anchor);
         }
 
         [Fact]
@@ -42,7 +43,7 @@ namespace AspClassic.Core.Tests
         {
             var src = "<%\r\n    If x Then\r\ny = 1\r\n    End If\r\n%>";
             var g = Build(src)[0];
-            Assert.Equal(4, g.Anchor); // coluna do "If"
+            Assert.Equal(8, g.Anchor); // posição absoluta do "I"
         }
 
         [Fact]
@@ -63,6 +64,14 @@ namespace AspClassic.Core.Tests
             var src = "<% If a Then\r\nx = 1\r\nEnd If";
             var g = Build(src)[0];
             Assert.Equal(src.Length, g.GuideLine.End);
+        }
+
+        [Fact]
+        public void BlocoDeUmaLinha_SemGuia()
+        {
+            // If ternário/de uma linha não ganha guia.
+            var src = "<% If a Then b : c %>";
+            Assert.Empty(Build(src));
         }
 
         [Fact]

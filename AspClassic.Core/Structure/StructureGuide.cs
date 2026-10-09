@@ -59,6 +59,7 @@ namespace AspClassic.Core.Structure
                 var headerStart = lineStarts[startLine];
                 var headerEnd = LineTextEnd(text, startLine, lineStarts);
                 if (headerEnd <= headerStart) continue;
+                if (startLine == endLine) continue; // bloco de uma linha: sem guia
 
                 // A guia começa no TOPO da linha do abridor (a linha abraça a
                 // palavra-chave de abertura; começar na linha seguinte deixava
@@ -67,13 +68,16 @@ namespace AspClassic.Core.Structure
                 var guideEnd = LineTextEnd(text, endLine, lineStarts);
                 if (guideEnd <= guideStart) continue;
 
-                var anchor = FirstNonWhitespace(text, headerStart, headerEnd) - headerStart;
+                var firstNonWhite = FirstNonWhitespace(text, headerStart, headerEnd);
 
                 result.Add(new StructureGuide(
                     header: new TextRange(headerStart, headerEnd),
                     guideLine: new TextRange(guideStart, guideEnd),
                     outlining: new TextRange(headerStart, guideEnd),
-                    anchor: anchor));
+                    // Posição ABSOLUTA no buffer (o editor trata a âncora como
+                    // SnapshotPoint, não como coluna — coluna relativa fazia a
+                    // linha nascer no início do arquivo).
+                    anchor: firstNonWhite));
             }
             return result;
         }

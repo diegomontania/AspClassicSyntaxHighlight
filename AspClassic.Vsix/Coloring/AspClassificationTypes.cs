@@ -24,6 +24,7 @@ namespace AspClassic.Vsix.Coloring
         public const string BuiltinFunction = "AspClassic.BuiltinFunction";
         public const string BuiltinConstant = "AspClassic.BuiltinConstant";
         public const string EventHandler = "AspClassic.EventHandler";
+        public const string Variable = "AspClassic.Variable";
         public const string Delimiter = "AspClassic.Delimiter";
 
         [Export] [Name(KeywordControl)] [BaseDefinition("keyword")]
@@ -73,6 +74,9 @@ namespace AspClassic.Vsix.Coloring
 
         [Export] [Name(EventHandler)] [BaseDefinition("identifier")]
         internal static ClassificationTypeDefinition EventHandlerType = null;
+
+        [Export] [Name(Variable)] [BaseDefinition("identifier")]
+        internal static ClassificationTypeDefinition VariableType = null;
 
         [Export] [Name(Delimiter)] [BaseDefinition("plain text")]
         internal static ClassificationTypeDefinition DelimiterType = null;

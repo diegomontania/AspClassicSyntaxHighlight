@@ -38,10 +38,10 @@ namespace AspClassic.Core.Tests
         }
 
         [Fact]
-        public void IdentificadorSemParenteses_EhNone()
+        public void IdentificadorSemParenteses_EhVariable()
         {
             var src = "<% x = sResultado %>";
-            Assert.Equal(AspTokenCategory.None, CatOf(src, "sResultado"));
+            Assert.Equal(AspTokenCategory.Variable, CatOf(src, "sResultado"));
         }
 
         [Fact]
@@ -49,11 +49,11 @@ namespace AspClassic.Core.Tests
         {
             var src = "<% a = Response.Buffer : b = Request.Buffer : c = Response.Write %>";
             Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf(src, "Response.Buffer".Substring(9)));
-            // "Request.Buffer" não existe na tabela do Request -> sem cor
+            // "Request.Buffer" não existe na tabela do Request -> variável cinza
             var parse = AspParser.Parse(src);
             var tokens = AspTokenClassifier.Classify(parse, src);
             var reqBuffer = src.IndexOf("Buffer", src.IndexOf("Request.Buffer") + 8, System.StringComparison.Ordinal);
-            Assert.Equal(AspTokenCategory.None, tokens.First(t => t.Start == reqBuffer).Category);
+            Assert.Equal(AspTokenCategory.Variable, tokens.First(t => t.Start == reqBuffer).Category);
             Assert.Equal(AspTokenCategory.IntrinsicActionMember, CatOf(src, "Response.Write".Substring(9)));
         }
 
@@ -82,14 +82,14 @@ namespace AspClassic.Core.Tests
         }
 
         [Fact]
-        public void MembroDeOutroObjeto_AposPonto_NaoColore()
+        public void MembroDeOutroObjeto_AposPonto_ViraVariavel()
         {
-            // Buffer é do Response; Request.Buffer não colore.
+            // Buffer é do Response; Request.Buffer vira variável cinza.
             var src = "<% x = Request.Buffer %>";
             var parse = AspParser.Parse(src);
             var tokens = AspTokenClassifier.Classify(parse, src);
             var bufferStart = src.IndexOf("Buffer", System.StringComparison.Ordinal);
-            Assert.Equal(AspTokenCategory.None, tokens.First(t => t.Start == bufferStart).Category);
+            Assert.Equal(AspTokenCategory.Variable, tokens.First(t => t.Start == bufferStart).Category);
         }
     }
 }

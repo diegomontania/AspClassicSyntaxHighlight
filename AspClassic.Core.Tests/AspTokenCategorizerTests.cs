@@ -24,6 +24,9 @@ namespace AspClassic.Core.Tests
         {
             foreach (var word in new[] { "dim", "function", "sub", "class", "const", "redim", "call", "set", "option", "on" })
                 Assert.Equal(AspTokenCategory.VbKeyword, Map(TokenKind.Keyword, word));
+            // lexer não tokeniza dim/redim como keyword — vale como Identifier
+            Assert.Equal(AspTokenCategory.VbKeyword, Map(TokenKind.Identifier, "Dim"));
+            Assert.Equal(AspTokenCategory.VbKeyword, Map(TokenKind.Identifier, "ReDim"));
         }
 
         [Fact]
@@ -32,6 +35,8 @@ namespace AspClassic.Core.Tests
             Assert.Equal(AspTokenCategory.Modifier, Map(TokenKind.Keyword, "private"));
             Assert.Equal(AspTokenCategory.Modifier, Map(TokenKind.Keyword, "public"));
             Assert.Equal(AspTokenCategory.Modifier, Map(TokenKind.Keyword, "byref"));
+            // lexer não tokeniza byval como keyword — vale como Identifier
+            Assert.Equal(AspTokenCategory.Modifier, Map(TokenKind.Identifier, "ByVal"));
         }
 
         [Fact]
@@ -42,10 +47,23 @@ namespace AspClassic.Core.Tests
         }
 
         [Fact]
-        public void OperadorPalavra_EhOperator()
+        public void OperadorPalavra_EhVbKeyword()
         {
-            foreach (var word in new[] { "mod", "and", "not", "or", "xor", "is", "eqv", "imp" })
-                Assert.Equal(AspTokenCategory.Operator, Map(TokenKind.Identifier, word));
+            // Pedido do usuário: operadores-palavra em azul.
+            foreach (var word in new[] { "mod", "and", "not", "or", "xor", "is", "eqv", "imp", "like", "typeof" })
+                Assert.Equal(AspTokenCategory.VbKeyword, Map(TokenKind.Identifier, word));
+        }
+
+        [Fact]
+        public void PalavrasReservadasAzuis_EhVbKeyword()
+        {
+            foreach (var word in new[]
+            {
+                "As", "Boolean", "Byte", "Currency", "Debug", "Double", "Enum",
+                "Event", "Implements", "Integer", "Long", "LSet", "RaiseEvent",
+                "RSet", "Shared", "Single", "Type", "Variant",
+            })
+                Assert.Equal(AspTokenCategory.VbKeyword, Map(TokenKind.Identifier, word));
         }
 
         [Fact]
