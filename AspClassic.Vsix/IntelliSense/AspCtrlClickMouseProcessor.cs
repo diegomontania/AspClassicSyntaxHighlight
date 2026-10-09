@@ -29,6 +29,7 @@ namespace AspClassic.Vsix.IntelliSense
             private readonly IWpfTextView _view;
             private ITextSnapshot _cachedSnapshot;
             private ParseResult _cachedParse;
+            private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludedFile> _cachedIncludes;
 
             public Processor(IWpfTextView view)
             {
@@ -97,15 +98,7 @@ namespace AspClassic.Vsix.IntelliSense
 
             private bool Resolves(SnapshotPoint point)
             {
-                ITextBuffer buffer = null;
-                foreach (var b in _view.BufferGraph.GetTextBuffers(_ => true))
-                {
-                    if (b.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc)
-                        && doc.FilePath != null
-                        && doc.FilePath.EndsWith(".asp", StringComparison.OrdinalIgnoreCase))
-                    { buffer = b; break; }
-                }
-                if (buffer == null) return false;
+                if (!AspNavigation.FindBuffer(_view, out var buffer, out var filePath)) return false;
                 var mapped = _view.BufferGraph.MapDownToBuffer(
                     point, PointTrackingMode.Negative, buffer, PositionAffinity.Predecessor);
                 if (!mapped.HasValue) return false;
@@ -114,11 +107,15 @@ namespace AspClassic.Vsix.IntelliSense
                 {
                     _cachedSnapshot = snapshot;
                     _cachedParse = AspParser.Parse(snapshot.GetText());
+                    _cachedIncludes = IncludeResolver.Resolve(snapshot.GetText(), filePath);
                 }
                 var word = AspNavigation.WordAt(snapshot.GetText(), mapped.Value.Position);
                 if (word.Length == 0) return false;
-                return FileDeclarations.CollectWithPositions(_cachedParse)
-                    .Any(d => d.Name.Equals(word, StringComparison.OrdinalIgnoreCase));
+                if (FileDeclarations.CollectWithPositions(_cachedParse)
+                    .Any(d => d.Name.Equals(word, StringComparison.OrdinalIgnoreCase)))
+                    return true;
+                return _cachedIncludes.Any(f => f.Declarations.Any(d =>
+                    d.Name.Equals(word, StringComparison.OrdinalIgnoreCase)));
             }
 
             private bool TryGetPoint(out SnapshotPoint point)
