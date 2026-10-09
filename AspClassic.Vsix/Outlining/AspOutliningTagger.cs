@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using AspClassic.Core.Model;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Tagging;
@@ -43,13 +42,7 @@ namespace AspClassic.Vsix.Outlining
                 _parseResult = AspParser.Parse(_buffer.CurrentSnapshot.GetText());
             }
             var snapshot = _buffer.CurrentSnapshot;
-            // Filhos antes dos pais (ordem do parse: o fechador do filho vem antes
-            // do fechador do pai) pode atrapalhar a árvore do outlining manager.
-            // Ordena por início; mesmo início: região maior primeiro (pai antes do filho).
-            var ordered = _parseResult.Regions
-                .OrderBy(r => r.Start)
-                .ThenByDescending(r => r.End);
-            foreach (var region in ordered)
+            foreach (var region in _parseResult.Regions)
             {
                 var startLine = snapshot.GetLineFromPosition(Math.Min(region.Start, Math.Max(snapshot.Length - 1, 0)));
                 var endLine = snapshot.GetLineFromPosition(Math.Min(region.End, Math.Max(snapshot.Length - 1, 0)));
