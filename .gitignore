@@ -3,3 +3,4 @@ obj/
 .vs/
 .ref/
 *.user
+graphify-out/
