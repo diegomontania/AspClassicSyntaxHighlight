@@ -43,5 +43,53 @@ namespace AspClassic.Core.Tests
             var src = "<% x = sResultado %>";
             Assert.Equal(AspTokenCategory.None, CatOf(src, "sResultado"));
         }
+
+        [Fact]
+        public void MembroAposPonto_ColoreConformeTabelaPorObjeto()
+        {
+            var src = "<% a = Response.Buffer : b = Request.Buffer : c = Response.Write %>";
+            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf(src, "Response.Buffer".Substring(9)));
+            // "Request.Buffer" não existe na tabela do Request -> sem cor
+            var parse = AspParser.Parse(src);
+            var tokens = AspTokenClassifier.Classify(parse, src);
+            var reqBuffer = src.IndexOf("Buffer", src.IndexOf("Request.Buffer") + 8, System.StringComparison.Ordinal);
+            Assert.Equal(AspTokenCategory.None, tokens.First(t => t.Start == reqBuffer).Category);
+            Assert.Equal(AspTokenCategory.IntrinsicActionMember, CatOf(src, "Response.Write".Substring(9)));
+        }
+
+        [Fact]
+        public void AcoesAzuis_LockUnlockWrite_AposPonto()
+        {
+            var src = "<% Application.Lock\nApplication.Unlock %>";
+            Assert.Equal(AspTokenCategory.IntrinsicActionMember, CatOf(src, "Application.Lock".Substring(12)));
+            Assert.Equal(AspTokenCategory.IntrinsicActionMember, CatOf(src, "Application.Unlock".Substring(12)));
+        }
+
+        [Fact]
+        public void ColecaoAposPonto_EhIntrinsicCollection()
+        {
+            var src = "<% x = Request.Form(\"a\") : y = Session.Contents(\"b\") %>";
+            Assert.Equal(AspTokenCategory.IntrinsicCollection, CatOf(src, "Request.Form".Substring(8)));
+            Assert.Equal(AspTokenCategory.IntrinsicCollection, CatOf(src, "Session.Contents".Substring(8)));
+        }
+
+        [Fact]
+        public void MembroSolto_ContextFreeColore()
+        {
+            // Listas estilo "Request: BinaryRead TotalBytes" colorem soltos.
+            var src = "<% x = Buffer %>";
+            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf(src, "Buffer"));
+        }
+
+        [Fact]
+        public void MembroDeOutroObjeto_AposPonto_NaoColore()
+        {
+            // Buffer é do Response; Request.Buffer não colore.
+            var src = "<% x = Request.Buffer %>";
+            var parse = AspParser.Parse(src);
+            var tokens = AspTokenClassifier.Classify(parse, src);
+            var bufferStart = src.IndexOf("Buffer", System.StringComparison.Ordinal);
+            Assert.Equal(AspTokenCategory.None, tokens.First(t => t.Start == bufferStart).Category);
+        }
     }
 }

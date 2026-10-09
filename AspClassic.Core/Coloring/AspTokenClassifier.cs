@@ -57,28 +57,22 @@ namespace AspClassic.Core.Coloring
                     category = AspTokenCategory.FunctionName;
                 }
 
-                // Identificador antes de ".": objeto intrínseco ou variável objeto.
-                if (t.Kind == TokenKind.Identifier && i + 1 < tokens.Count
-                    && tokens[i + 1].Kind == TokenKind.Unknown
-                    && tokens[i + 1].Start == t.End) // ponto adjacente (sem espaço)
-                {
-                    // o próprio "." é Unknown; objeto só se for intrínseco
-                    if (category != AspTokenCategory.AspObject)
-                        category = AspTokenCategory.AspObject; // TODO: diferenciar variável objeto
-                }
-
-                // Membro após ".": intrinsic member se o objeto era intrínseco.
+                // Membro após "." do objeto dono: o lexer não emite token para
+                // o ponto — os dois identifiers ficam separados por 1 char.
+                // A tabela por objeto CORRIGE o context-free: Request.Buffer
+                // (não é membro do Request) vira None.
                 if (t.Kind == TokenKind.Identifier && i > 0
-                    && tokens[i - 1].Kind == TokenKind.Unknown
-                    && tokens[i - 1].End == t.Start) // "." adjacente antes
+                    && tokens[i - 1].Kind == TokenKind.Identifier
+                    && tokens[i - 1].End + 1 == t.Start)
                 {
-                    var before = i - 2;
-                    var objName = before >= 0 && tokens[before].Kind == TokenKind.Identifier
-                        ? tokens[before].Text : null;
-                    if (objName != null && AspTokenCategorizer.IsAspObject(objName))
-                        category = AspTokenCategory.IntrinsicMember;
-                    else
-                        category = AspTokenCategory.None; // membro de variável: sem cor própria
+                    var objName = tokens[i - 1].Text;
+                    if (AspObjectMembers.IsKnownObject(objName))
+                    {
+                        if (AspObjectMembers.TryGet(objName, t.Text, out var memberCategory))
+                            category = memberCategory;
+                        else
+                            category = AspTokenCategory.None; // não pertence a este objeto
+                    }
                 }
 
                 result.Add(new ClassifiedToken(t.Start, t.Length, category));

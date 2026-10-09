@@ -98,6 +98,7 @@ namespace AspClassic.Vsix.Coloring
                 case AspTokenCategory.AspObject: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicObject);
                 case AspTokenCategory.IntrinsicCollection: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicCollection);
                 case AspTokenCategory.IntrinsicMember: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicMember);
+                case AspTokenCategory.IntrinsicActionMember: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicActionMember);
                 case AspTokenCategory.BuiltinFunction: return _registry.GetClassificationType(AspClassificationTypes.BuiltinFunction);
                 case AspTokenCategory.BuiltinConstant: return _registry.GetClassificationType(AspClassificationTypes.BuiltinConstant);
                 case AspTokenCategory.EventHandler: return _registry.GetClassificationType(AspClassificationTypes.EventHandler);

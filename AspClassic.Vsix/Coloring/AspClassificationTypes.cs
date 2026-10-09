@@ -20,6 +20,7 @@ namespace AspClassic.Vsix.Coloring
         public const string IntrinsicObject = "AspClassic.IntrinsicObject";
         public const string IntrinsicCollection = "AspClassic.IntrinsicCollection";
         public const string IntrinsicMember = "AspClassic.IntrinsicMember";
+        public const string IntrinsicActionMember = "AspClassic.IntrinsicActionMember";
         public const string BuiltinFunction = "AspClassic.BuiltinFunction";
         public const string BuiltinConstant = "AspClassic.BuiltinConstant";
         public const string EventHandler = "AspClassic.EventHandler";
@@ -60,6 +61,9 @@ namespace AspClassic.Vsix.Coloring
 
         [Export] [Name(IntrinsicMember)] [BaseDefinition("identifier")]
         internal static ClassificationTypeDefinition IntrinsicMemberType = null;
+
+        [Export] [Name(IntrinsicActionMember)] [BaseDefinition("identifier")]
+        internal static ClassificationTypeDefinition IntrinsicActionMemberType = null;
 
         [Export] [Name(BuiltinFunction)] [BaseDefinition("identifier")]
         internal static ClassificationTypeDefinition BuiltinFunctionType = null;

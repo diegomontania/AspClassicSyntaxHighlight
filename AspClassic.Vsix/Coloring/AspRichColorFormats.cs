@@ -177,6 +177,20 @@ namespace AspClassic.Vsix.Coloring
     }
 
     [Export(typeof(EditorFormatDefinition))]
+    [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicActionMember)]
+    [Name("AspClassic.IntrinsicActionMember.Format")]
+    [UserVisible(true)]
+    [Order(Before = "Default Priority")]
+    internal sealed class IntrinsicActionMemberFormat : ClassificationFormatDefinition
+    {
+        public IntrinsicActionMemberFormat()
+        {
+            DisplayName = "ASP Classic — Intrinsic Action Member";
+            ForegroundColor = Color.FromRgb(0x56, 0x9C, 0xD6); // azul (Write, Lock, Unlock)
+        }
+    }
+
+    [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.BuiltinFunction)]
     [Name("AspClassic.BuiltinFunction.Format")]
     [UserVisible(true)]

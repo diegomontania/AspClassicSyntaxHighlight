@@ -25,6 +25,7 @@ namespace AspClassic.Core.Coloring
         AspObject,     // support.class: Request Response Server ...
         IntrinsicCollection, // Form QueryString Cookies ...
         IntrinsicMember,     // Write Redirect MapPath ... (só após ".")
+        IntrinsicActionMember, // Write, Lock, Unlock (exceção azul, após ".")
         BuiltinFunction,     // support.function.vb: CStr UBound ...
         BuiltinConstant,     // vbCrLf vbTextCompare ...
         EventHandler,  // Session_OnStart Class_Initialize ...
@@ -57,18 +58,6 @@ namespace AspClassic.Core.Coloring
         private static readonly HashSet<string> IntrinsicCollections = Set(
             "Contents", "StaticObjects", "ClientCertificate", "Cookies", "Form",
             "QueryString", "ServerVariables");
-
-        private static readonly HashSet<string> IntrinsicMembers = Set(
-            "TotalBytes", "Buffer", "CacheControl", "Charset", "ContentType",
-            "Expires", "ExpiresAbsolute", "IsClientConnected", "PICS", "Status",
-            "ScriptTimeout", "CodePage", "LCID", "SessionID", "Timeout",
-            "BinaryRead", "AddHeader", "AppendToLog", "BinaryWrite", "Clear",
-            "End", "Flush", "Redirect", "Write", "CreateObject", "HTMLEncode",
-            "MapPath", "URLEncode", "URLPathEncode", "Abandon", "Execute",
-            "Transfer", "GetLastError", "Lock", "Unlock", "SetAbort",
-            "SetComplete", "Remove", "RemoveAll", "Count", "Item", "Key",
-            "ASPCode", "ASPDescription", "Category", "Column", "Description",
-            "File", "Line", "Number", "Source", "GetFileName");
 
         private static readonly HashSet<string> BuiltinFunctions = Set(
             "Array", "Asc", "Atn", "CBool", "CByte", "CCur", "CDate", "CDbl",
@@ -129,6 +118,11 @@ namespace AspClassic.Core.Coloring
                     if (EventHandlers.Contains(token.Text)) return AspTokenCategory.EventHandler;
                     if (LanguageConstants.Contains(token.Text)) return AspTokenCategory.ConstantLanguage;
                     if (OperatorWords.Contains(token.Text)) return AspTokenCategory.Operator;
+                    // Membros de objetos intrínsecos colorem context-free
+                    // (listas "Request: BinaryRead TotalBytes"); a regra do
+                    // ponto no classifier corrige por objeto.
+                    if (AspObjectMembers.TryGetAnywhere(token.Text, out var memberCategory))
+                        return memberCategory;
                     return AspTokenCategory.None;
                 case TokenKind.String: return AspTokenCategory.VbString;
                 case TokenKind.Comment: return AspTokenCategory.VbComment;

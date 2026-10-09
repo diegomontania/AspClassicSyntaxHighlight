@@ -64,12 +64,11 @@ namespace AspClassic.Core.Tests
         }
 
         [Fact]
-        public void MembroIntrinseco_SemContextoEhNone()
+        public void MembroIntrinseco_ContextFreeColore()
         {
-            // §9.9: membros intrínsecos colorem SÓ depois de "." — o Map sem
-            // contexto devolve None; o AspTokenClassifier aplica o contexto.
-            Assert.Equal(AspTokenCategory.None, Map(TokenKind.Identifier, "Write"));
-            Assert.Equal(AspTokenCategory.None, Map(TokenKind.Identifier, "MapPath"));
+            // Membros colorem soltos (listas); a regra do ponto corrige.
+            Assert.Equal(AspTokenCategory.IntrinsicActionMember, Map(TokenKind.Identifier, "Write"));
+            Assert.Equal(AspTokenCategory.IntrinsicMember, Map(TokenKind.Identifier, "MapPath"));
         }
 
         [Fact]
