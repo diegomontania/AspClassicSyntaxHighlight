@@ -1,18 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 
 namespace AspClassic.Core.Declarations
 {
-    // Nomes declarados no arquivo (Marco 6): funções/subs locais para a
-    // completion. Varre os tokens: keyword Function/Sub seguida de Identifier.
+    // Nomes declarados no arquivo (Marco 6/6b): funções/subs locais para a
+    // completion e go-to-definition. Varre os tokens: keyword Function/Sub
+    // seguida de Identifier.
     public static class FileDeclarations
     {
         public static IReadOnlyList<string> Collect(ParseResult parse)
         {
-            var names = new List<string>();
-            if (parse == null) return names;
+            return CollectWithPositions(parse).Select(d => d.Name).ToList();
+        }
+
+        public static IReadOnlyList<Declaration> CollectWithPositions(ParseResult parse)
+        {
+            var result = new List<Declaration>();
+            if (parse == null) return result;
             var tokens = parse.Tokens;
             for (int i = 0; i + 1 < tokens.Count; i++)
             {
@@ -23,9 +30,21 @@ namespace AspClassic.Core.Declarations
                     continue;
                 var next = tokens[i + 1];
                 if (next.Kind == TokenKind.Identifier)
-                    names.Add(next.Text);
+                    result.Add(new Declaration(next.Text, next.Start));
             }
-            return names;
+            return result;
         }
+    }
+
+    public struct Declaration
+    {
+        public Declaration(string name, int position)
+        {
+            Name = name;
+            Position = position;
+        }
+
+        public string Name { get; }
+        public int Position { get; }
     }
 }
