@@ -60,8 +60,9 @@ namespace AspClassic.Vsix.Coloring
                 // Sem cache: parse a cada query (0,65 ms por arquivo). A
                 // classificação é consultada por viewport; o custo é aceitável
                 // e elimina spans velhos após rebuild da projeção.
+                var text = snapshot.GetText();
                 var tokens = AspTokenClassifier.Classify(
-                    AspParser.Parse(snapshot.GetText()));
+                    AspParser.Parse(text), text);
                 var result = new List<ClassificationSpan>(256);
                 foreach (var token in tokens)
                 {

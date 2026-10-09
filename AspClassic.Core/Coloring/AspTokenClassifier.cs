@@ -25,7 +25,7 @@ namespace AspClassic.Core.Coloring
 
     public static class AspTokenClassifier
     {
-        public static IReadOnlyList<ClassifiedToken> Classify(ParseResult parse)
+        public static IReadOnlyList<ClassifiedToken> Classify(ParseResult parse, string text)
         {
             var result = new List<ClassifiedToken>();
             if (parse == null) return result;
@@ -43,6 +43,16 @@ namespace AspClassic.Core.Coloring
                         || tokens[i - 1].Text.Equals("sub", StringComparison.OrdinalIgnoreCase)
                         || tokens[i - 1].Text.Equals("class", StringComparison.OrdinalIgnoreCase)
                         || tokens[i - 1].Text.Equals("property", StringComparison.OrdinalIgnoreCase)))
+                {
+                    category = AspTokenCategory.FunctionName;
+                }
+
+                // Chamada de função criada pelo desenvolvedor: identificador
+                // SEM categoria própria seguido de "(" adjacente
+                // (entity.name.function do .vbs). Intrínsecos mantêm a sua cor.
+                if (t.Kind == TokenKind.Identifier
+                    && category == AspTokenCategory.None
+                    && text != null && t.End < text.Length && text[t.End] == '(')
                 {
                     category = AspTokenCategory.FunctionName;
                 }
