@@ -5,10 +5,12 @@ using Microsoft.VisualStudio.Utilities;
 
 namespace AspClassic.Vsix.Outlining
 {
-    // Content type "htmlx" é a aposta inicial (editor HTML do VS abre .asp).
-    // O ContentTypeLogger em Diagnostics confirma o tipo real no VS 2026.
+    // Content type do .asp no VS 2026 é "WebForms" (bases: code) — verificado
+    // no Marco 0 via IFileExtensionRegistryService. A view é de projeção
+    // (WebFormsProjection), mas o tagger roda no buffer de disco, content
+    // type "WebForms".
     [Export(typeof(ITaggerProvider))]
-    [ContentType("htmlx")]
+    [ContentType("WebForms")]
     [TagType(typeof(IOutliningRegionTag))]
     internal sealed class AspOutliningTaggerProvider : ITaggerProvider
     {

@@ -1,17 +1,5 @@
-; Pacote mínimo: load da assembly no CLR do VS (host in-proc é .NET Framework)
-[$RootKey$\Packages\{8F3C2B6A-1D4E-4A7B-9C5E-3F6A2B8D1E47}]
-@="AspClassic.Vsix.AspClassicPackage, AspClassic.Vsix"
-"InprocServer32"="$WinDir$\SYSTEM32\MSCOREE.DLL"
-"Class"="AspClassic.Vsix.AspClassicPackage"
-"CodeBase"="$PackageFolder$\AspClassic.Vsix.dll"
-
-; Binding path: MEF descobre as partes (taggers) no startup
-[$RootKey$\BindingPaths\{8F3C2B6A-1D4E-4A7B-9C5E-3F6A2B8D1E47}]
-"$PackageFolder$"=""
-
-; Auto-load no startup (senão o pacote nunca carrega e o binding path não registra)
-[$RootKey$\AutoLoadPackages\{ADFC4E64-0397-11D1-9F4E-00A0C911004F}]
-"{8F3C2B6A-1D4E-4A7B-9C5E-3F6A2B8D1E47}"=dword:00000002
+; Package registration and binding path come from the generated pkgdef
+; (AspClassicPackage attributes). This file holds only the TextMate entries.
 
 ; Registra o repositório TextMate com as gramáticas da extensão.
 ; A associação de extensão vem de "fileTypes" dentro do arquivo .tmLanguage.

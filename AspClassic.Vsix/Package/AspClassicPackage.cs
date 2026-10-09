@@ -1,16 +1,15 @@
 using System;
-using System.IO;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.Shell;
 
 namespace AspClassic.Vsix
 {
-    // Pacote mínimo: garante o load da assembly no CLR do VS (host in-proc é
-    // .NET Framework) e o registro do binding path para descoberta MEF.
+    // Pacote mínimo: existe para o pkgdef gerado registrar o binding path da
+    // pasta da extensão (resolução de AspClassic.Core.dll pelas partes MEF).
+    // Sem auto-load: as partes MEF carregam sem depender do pacote.
     [PackageRegistration(UseManagedResourcesOnly = true, AllowsBackgroundLoading = true)]
-    [Guid(AspClassicPackage.PackageGuidString)]
+    [System.Runtime.InteropServices.Guid(AspClassicPackage.PackageGuidString)]
     [ProvideBindingPath]
     public sealed class AspClassicPackage : AsyncPackage
     {
@@ -19,15 +18,6 @@ namespace AspClassic.Vsix
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
             await base.InitializeAsync(cancellationToken, progress);
-            try
-            {
-                File.AppendAllText(Path.Combine(Path.GetTempPath(), "AspClassicDiag.log"),
-                    $"{DateTime.Now:O} AspClassicPackage.InitializeAsync OK{Environment.NewLine}");
-            }
-            catch
-            {
-                // diagnóstico nunca pode quebrar o editor
-            }
         }
     }
 }
