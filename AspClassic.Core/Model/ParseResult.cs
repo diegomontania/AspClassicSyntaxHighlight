@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Structure;
 
@@ -16,6 +15,13 @@ namespace AspClassic.Core.Model
             Regions = regions;
             HtmlRegions = htmlRegions;
             JsRegions = jsRegions;
+
+            // Composta UMA vez: consumidores (tags/outlining) leem por edit.
+            var all = new List<Region>(regions.Count + htmlRegions.Count + jsRegions.Count);
+            all.AddRange(regions);
+            all.AddRange(htmlRegions);
+            all.AddRange(jsRegions);
+            AllRegions = all;
         }
 
         public IReadOnlyList<Token> Tokens { get; }
@@ -31,7 +37,6 @@ namespace AspClassic.Core.Model
         // Chaves JS em <script> de cliente (Marco 8, R7 mínimo).
         public IReadOnlyList<Region> JsRegions { get; }
 
-        public IReadOnlyList<Region> AllRegions
-            => new List<Region>(Regions).Concat(HtmlRegions).Concat(JsRegions).ToList();
+        public IReadOnlyList<Region> AllRegions { get; }
     }
 }
