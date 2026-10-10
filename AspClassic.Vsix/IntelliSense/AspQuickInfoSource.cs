@@ -8,6 +8,7 @@ using AspClassic.Core.Declarations;
 using AspClassic.Core.Definitions;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Utilities;
@@ -31,6 +32,7 @@ namespace AspClassic.Vsix.IntelliSense
     internal sealed class AspQuickInfoSource : IAsyncQuickInfoSource
     {
         private readonly ITextBuffer _buffer;
+        private readonly BufferParseCache _cache;
         private ITextSnapshot _cachedSnapshot;
         private ParseResult _cachedParse;
         private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludedFile> _cachedIncludes;
@@ -38,6 +40,7 @@ namespace AspClassic.Vsix.IntelliSense
         public AspQuickInfoSource(ITextBuffer buffer)
         {
             _buffer = buffer;
+            _cache = BufferParseCache.Get(buffer, AspParser.Parse);
         }
 
         public Task<QuickInfoItem> GetQuickInfoItemAsync(
@@ -57,20 +60,17 @@ namespace AspClassic.Vsix.IntelliSense
                 if (!mapped.HasValue)
                     return Task.FromResult<QuickInfoItem>(null);
 
-                var bufferSnapshot = _buffer.CurrentSnapshot;
-                if (_cachedSnapshot != bufferSnapshot)
+                _cache.Get(out var bufferSnapshot, out var text, out _cachedParse);
+                if (!ReferenceEquals(_cachedSnapshot, bufferSnapshot))
                 {
                     _cachedSnapshot = bufferSnapshot;
-                    _cachedParse = AspParser.Parse(bufferSnapshot.GetText());
                     string path = null;
                     if (_buffer.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc))
                         path = doc.FilePath;
                     _cachedIncludes = path != null
-                        ? IncludeResolver.Resolve(bufferSnapshot.GetText(), path)
+                        ? IncludeResolver.Resolve(text, path)
                         : Array.Empty<IncludeResolver.IncludedFile>();
                 }
-
-                var text = bufferSnapshot.GetText();
                 var pos = mapped.Value.Position;
                 var (word, memberOf) = WordAt(text, pos);
                 var content = ContentFor(word, memberOf, text);

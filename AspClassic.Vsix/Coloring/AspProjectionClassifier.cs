@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using AspClassic.Core.Coloring;
 using AspClassic.Core.Model;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Classification;
 using Microsoft.VisualStudio.Utilities;
@@ -36,6 +37,7 @@ namespace AspClassic.Vsix.Coloring
     {
         private readonly ITextBuffer _buffer;
         private readonly IClassificationTypeRegistryService _registry;
+        private readonly BufferParseCache _cache;
         private ITextSnapshot _cachedSnapshot;
         private IReadOnlyList<ClassifiedToken> _cachedTokens;
 
@@ -43,6 +45,7 @@ namespace AspClassic.Vsix.Coloring
         {
             _buffer = buffer;
             _registry = registry;
+            _cache = BufferParseCache.Get(buffer, AspParser.Parse);
             // A projeção do WebForms reconstrói (rebuilds) sem avisar o
             // agregador; sem isto, os spans ficam velhos e algumas palavras
             // perdem a cor até outro documento forçar repaint.
@@ -68,9 +71,8 @@ namespace AspClassic.Vsix.Coloring
                 if (_cachedSnapshot != snapshot)
                 {
                     _cachedSnapshot = snapshot;
-                    var text = snapshot.GetText();
-                    _cachedTokens = AspTokenClassifier.Classify(
-                        AspParser.Parse(text), text);
+                    _cache.Get(out _, out var text, out var parse);
+                    _cachedTokens = AspTokenClassifier.Classify(parse, text);
                 }
                 var result = new List<ClassificationSpan>(256);
                 foreach (var token in _cachedTokens)

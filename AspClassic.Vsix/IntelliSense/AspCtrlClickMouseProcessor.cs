@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows.Input;
 using AspClassic.Core.Declarations;
 using AspClassic.Core.Model;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Utilities;
@@ -27,9 +28,6 @@ namespace AspClassic.Vsix.IntelliSense
         private sealed class Processor : MouseProcessorBase
         {
             private readonly IWpfTextView _view;
-            private ITextSnapshot _cachedSnapshot;
-            private ParseResult _cachedParse;
-            private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludedFile> _cachedIncludes;
 
             public Processor(IWpfTextView view)
             {
@@ -98,23 +96,18 @@ namespace AspClassic.Vsix.IntelliSense
 
             private bool Resolves(SnapshotPoint point)
             {
-                if (!AspNavigation.FindBuffer(_view, out var buffer, out var filePath)) return false;
+                if (!AspBufferLocator.TryFind(_view, out var buffer, out var filePath)) return false;
                 var mapped = _view.BufferGraph.MapDownToBuffer(
                     point, PointTrackingMode.Negative, buffer, PositionAffinity.Predecessor);
                 if (!mapped.HasValue) return false;
-                var snapshot = buffer.CurrentSnapshot;
-                if (_cachedSnapshot != snapshot)
-                {
-                    _cachedSnapshot = snapshot;
-                    _cachedParse = AspParser.Parse(snapshot.GetText());
-                    _cachedIncludes = IncludeResolver.Resolve(snapshot.GetText(), filePath);
-                }
-                var word = AspNavigation.WordAt(snapshot.GetText(), mapped.Value.Position);
+                var cache = BufferParseCache.Get(buffer, AspParser.Parse);
+                cache.Get(out _, out var text, out var parse);
+                var word = AspNavigation.WordAt(text, mapped.Value.Position);
                 if (word.Length == 0) return false;
-                if (FileDeclarations.CollectWithPositions(_cachedParse)
+                if (FileDeclarations.CollectWithPositions(parse)
                     .Any(d => d.Name.Equals(word, StringComparison.OrdinalIgnoreCase)))
                     return true;
-                return _cachedIncludes.Any(f => f.Declarations.Any(d =>
+                return IncludeResolver.Resolve(text, filePath).Any(f => f.Declarations.Any(d =>
                     d.Name.Equals(word, StringComparison.OrdinalIgnoreCase)));
             }
 

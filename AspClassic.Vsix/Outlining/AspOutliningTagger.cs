@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using AspClassic.Core.Model;
 using AspClassic.Core.Outlining;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Tagging;
 
@@ -10,11 +11,12 @@ namespace AspClassic.Vsix.Outlining
     internal sealed class AspOutliningTagger : ITagger<IOutliningRegionTag>
     {
         private readonly ITextBuffer _buffer;
-        private ParseResult _parseResult;
+        private readonly BufferParseCache _cache;
 
         public AspOutliningTagger(ITextBuffer buffer)
         {
             _buffer = buffer;
+            _cache = BufferParseCache.Get(buffer, AspParser.Parse);
             _buffer.Changed += OnBufferChanged;
         }
 
@@ -39,16 +41,12 @@ namespace AspClassic.Vsix.Outlining
             // com coleção vazia em eventos de view (focus/projeção) e limpa
             // TODAS as regiões se o tagger não devolve nada. Yield completo
             // sempre; o agregador filtra o que não interessa.
-            var snapshot = _buffer.CurrentSnapshot;
-            if (_parseResult == null)
-            {
-                // Reparse completo por enquanto (6.4: medir antes de otimizar;
-                // 0,65 ms por arquivo em média, pior caso 63 ms).
-                _parseResult = AspParser.Parse(snapshot.GetText());
-            }
+            // Reparse completo por enquanto (6.4: medir antes de otimizar;
+            // 0,65 ms por arquivo em média, pior caso 63 ms).
+            _cache.Get(out var snapshot, out var text, out var parse);
             // Conversão pura vive no Core (OutlineSpanBuilder, testada):
             // o tagger só mapeia posições de texto para o snapshot.
-            var outlines = OutlineSpanBuilder.Build(snapshot.GetText(), _parseResult.AllRegions);
+            var outlines = OutlineSpanBuilder.Build(text, parse.AllRegions);
             foreach (var o in outlines)
             {
                 var span = new SnapshotSpan(snapshot, Span.FromBounds(o.Start, o.End));
@@ -60,7 +58,6 @@ namespace AspClassic.Vsix.Outlining
 
         private void OnBufferChanged(object sender, TextContentChangedEventArgs e)
         {
-            _parseResult = null;
             var snapshot = _buffer.CurrentSnapshot;
             TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
         }

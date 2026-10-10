@@ -3,6 +3,7 @@ using System.Linq;
 using AspClassic.Core.Declarations;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.ComponentModelHost;
 using Microsoft.VisualStudio.Editor;
 using Microsoft.VisualStudio.Shell;
@@ -23,18 +24,17 @@ namespace AspClassic.Vsix.IntelliSense
             // R8: falhar sem quebrar o editor.
             try
             {
-                if (!FindBuffer(view, out var buffer, out var filePath)) return false;
+                if (!AspBufferLocator.TryFind(view, out var buffer, out var filePath)) return false;
 
                 var mapped = view.BufferGraph.MapDownToBuffer(
                     viewPosition, PointTrackingMode.Negative, buffer, PositionAffinity.Predecessor);
                 if (!mapped.HasValue) return false;
 
-                var snapshot = buffer.CurrentSnapshot;
-                var text = snapshot.GetText();
+                BufferParseCache.Get(buffer, AspParser.Parse).Get(out var snapshot, out var text, out var parse);
                 var word = WordAt(text, mapped.Value.Position);
                 if (word.Length == 0) return false;
 
-                var local = FileDeclarations.CollectWithPositions(AspParser.Parse(text))
+                var local = FileDeclarations.CollectWithPositions(parse)
                     .FirstOrDefault(d => d.Name.Equals(word, StringComparison.OrdinalIgnoreCase));
                 if (local.Name != null)
                 {
@@ -84,29 +84,10 @@ namespace AspClassic.Vsix.IntelliSense
             var adapter = cm?.DefaultExportProvider.GetExportedValue<IVsEditorAdaptersFactoryService>();
             var view = adapter?.GetWpfTextView(vsTextView);
             if (view == null) return false;
-            if (!FindBuffer(view, out var buffer, out _)) return false;
+            if (!AspBufferLocator.TryFind(view, out var buffer, out _)) return false;
             var snapshot = buffer.CurrentSnapshot;
             var pos = Math.Min(position, Math.Max(snapshot.Length - 1, 0));
             return MoveTo(view, snapshot, pos);
-        }
-
-        // Buffer de disco do documento .asp da view + caminho do arquivo.
-        internal static bool FindBuffer(IWpfTextView view, out ITextBuffer buffer, out string filePath)
-        {
-            buffer = null;
-            filePath = null;
-            foreach (var b in view.BufferGraph.GetTextBuffers(_ => true))
-            {
-                if (b.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc)
-                    && doc.FilePath != null
-                    && doc.FilePath.EndsWith(".asp", StringComparison.OrdinalIgnoreCase))
-                {
-                    buffer = b;
-                    filePath = doc.FilePath;
-                    return true;
-                }
-            }
-            return false;
         }
 
         internal static string WordAt(string text, int pos)

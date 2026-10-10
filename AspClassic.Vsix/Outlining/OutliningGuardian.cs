@@ -80,14 +80,7 @@ namespace AspClassic.Vsix.Outlining
 
         private static bool IsAspDocument(IWpfTextView textView)
         {
-            foreach (var buffer in textView.BufferGraph.GetTextBuffers(_ => true))
-            {
-                if (buffer.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc)
-                    && doc.FilePath != null
-                    && doc.FilePath.EndsWith(".asp", StringComparison.OrdinalIgnoreCase))
-                    return true;
-            }
-            return false;
+            return AspClassic.Vsix.Support.AspBufferLocator.TryFind(textView, out _, out _);
         }
     }
 }

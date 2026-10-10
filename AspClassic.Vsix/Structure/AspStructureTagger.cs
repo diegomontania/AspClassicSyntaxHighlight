@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.Composition;
 using AspClassic.Core.Model;
 using AspClassic.Core.Structure;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Tagging;
 using Microsoft.VisualStudio.Utilities;
@@ -28,12 +29,13 @@ namespace AspClassic.Vsix.Structure
     internal sealed class AspStructureTagger : ITagger<IStructureTag>
     {
         private readonly ITextBuffer _buffer;
-        private ITextSnapshot _cachedSnapshot;
-        private ParseResult _cachedParse;
+        private readonly BufferParseCache _cache;
 
         public AspStructureTagger(ITextBuffer buffer)
         {
             _buffer = buffer;
+            // Parse compartilhado por buffer: um por edit, não um por consumidor.
+            _cache = BufferParseCache.Get(buffer, AspParser.Parse);
             _buffer.Changed += OnBufferChanged;
         }
 
@@ -46,13 +48,9 @@ namespace AspClassic.Vsix.Structure
             try
             {
                 var snapshot = _buffer.CurrentSnapshot;
-                if (_cachedSnapshot != snapshot)
-                {
-                    _cachedSnapshot = snapshot;
-                    _cachedParse = AspParser.Parse(snapshot.GetText());
-                }
+                _cache.Get(out _, out var text, out var parse);
                 result = new List<ITagSpan<IStructureTag>>();
-                var guides = StructureGuideBuilder.Build(snapshot.GetText(), _cachedParse.AllRegions);
+                var guides = StructureGuideBuilder.Build(text, parse.AllRegions);
                 foreach (var g in guides)
                 {
                     var span = new SnapshotSpan(snapshot, new Span(g.Outlining.Start, g.Outlining.Length));
@@ -70,7 +68,6 @@ namespace AspClassic.Vsix.Structure
 
         private void OnBufferChanged(object sender, TextContentChangedEventArgs e)
         {
-            _cachedSnapshot = null;
             var snapshot = _buffer.CurrentSnapshot;
             TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
         }
