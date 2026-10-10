@@ -15,6 +15,82 @@ namespace AspClassic.Core.Tests
             return tokens.First(t => t.Start == wordStart).Category;
         }
 
+        // --- Classificação sem contexto (o vocabulário do módulo) ---
+
+        [Fact]
+        public void TokenNulo_NaoQuebra()
+        {
+            Assert.Empty(AspTokenClassifier.Classify(null, ""));
+        }
+
+        [Fact]
+        public void IdentificadorComum_EhVariable()
+        {
+            Assert.Equal(AspTokenCategory.Variable, CatOf("<% sResultado %>", "sResultado"));
+        }
+
+        [Fact]
+        public void ObjetoIntrinseco_EhAspObject()
+        {
+            Assert.Equal(AspTokenCategory.AspObject, CatOf("<% Request %>", "Request"));
+            Assert.Equal(AspTokenCategory.AspObject, CatOf("<% response %>", "response"));
+        }
+
+        [Fact]
+        public void ColecaoIntrinseca_EhIntrinsicCollection()
+        {
+            Assert.Equal(AspTokenCategory.IntrinsicCollection, CatOf("<% Form %>", "Form"));
+            Assert.Equal(AspTokenCategory.IntrinsicCollection, CatOf("<% QueryString %>", "QueryString"));
+        }
+
+        [Fact]
+        public void MembroSolto_ContextFreeColore()
+        {
+            // Listas estilo "Request: BinaryRead TotalBytes" colorem soltos.
+            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf("<% x = Buffer %>", "Buffer"));
+            Assert.Equal(AspTokenCategory.IntrinsicActionMember, CatOf("<% x = Write %>", "Write"));
+        }
+
+        [Fact]
+        public void FuncaoInterna_EhBuiltinFunction()
+        {
+            Assert.Equal(AspTokenCategory.BuiltinFunction, CatOf("<% CStr(x) %>", "CStr"));
+            Assert.Equal(AspTokenCategory.BuiltinFunction, CatOf("<% ubound(a) %>", "ubound"));
+        }
+
+        [Fact]
+        public void ConstanteVb_EhBuiltinConstant()
+        {
+            Assert.Equal(AspTokenCategory.BuiltinConstant, CatOf("<% x = vbCrLf %>", "vbCrLf"));
+            Assert.Equal(AspTokenCategory.BuiltinConstant, CatOf("<% x = vbTextCompare %>", "vbTextCompare")); // correção §9.1
+            Assert.Equal(AspTokenCategory.BuiltinConstant, CatOf("<% x = vbSunday %>", "vbSunday"));
+        }
+
+        [Fact]
+        public void Evento_EhEventHandler()
+        {
+            Assert.Equal(AspTokenCategory.EventHandler, CatOf("<% Session_OnStart %>", "Session_OnStart"));
+            Assert.Equal(AspTokenCategory.EventHandler, CatOf("<% Class_Initialize %>", "Class_Initialize"));
+        }
+
+        [Fact]
+        public void ConstantesDeLinguagem_EhConstantLanguage()
+        {
+            foreach (var word in new[] { "Empty", "False", "Nothing", "Null", "True" })
+                Assert.Equal(AspTokenCategory.ConstantLanguage, CatOf($"<% x = {word} %>", word));
+        }
+
+        [Fact]
+        public void StringComentarioNumero_Delimitador_CategoriasProprias()
+        {
+            Assert.Equal(AspTokenCategory.VbString, CatOf("<% s = \"abc\" %>", "\"abc\""));
+            Assert.Equal(AspTokenCategory.VbComment, CatOf("<% ' x %>", "' x"));
+            Assert.Equal(AspTokenCategory.VbNumber, CatOf("<% x = 42 %>", "42"));
+            Assert.Equal(AspTokenCategory.AspDelimiter, CatOf("<% x %>", "<%"));
+        }
+
+        // --- Contexto: ponto, parêntese, definição ---
+
         [Fact]
         public void ChamadaDeFuncaoDoUsuario_EhFunctionName()
         {
@@ -35,13 +111,6 @@ namespace AspClassic.Core.Tests
             var src = "<% x = CStr(v)\nRequest.Form(\"a\") %>";
             Assert.Equal(AspTokenCategory.BuiltinFunction, CatOf(src, "CStr"));
             Assert.Equal(AspTokenCategory.AspObject, CatOf(src, "Request"));
-        }
-
-        [Fact]
-        public void IdentificadorSemParenteses_EhVariable()
-        {
-            var src = "<% x = sResultado %>";
-            Assert.Equal(AspTokenCategory.Variable, CatOf(src, "sResultado"));
         }
 
         [Fact]
@@ -71,14 +140,6 @@ namespace AspClassic.Core.Tests
             var src = "<% x = Request.Form(\"a\") : y = Session.Contents(\"b\") %>";
             Assert.Equal(AspTokenCategory.IntrinsicCollection, CatOf(src, "Request.Form".Substring(8)));
             Assert.Equal(AspTokenCategory.IntrinsicCollection, CatOf(src, "Session.Contents".Substring(8)));
-        }
-
-        [Fact]
-        public void MembroSolto_ContextFreeColore()
-        {
-            // Listas estilo "Request: BinaryRead TotalBytes" colorem soltos.
-            var src = "<% x = Buffer %>";
-            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf(src, "Buffer"));
         }
 
         [Fact]

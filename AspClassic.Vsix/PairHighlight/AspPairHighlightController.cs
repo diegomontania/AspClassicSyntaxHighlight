@@ -18,9 +18,6 @@ namespace AspClassic.Vsix.PairHighlight
     [TextViewRole(PredefinedTextViewRoles.Document)]
     internal sealed class AspPairHighlightController : IWpfTextViewCreationListener
     {
-        private ITextSnapshot _cachedSnapshot;
-        private ParseResult _cachedParse;
-
         public void TextViewCreated(IWpfTextView textView)
         {
             try
