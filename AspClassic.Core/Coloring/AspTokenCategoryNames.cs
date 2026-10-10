@@ -44,6 +44,9 @@ namespace AspClassic.Core.Coloring
                 case AspTokenCategory.VbKeyword: return KeywordDeclaration;
                 case AspTokenCategory.Modifier: return KeywordModifier;
                 case AspTokenCategory.ConstantLanguage: return ConstantLanguage;
+                // Operator nunca é emitida pelo lexer hoje (o mapa de cores
+                // prevê a cor; a classificação de operador ainda não existe) —
+                // coberta por teste para o fio estar pronto quando ela vier.
                 case AspTokenCategory.Operator: return Operator;
                 case AspTokenCategory.VbString: return VbString;
                 case AspTokenCategory.VbComment: return VbComment;
