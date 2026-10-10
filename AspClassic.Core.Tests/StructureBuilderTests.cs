@@ -1,3 +1,4 @@
+using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 using AspClassic.Core.Structure;
 using Xunit;
@@ -31,6 +32,30 @@ namespace AspClassic.Core.Tests
             // "Next" da frase "On Error Resume Next" não pode fechar For
             // (o recovery desempilhava até o For e destruía os blocos pais).
             AssertRegions("<% Sub S()\nOn Error Resume Next\nEnd Sub %>", (BlockKind.Sub, 1, 3));
+        }
+
+        // Contrato do vocabulário (candidato 4 do review): "resume" tem UM dono.
+        // Se alguém adicionar "resume" a TokenKeywords, o lexer o emite como
+        // Keyword e o guard do StructureBuilder (que olha o token anterior)
+        // para de reconhecê-lo — a guarda morre em silêncio. Este teste falha
+        // nesse momento, em vez de deixar o outlining quebrar depois.
+        [Fact]
+        public void Resume_NaoEhKeywordDoLexer()
+        {
+            Assert.DoesNotContain(VbKeywords.Resume, VbKeywords.TokenKeywords);
+            var t = new AspLexer("<% On Error Resume Next %>").Tokenize().Tokens;
+            Assert.Contains(t, x => x.Kind == TokenKind.Identifier && VbKeywords.IsResume(x.Text));
+            Assert.DoesNotContain(t, x => x.Kind == TokenKind.Keyword && VbKeywords.IsResume(x.Text));
+        }
+
+        [Fact]
+        public void NextEmOnErrorResumeNext_NaoFechaFor_MesmoComForAberto()
+        {
+            // Cobre o guard contra o caso que dá errado quando "resume" deixa de
+            // ser único: com For aberto, fechar por engano colapsaria até o For.
+            AssertRegions(
+                "<% For i = 1 To 3\nOn Error Resume Next\nNext %>",
+                (BlockKind.For, 1, 3));
         }
 
         [Fact]

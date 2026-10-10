@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using AspClassic.Core.Lexing;
 
@@ -43,9 +42,11 @@ namespace AspClassic.Core.Structure
                     case "next":
                         // "Next" em "On Error Resume Next" não fecha For
                         // (senão o recovery desempilha até o For e destrói os
-                        // blocos pais). "resume" não é keyword do lexer, então
-                        // olha o token imediatamente anterior, não o prev.
-                        if (i == 0 || !string.Equals(tokens[i - 1].Text, "resume", StringComparison.OrdinalIgnoreCase))
+                        // blocos pais). "resume" não é palavra que o lexer
+                        // tokeniza como Keyword, então olha o token
+                        // imediatamente anterior — o fato, não o texto cru,
+                        // vem de VbKeywords.
+                        if (i == 0 || !VbKeywords.IsResume(tokens[i - 1].Text))
                             Close(stack, regions, BlockKind.For, t.Start, t.End, t.Line);
                         break;
                     case "loop": Close(stack, regions, BlockKind.Do, t.Start, t.End, t.Line); break;

@@ -10,13 +10,6 @@ namespace AspClassic.Core.Lexing
     /// </summary>
     public sealed class AspLexer
     {
-        private static readonly HashSet<string> Keywords = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "if", "then", "else", "elseif", "end", "sub", "function", "class", "property",
-            "get", "let", "set", "for", "each", "next", "do", "loop", "while", "until",
-            "wend", "select", "case", "with", "exit", "enum", "public", "private", "rem"
-        };
-
         private readonly string _text;
         private int _pos;
         private int _line = 1;
@@ -192,7 +185,7 @@ namespace AspClassic.Core.Lexing
                     _tokens.Add(new Token(TokenKind.Comment, start, _pos - start, _line));
                     return;
                 }
-                if (Keywords.Contains(word))
+                if (VbKeywords.TokenKeywords.Contains(word))
                 {
                     _tokens.Add(new Token(TokenKind.Keyword, start, _pos - start, _line, lower));
                     return;

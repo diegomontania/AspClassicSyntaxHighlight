@@ -43,7 +43,7 @@ namespace AspClassic.Core.Coloring
         private static readonly HashSet<string> DeclarationKeywords = Set(
             "call", "class", "const", "dim", "redim", "function", "sub",
             "property", "set", "let", "get", "new", "randomize", "option",
-            "explicit", "on", "error", "resume", "goto", "preserve", "stop",
+            "explicit", "on", "error", VbKeywords.Resume, "goto", "preserve", "stop",
             // palavras reservadas azuis (tipos e operadores-palavra)
             "as", "boolean", "byte", "currency", "debug", "double", "enum",
             "event", "implements", "integer", "long", "lset", "raiseevent",
