@@ -1,5 +1,6 @@
 using System.Linq;
 using AspClassic.Core.Coloring;
+using AspClassic.Core.Definitions;
 using AspClassic.Core.Model;
 using Xunit;
 
@@ -151,6 +152,55 @@ namespace AspClassic.Core.Tests
             var tokens = AspTokenClassifier.Classify(parse, src);
             var bufferStart = src.IndexOf("Buffer", System.StringComparison.Ordinal);
             Assert.Equal(AspTokenCategory.Variable, tokens.First(t => t.Start == bufferStart).Category);
+        }
+
+        // --- Fonte única: a lista de membros é o definitions.json ---
+
+        [Fact]
+        public void MembroDeclaradoNaFonte_ColoreAposPonto()
+        {
+            // Todo membro que o definitions.json declara para o objeto intrínseco
+            // colore após o ponto — sem tabela paralela neste arquivo.
+            foreach (var objectName in new[]
+                     { "Request", "Response", "Server", "Session", "Application", "ObjectContext" })
+            {
+                var declared = AspDefinitions.MembersOf(objectName)
+                    .Select(e => e.Name)
+                    .Distinct(System.StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                Assert.NotEmpty(declared);
+
+                foreach (var member in declared)
+                {
+                    var src = $"<% x = {objectName}.{member} %>";
+                    var memberStart = src.IndexOf(member, System.StringComparison.OrdinalIgnoreCase);
+                    var classified = AspTokenClassifier.Classify(AspParser.Parse(src), src)
+                        .First(t => t.Start == memberStart).Category;
+                    Assert.True(classified != AspTokenCategory.Variable,
+                        $"{objectName}.{member} está na fonte mas não coloriu");
+                }
+            }
+        }
+
+        [Fact]
+        public void MembrosQueSoExistiamNaFonte_Coloram()
+        {
+            // Server.CreateObject e Response.CodePage/LCID existiam só no
+            // definitions.json; agora o classifier lê de lá.
+            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf("<% x = Server.CreateObject(\"a\") %>", "CreateObject"));
+            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf("<% Response.CodePage = 65001 %>", "CodePage"));
+            Assert.Equal(AspTokenCategory.IntrinsicMember, CatOf("<% Response.LCID = 1033 %>", "LCID"));
+        }
+
+        [Fact]
+        public void PalavraDeOutroObjeto_NaoViraMembro()
+        {
+            // A fonte não declara Buffer para o Server: continua variável.
+            var src = "<% x = Server.Buffer %>";
+            var memberStart = src.IndexOf("Buffer", System.StringComparison.Ordinal);
+            var classified = AspTokenClassifier.Classify(AspParser.Parse(src), src)
+                .First(t => t.Start == memberStart).Category;
+            Assert.Equal(AspTokenCategory.Variable, classified);
         }
     }
 }

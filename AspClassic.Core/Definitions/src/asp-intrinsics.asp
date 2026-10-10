@@ -160,3 +160,19 @@ Class ASPError
 	Property Get Source
 	End Property
 End Class
+
+''' <summary>Complemento: membros do Response ausentes na fonte vendorizada. O Class Response completo vive em __objects.asp; só as propriedades que faltavam lá são autoradas aqui para que cor e IntelliSense leiam a mesma lista.</summary>
+Class Response
+
+	''' <summary>The code page (character set) used to display dynamic content.</summary>
+	Property Get CodePage
+	End Property
+	Property Let CodePage(codepage)
+	End Property
+
+	''' <summary>The locale identifier (LCID) used to display dynamic content, e.g. 1033 for US English.</summary>
+	Property Get LCID
+	End Property
+	Property Let LCID(lcid)
+	End Property
+End Class

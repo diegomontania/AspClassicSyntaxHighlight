@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using AspClassic.Core.Definitions;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 
@@ -103,26 +104,11 @@ namespace AspClassic.Core.Coloring
         // ação Write, Lock e Unlock.
         private static readonly HashSet<string> ActionMembers = Set("Write", "Lock", "Unlock");
 
-        private static readonly Dictionary<string, HashSet<string>> MembersByObject =
-            new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase)
-            {
-                ["Request"] = Set(
-                    "BinaryRead", "TotalBytes",
-                    "ClientCertificate", "Cookies", "Form", "QueryString", "ServerVariables"),
-                ["Response"] = Set(
-                    "AddHeader", "AppendToLog", "BinaryWrite", "Buffer", "CacheControl",
-                    "Charset", "Clear", "CodePage", "ContentType", "End", "Expires",
-                    "ExpiresAbsolute", "Flush", "IsClientConnected", "LCID", "PICS",
-                    "Redirect", "Status", "Write", "Cookies"),
-                ["Server"] = Set(
-                    "Execute", "GetLastError", "HTMLEncode", "MapPath", "ScriptTimeout",
-                    "Transfer", "URLEncode", "URLPathEncode"),
-                ["Session"] = Set(
-                    "Abandon", "CodePage", "LCID", "SessionID", "Timeout",
-                    "Contents", "StaticObjects"),
-                ["Application"] = Set("Contents", "StaticObjects", "Lock", "Unlock"),
-                ["ObjectContext"] = Set("SetAbort", "SetComplete"),
-            };
+        // Fonte única da LISTA de membros: o definitions.json, o mesmo dado que
+        // o IntelliSense mostra. Aqui mora só a CATEGORIA — a decisão de cor —
+        // de modo que acrescentar um membro à fonte já o colore, sem tocar
+        // neste arquivo.
+        private static readonly Dictionary<string, HashSet<string>> MembersByObject = BuildMembersByObject();
 
         // União dos membros de todos os objetos: um membro solto (fora do ponto)
         // ainda colore pelas listas de documentação.
@@ -130,6 +116,19 @@ namespace AspClassic.Core.Coloring
 
         private static HashSet<string> Set(params string[] words)
             => new HashSet<string>(words, StringComparer.OrdinalIgnoreCase);
+
+        private static Dictionary<string, HashSet<string>> BuildMembersByObject()
+        {
+            var byObject = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var objectName in AspObjects)
+            {
+                var members = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var entry in AspDefinitions.MembersOf(objectName))
+                    members.Add(entry.Name);
+                byObject[objectName] = members;
+            }
+            return byObject;
+        }
 
         private static Dictionary<string, AspTokenCategory> BuildMembersAnywhere()
         {

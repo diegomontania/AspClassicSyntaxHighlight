@@ -3654,6 +3654,38 @@
       "summary": "Returns the actual source code of the line where the error occurred (if available).",
       "parameters": [],
       "className": "ASPError"
+    },
+    {
+      "name": "CodePage",
+      "kind": "property get",
+      "signature": "Property Get CodePage",
+      "summary": "The code page (character set) used to display dynamic content.",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "CodePage",
+      "kind": "property let",
+      "signature": "Property Let CodePage(codepage)",
+      "summary": null,
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "LCID",
+      "kind": "property get",
+      "signature": "Property Get LCID",
+      "summary": "The locale identifier (LCID) used to display dynamic content, e.g. 1033 for US English.",
+      "parameters": [],
+      "className": "Response"
+    },
+    {
+      "name": "LCID",
+      "kind": "property let",
+      "signature": "Property Let LCID(lcid)",
+      "summary": null,
+      "parameters": [],
+      "className": "Response"
     }
   ],
   "keywords": {
