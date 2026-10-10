@@ -256,7 +256,7 @@ namespace AspClassic.Core.Tests
             var semTipo = new List<AspTokenCategory>();
             foreach (AspTokenCategory category in Enum.GetValues(typeof(AspTokenCategory)))
             {
-                if (category == AspTokenCategory.None || category == AspTokenCategory.StringEscape)
+                if (category == AspTokenCategory.None)
                     continue;
                 if (AspTokenCategoryNames.TypeNameFor(category) == null)
                     semTipo.Add(category);
@@ -268,7 +268,6 @@ namespace AspClassic.Core.Tests
         public void CategoriasNaoRenderizadas_NaoTemTipo()
         {
             Assert.Null(AspTokenCategoryNames.TypeNameFor(AspTokenCategory.None));
-            Assert.Null(AspTokenCategoryNames.TypeNameFor(AspTokenCategory.StringEscape));
         }
 
         // --- AspSignatureHelpSource entry lookup -------------------------

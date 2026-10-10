@@ -12,8 +12,7 @@ namespace AspClassic.Core.Coloring
         Modifier,      // storage.modifier: Private Public Default
         ConstantLanguage, // Empty False Nothing Null True
         Operator,      // Mod And Not Or Xor Is Eqv Imp
-        VbString,
-        StringEscape,  // "" dentro de string
+        VbString,      // "" dentro de string é consumido pelo lexer, sem categoria própria
         VbComment,
         VbNumber,
         AspDelimiter,

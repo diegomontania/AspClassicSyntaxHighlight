@@ -33,8 +33,7 @@ namespace AspClassic.Core.Coloring
 
         /// <summary>
         /// Nome do tipo de classificação da categoria, ou null quando a
-        /// categoria não é renderizada (None; StringEscape é órfã — definida
-        /// no enum, nunca emitida pelo lexer).
+        /// categoria não é renderizada (None).
         /// </summary>
         public static string TypeNameFor(AspTokenCategory category)
         {
