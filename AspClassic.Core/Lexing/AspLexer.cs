@@ -182,7 +182,7 @@ namespace AspClassic.Core.Lexing
                 if (start > 0 && _text[start - 1] == '.')
                 {
                     // identificador após '.' nunca é palavra-chave (rs.Close, rs.End)
-                    _tokens.Add(new Token(TokenKind.Identifier, start, _pos - start, _line, lower));
+                    _tokens.Add(new Token(TokenKind.Identifier, start, _pos - start, _line, lower, isDotAdjacent: true));
                     return;
                 }
                 if (lower == "rem" && !IsIdentifierPart(Peek(0)))

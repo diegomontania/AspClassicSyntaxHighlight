@@ -57,15 +57,11 @@ namespace AspClassic.Core.Coloring
                     category = AspTokenCategory.FunctionName;
                 }
 
-                // Membro após "." do objeto dono: o lexer não emite token para
-                // o ponto — os dois identifiers ficam separados por 1 char.
-                // O caractere entre eles PRECISA ser "." (um espaço também
-                // deixa gap de 1). A tabela por objeto CORRIGE o context-free.
-                if (t.Kind == TokenKind.Identifier && i > 0
-                    && tokens[i - 1].Kind == TokenKind.Identifier
-                    && tokens[i - 1].End + 1 == t.Start
-                    && text != null && tokens[i - 1].End < text.Length
-                    && text[tokens[i - 1].End] == '.')
+                // Membro após "." do objeto dono: o lexer marca IsDotAdjacent
+                // (não emite token para o ponto). A tabela por objeto CORRIGE o
+                // context-free.
+                if (t.Kind == TokenKind.Identifier && t.IsDotAdjacent && i > 0
+                    && tokens[i - 1].Kind == TokenKind.Identifier)
                 {
                     var objName = tokens[i - 1].Text;
                     if (AspObjectMembers.IsKnownObject(objName))

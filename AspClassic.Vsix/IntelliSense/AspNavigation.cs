@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using AspClassic.Core.Declarations;
+using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 using Microsoft.VisualStudio.ComponentModelHost;
 using Microsoft.VisualStudio.Editor;
@@ -110,11 +111,8 @@ namespace AspClassic.Vsix.IntelliSense
 
         internal static string WordAt(string text, int pos)
         {
-            int start = pos;
-            while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] == '_')) start--;
-            int end = pos;
-            while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_')) end++;
-            return text.Substring(start, end - start);
+            var span = WordSpans.At(text, pos);
+            return text.Substring(span.Start, span.Length);
         }
     }
 }

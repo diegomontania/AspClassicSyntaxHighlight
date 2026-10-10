@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using AspClassic.Core.Declarations;
 using AspClassic.Core.Definitions;
+using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Text;
@@ -143,18 +144,8 @@ namespace AspClassic.Vsix.IntelliSense
 
         internal static (string word, string memberOf) WordAt(string text, int pos)
         {
-            int start = pos;
-            while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] == '_')) start--;
-            int end = pos;
-            while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] == '_')) end++;
-            var word = text.Substring(start, end - start);
-            if (start >= 2 && text[start - 1] == '.')
-            {
-                int j = start - 2;
-                while (j > 0 && (char.IsLetterOrDigit(text[j - 1]) || text[j - 1] == '_')) j--;
-                return (word, text.Substring(j, start - 1 - j));
-            }
-            return (word, null);
+            var span = WordSpans.At(text, pos);
+            return (text.Substring(span.Start, span.Length), span.Owner);
         }
 
         public void Dispose() { }

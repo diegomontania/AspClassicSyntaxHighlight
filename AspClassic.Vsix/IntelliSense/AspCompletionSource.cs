@@ -4,6 +4,7 @@ using System.ComponentModel.Composition;
 using System.Linq;
 using AspClassic.Core.Declarations;
 using AspClassic.Core.Definitions;
+using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Text;
@@ -112,17 +113,8 @@ namespace AspClassic.Vsix.IntelliSense
         // devolve o prefixo (após o ponto) e o nome do objeto.
         internal static (string prefix, string memberOf) ComputePrefix(string text, int pos)
         {
-            int i = pos;
-            while (i > 0 && (char.IsLetterOrDigit(text[i - 1]) || text[i - 1] == '_')) i--;
-            var prefix = text.Substring(i, pos - i);
-            if (i >= 2 && text[i - 1] == '.')
-            {
-                int j = i - 2;
-                while (j > 0 && (char.IsLetterOrDigit(text[j - 1]) || text[j - 1] == '_')) j--;
-                var memberOf = text.Substring(j, i - 1 - j);
-                return (prefix, memberOf);
-            }
-            return (prefix, null);
+            var span = WordSpans.PrefixBefore(text, pos);
+            return (text.Substring(span.Start, span.Length), span.Owner);
         }
 
         public void Dispose() { }
