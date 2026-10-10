@@ -57,6 +57,26 @@ namespace AspClassic.Core.Tests
             Assert.Null(span.Owner);
         }
 
+        // A MESMA regra do ponto que o lexer marca em IsDotAdjacent
+        // (AspLexer.cs:178), derivada do texto aqui — sem token não há
+        // adjacência para ler. Pinada para as duas cópias não divergirem.
+        [Fact]
+        public void PontoComDono_PontoSemDonoFicaSemDono()
+        {
+            const string comDono = "Request.Q";
+            var span = WordSpans.PrefixBefore(comDono, comDono.Length);
+            Assert.Equal("Q", comDono.Substring(span.Start, span.Length));
+            Assert.Equal("Request", span.Owner);
+
+            // Sem identificador antes do ponto (início do texto), dono vazio
+            // seria pior que nulo: o consumidor procuraria membro de "" em vez
+            // do lookup global.
+            Assert.Null(WordSpans.PrefixBefore(".Q", 2).Owner);
+
+            // Cadeia: o dono é só o termo imediatamente antes do ponto.
+            Assert.Equal("y", WordSpans.PrefixBefore("x.y.Q", 5).Owner);
+        }
+
         // --- AspSignatureHelpSource.FunctionBeforeParen ------------------
 
         private static string FunctionBeforeParen(string text, int pos)

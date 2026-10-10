@@ -53,6 +53,12 @@ namespace AspClassic.Core.Lexing
             return new WordSpan(start, pos - start, OwnerBefore(text, start));
         }
 
+        // Mesma regra do IsDotAdjacent do lexer ("palavra precedida de ponto"),
+        // derivada aqui do TEXTO porque o WordSpan não carrega token. O
+        // wordStart >= 2 (e não >= 1) é deliberado: em ".Write" o dono seria a
+        // string vazia, e um dono vazio faria o consumidor procurar membro de
+        // "" em vez de cair no lookup global. Sem identificador antes do ponto
+        // não há dono.
         private static string OwnerBefore(string text, int wordStart)
         {
             if (wordStart >= 2 && text[wordStart - 1] == '.')
