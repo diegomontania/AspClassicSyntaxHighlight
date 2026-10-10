@@ -1,0 +1,18 @@
+<Project>
+
+  <!-- Sob o MSBuild do Visual Studio (MSBuildRuntimeType=Full) nada aqui se aplica:
+       o Vsix continua gerando e deployando o container normalmente, e o
+       deploy-exp.ps1 (que passa -p:DeployExtension=true) segue no controle.
+
+       Sob 'dotnet' (MSBuildRuntimeType=Core) as tasks do VSSDK nao existem e
+       qualquer alvo de VSIX dispara
+       "VSIX deployment is not supported with 'dotnet build'". Desligamos o
+       container/deploy para que um ProjectReference ao Vsix (vindo do projeto
+       de teste net48, dirigido por 'dotnet test') possa buildar o assembly
+       normalmente. -->
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core'">
+    <DeployExtension>false</DeployExtension>
+    <CreateVsixContainer>false</CreateVsixContainer>
+  </PropertyGroup>
+
+</Project>

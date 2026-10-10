@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- O Vsix referencia o VS SDK com ExcludeAssets="runtime" (dentro do VS os
+         assemblies vem do proprio IDE). Aqui fora do IDE eles nao existem, entao
+         o projeto de teste precisa copia-los para a pasta de saida. -->
+    <PackageReference Include="Microsoft.VisualStudio.Sdk" Version="17.14.40265" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AspClassic.Vsix\AspClassic.Vsix.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -15,11 +15,11 @@ namespace AspClassic.Core.Tests
     // quebra", deliberado). O que o editor consome é o que se testa aqui —
     // falha vira falha nomeada, não lista vazia.
     //
-    // As conversões que sobram no Vsix e NÃO estão aqui dependem de
-    // ITextBuffer/ITextSnapshot (Microsoft.VisualStudio.Text, net48) e por
-    // isso não são referenciáveis do projeto de teste (net10.0). Ficam com um
-    // só dono no Vsix: WordSpans.At -> texto (AspNavigation.WordAt) e a
-    // leitura do tipo de classificação pelo registry (AspProjectionClassifier).
+    // O que o Vsix mantém sob ITextBuffer/ITextSnapshot (WordAt,
+    // DefinitionLine, TypeFor pelo registry) deixou de ser replicado aqui:
+    // AspClassic.Vsix.Tests referencia o Vsix direto (net48 +
+    // InternalsVisibleTo) e chama os membros internos de verdade. Aqui fica
+    // só a parte que é API pública do Core.
     public class VsixFacadeTests
     {
         // --- AspQuickInfoSource.WordAt ------------------------------------
@@ -77,127 +77,11 @@ namespace AspClassic.Core.Tests
             Assert.Equal("y", WordSpans.PrefixBefore("x.y.Q", 5).Owner);
         }
 
-        // --- AspSignatureHelpSource.FunctionBeforeParen ------------------
-
-        private static string FunctionBeforeParen(string text, int pos)
-        {
-            int depth = 0;
-            int start = -1;
-            for (int i = pos - 1; i >= 0; i--)
-            {
-                if (text[i] == ')') depth++;
-                else if (text[i] == '(')
-                {
-                    if (depth == 0) { start = i; break; }
-                    depth--;
-                }
-            }
-            if (start < 0) return null;
-            int j = start - 1;
-            while (j >= 0 && char.IsWhiteSpace(text[j])) j--;
-            int k = j;
-            while (k >= 0 && (char.IsLetterOrDigit(text[k]) || text[k] == '_')) k--;
-            var name = text.Substring(k + 1, j - k);
-            return name.Length > 0 ? name : null;
-        }
-
-        [Fact]
-        public void NomeDaFuncaoAntesDoParenteseAberto()
-        {
-            const string src = "x = CStr(1)";
-            Assert.Equal("CStr", FunctionBeforeParen(src, 9));
-        }
-
-        [Fact]
-        public void ParentesesAninhados_ApontaParaOParDeFora()
-        {
-            const string src = "x = Foo(Bar(1), 2)";
-            Assert.Equal("Foo", FunctionBeforeParen(src, 16));
-        }
-
-        [Fact]
-        public void SemParenteseAntes_NaoTemNome()
-        {
-            Assert.Null(FunctionBeforeParen("x = 1", 5));
-        }
-
-        [Fact]
-        public void EspacoEntreNomeEParentese_AindaAchaONome()
-        {
-            const string src = "x = CStr (1)";
-            Assert.Equal("CStr", FunctionBeforeParen(src, 10));
-        }
-
-        // --- AspSignatureHelpSource.ParseArgNames ------------------------
-
-        [Fact]
-        public void NomesDeArgumentos_VemDoUltimoTermoDeCadaParte()
-        {
-            var names = AspSignatureHelpSource_ParseArgNames("Function CStr(expression)");
-            Assert.Equal(new[] { "expression" }, names);
-        }
-
-        [Fact]
-        public void NomesDeArgumentos_ComModificadoresETipos()
-        {
-            // Documenta o comportamento real (o último termo é o nome): com
-            // "As Tipo" o ÚLTIMO termo é o TIPO, não o parâmetro. Conservador
-            // de propósito — o doc do parâmetro casa por nome e o que não casa
-            // fica sem doc, sem inventar nome.
-            var names = AspSignatureHelpSource_ParseArgNames(
-                "Sub Foo(ByVal a As Long, c)");
-            Assert.Equal(new[] { "Long", "c" }, names);
-        }
-
-        [Fact]
-        public void AssinaturaSemParenteses_NaoTemArgumentos()
-        {
-            Assert.Empty(AspSignatureHelpSource_ParseArgNames("Sub Foo"));
-            Assert.Empty(AspSignatureHelpSource_ParseArgNames(null));
-        }
-
-        private static List<string> AspSignatureHelpSource_ParseArgNames(string signature)
-        {
-            var names = new List<string>();
-            if (string.IsNullOrEmpty(signature)) return names;
-            int open = signature.IndexOf('(');
-            int close = signature.IndexOf(')', open + 1);
-            if (open < 0 || close < 0 || close <= open + 1) return names;
-            var args = signature.Substring(open + 1, close - open - 1);
-            foreach (var raw in args.Split(','))
-            {
-                var parts = raw.Trim().Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
-                if (parts.Length == 0) continue;
-                var last = parts[parts.Length - 1].Trim();
-                if (last.Length > 0) names.Add(last);
-            }
-            return names;
-        }
-
-        // --- AspQuickInfoSource.DefinitionLine ---------------------------
-
-        [Fact]
-        public void LinhaDaDefinicao_VoltaTrimada()
-        {
-            const string src = "x = 1\r\n  Function Foo()  \r\ny = 2";
-            Assert.Equal("Function Foo()", DefinitionLine(src, src.IndexOf("Foo")));
-        }
-
-        [Fact]
-        public void LinhaDaDefinicao_NaUltimaLinhaSemQuebra()
-        {
-            const string src = "a = 1\r\nSub Bar()";
-            Assert.Equal("Sub Bar()", DefinitionLine(src, src.IndexOf("Bar")));
-        }
-
-        private static string DefinitionLine(string text, int position)
-        {
-            var start = text.LastIndexOf('\n', Math.Max(position - 1, 0)) + 1;
-            var end = text.IndexOf('\n', position);
-            if (end < 0) end = text.Length;
-            var line = text.Substring(start, end - start).Trim();
-            return line.Length > 0 ? line : null;
-        }
+        // --- AspSignatureHelpSource / AspQuickInfoSource -----------------
+        // FunctionBeforeParen, ParseArgNames, DefinitionLine e WordAt vivem
+        // como internal no Vsix e são cobertos direto por
+        // AspClassic.Vsix.Tests (AspSignatureHelpSourceTests,
+        // AspQuickInfoDefinitionLineTests, AspNavigationWordAtTests).
 
         // --- AspStructureTagger ------------------------------------------
 
@@ -284,15 +168,6 @@ namespace AspClassic.Core.Tests
             Assert.NotNull(member);
             Assert.Contains(AspDefinitions.MembersOf("Response"),
                 m => m.Name.Equals("Write", StringComparison.OrdinalIgnoreCase));
-        }
-
-        [Fact]
-        public void EntradaDeSignatureHelp_AssinaturaProduzArgumentos()
-        {
-            var entry = AspDefinitions.Find("CStr");
-            Assert.NotNull(entry);
-            var names = AspSignatureHelpSource_ParseArgNames(entry.Signature);
-            Assert.NotEmpty(names);
         }
     }
 }
