@@ -10,7 +10,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.KeywordControl)]
-    [Name("AspClassic.KeywordControl.Format")]
+    [Name(AspClassificationTypes.KeywordControl + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class KeywordControlFormat : ClassificationFormatDefinition
@@ -24,7 +24,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.KeywordDeclaration)]
-    [Name("AspClassic.KeywordDeclaration.Format")]
+    [Name(AspClassificationTypes.KeywordDeclaration + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class KeywordDeclarationFormat : ClassificationFormatDefinition
@@ -38,7 +38,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.KeywordModifier)]
-    [Name("AspClassic.KeywordModifier.Format")]
+    [Name(AspClassificationTypes.KeywordModifier + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class KeywordModifierFormat : ClassificationFormatDefinition
@@ -52,7 +52,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.ConstantLanguage)]
-    [Name("AspClassic.ConstantLanguage.Format")]
+    [Name(AspClassificationTypes.ConstantLanguage + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class ConstantLanguageFormat : ClassificationFormatDefinition
@@ -66,7 +66,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Operator)]
-    [Name("AspClassic.Operator.Format")]
+    [Name(AspClassificationTypes.Operator + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class OperatorFormat : ClassificationFormatDefinition
@@ -80,7 +80,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.VbString)]
-    [Name("AspClassic.String.Format")]
+    [Name(AspClassificationTypes.VbString + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class VbStringFormat : ClassificationFormatDefinition
@@ -94,7 +94,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.VbComment)]
-    [Name("AspClassic.Comment.Format")]
+    [Name(AspClassificationTypes.VbComment + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class VbCommentFormat : ClassificationFormatDefinition
@@ -108,7 +108,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.VbNumber)]
-    [Name("AspClassic.Number.Format")]
+    [Name(AspClassificationTypes.VbNumber + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class VbNumberFormat : ClassificationFormatDefinition
@@ -122,7 +122,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.FunctionName)]
-    [Name("AspClassic.FunctionName.Format")]
+    [Name(AspClassificationTypes.FunctionName + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class FunctionNameFormat : ClassificationFormatDefinition
@@ -136,7 +136,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicObject)]
-    [Name("AspClassic.IntrinsicObject.Format")]
+    [Name(AspClassificationTypes.IntrinsicObject + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class IntrinsicObjectFormat : ClassificationFormatDefinition
@@ -150,7 +150,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicCollection)]
-    [Name("AspClassic.IntrinsicCollection.Format")]
+    [Name(AspClassificationTypes.IntrinsicCollection + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class IntrinsicCollectionFormat : ClassificationFormatDefinition
@@ -164,7 +164,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicMember)]
-    [Name("AspClassic.IntrinsicMember.Format")]
+    [Name(AspClassificationTypes.IntrinsicMember + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class IntrinsicMemberFormat : ClassificationFormatDefinition
@@ -178,7 +178,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicActionMember)]
-    [Name("AspClassic.IntrinsicActionMember.Format")]
+    [Name(AspClassificationTypes.IntrinsicActionMember + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class IntrinsicActionMemberFormat : ClassificationFormatDefinition
@@ -192,7 +192,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.BuiltinFunction)]
-    [Name("AspClassic.BuiltinFunction.Format")]
+    [Name(AspClassificationTypes.BuiltinFunction + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class BuiltinFunctionFormat : ClassificationFormatDefinition
@@ -206,7 +206,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.BuiltinConstant)]
-    [Name("AspClassic.BuiltinConstant.Format")]
+    [Name(AspClassificationTypes.BuiltinConstant + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class BuiltinConstantFormat : ClassificationFormatDefinition
@@ -220,7 +220,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.EventHandler)]
-    [Name("AspClassic.EventHandler.Format")]
+    [Name(AspClassificationTypes.EventHandler + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class EventHandlerFormat : ClassificationFormatDefinition
@@ -234,7 +234,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Variable)]
-    [Name("AspClassic.Variable.Format")]
+    [Name(AspClassificationTypes.Variable + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class VariableFormat : ClassificationFormatDefinition
@@ -248,7 +248,7 @@ namespace AspClassic.Vsix.Coloring
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Delimiter)]
-    [Name("AspClassic.Delimiter.Format")]
+    [Name(AspClassificationTypes.Delimiter + ".Format")]
     [UserVisible(true)]
     [Order(Before = "Default Priority")]
     internal sealed class DelimiterFormat : ClassificationFormatDefinition

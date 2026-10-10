@@ -93,28 +93,9 @@ namespace AspClassic.Vsix.Coloring
         private IClassificationType TypeFor(AspTokenCategory category)
         {
             if (_registry == null) return null;
-            switch (category)
-            {
-                case AspTokenCategory.ControlFlow: return _registry.GetClassificationType(AspClassificationTypes.KeywordControl);
-                case AspTokenCategory.VbKeyword: return _registry.GetClassificationType(AspClassificationTypes.KeywordDeclaration);
-                case AspTokenCategory.Modifier: return _registry.GetClassificationType(AspClassificationTypes.KeywordModifier);
-                case AspTokenCategory.ConstantLanguage: return _registry.GetClassificationType(AspClassificationTypes.ConstantLanguage);
-                case AspTokenCategory.Operator: return _registry.GetClassificationType(AspClassificationTypes.Operator);
-                case AspTokenCategory.VbString: return _registry.GetClassificationType(AspClassificationTypes.VbString);
-                case AspTokenCategory.VbComment: return _registry.GetClassificationType(AspClassificationTypes.VbComment);
-                case AspTokenCategory.VbNumber: return _registry.GetClassificationType(AspClassificationTypes.VbNumber);
-                case AspTokenCategory.FunctionName: return _registry.GetClassificationType(AspClassificationTypes.FunctionName);
-                case AspTokenCategory.AspObject: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicObject);
-                case AspTokenCategory.IntrinsicCollection: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicCollection);
-                case AspTokenCategory.IntrinsicMember: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicMember);
-                case AspTokenCategory.IntrinsicActionMember: return _registry.GetClassificationType(AspClassificationTypes.IntrinsicActionMember);
-                case AspTokenCategory.BuiltinFunction: return _registry.GetClassificationType(AspClassificationTypes.BuiltinFunction);
-                case AspTokenCategory.BuiltinConstant: return _registry.GetClassificationType(AspClassificationTypes.BuiltinConstant);
-                case AspTokenCategory.EventHandler: return _registry.GetClassificationType(AspClassificationTypes.EventHandler);
-                case AspTokenCategory.Variable: return _registry.GetClassificationType(AspClassificationTypes.Variable);
-                case AspTokenCategory.AspDelimiter: return _registry.GetClassificationType(AspClassificationTypes.Delimiter);
-                default: return null;
-            }
+            // Nome do tipo mora no enum (Core); este module não decide mais cor.
+            var name = AspTokenCategoryNames.TypeNameFor(category);
+            return name == null ? null : _registry.GetClassificationType(name);
         }
     }
 }

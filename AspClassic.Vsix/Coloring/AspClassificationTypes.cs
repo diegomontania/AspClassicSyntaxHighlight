@@ -1,31 +1,33 @@
 using System.ComponentModel.Composition;
+using AspClassic.Core.Coloring;
 using Microsoft.VisualStudio.Text.Classification;
 using Microsoft.VisualStudio.Utilities;
 
 namespace AspClassic.Vsix.Coloring
 {
     // Tipos de classificação ricos (documento asp-classic-support §7): cada um
-    // herda de um tipo predefinido para respeitar os temas.
+    // herda de um tipo predefinido para respeitar os temas. Os nomes vêm do
+    // Core (AspTokenCategoryNames) — uma categoria nova se define num lugar só.
     internal static class AspClassificationTypes
     {
-        public const string KeywordControl = "AspClassic.KeywordControl";
-        public const string KeywordDeclaration = "AspClassic.KeywordDeclaration";
-        public const string KeywordModifier = "AspClassic.KeywordModifier";
-        public const string ConstantLanguage = "AspClassic.ConstantLanguage";
-        public const string Operator = "AspClassic.Operator";
-        public const string VbString = "AspClassic.String";
-        public const string VbComment = "AspClassic.Comment";
-        public const string VbNumber = "AspClassic.Number";
-        public const string FunctionName = "AspClassic.FunctionName";
-        public const string IntrinsicObject = "AspClassic.IntrinsicObject";
-        public const string IntrinsicCollection = "AspClassic.IntrinsicCollection";
-        public const string IntrinsicMember = "AspClassic.IntrinsicMember";
-        public const string IntrinsicActionMember = "AspClassic.IntrinsicActionMember";
-        public const string BuiltinFunction = "AspClassic.BuiltinFunction";
-        public const string BuiltinConstant = "AspClassic.BuiltinConstant";
-        public const string EventHandler = "AspClassic.EventHandler";
-        public const string Variable = "AspClassic.Variable";
-        public const string Delimiter = "AspClassic.Delimiter";
+        public const string KeywordControl = AspTokenCategoryNames.KeywordControl;
+        public const string KeywordDeclaration = AspTokenCategoryNames.KeywordDeclaration;
+        public const string KeywordModifier = AspTokenCategoryNames.KeywordModifier;
+        public const string ConstantLanguage = AspTokenCategoryNames.ConstantLanguage;
+        public const string Operator = AspTokenCategoryNames.Operator;
+        public const string VbString = AspTokenCategoryNames.VbString;
+        public const string VbComment = AspTokenCategoryNames.VbComment;
+        public const string VbNumber = AspTokenCategoryNames.VbNumber;
+        public const string FunctionName = AspTokenCategoryNames.FunctionName;
+        public const string IntrinsicObject = AspTokenCategoryNames.IntrinsicObject;
+        public const string IntrinsicCollection = AspTokenCategoryNames.IntrinsicCollection;
+        public const string IntrinsicMember = AspTokenCategoryNames.IntrinsicMember;
+        public const string IntrinsicActionMember = AspTokenCategoryNames.IntrinsicActionMember;
+        public const string BuiltinFunction = AspTokenCategoryNames.BuiltinFunction;
+        public const string BuiltinConstant = AspTokenCategoryNames.BuiltinConstant;
+        public const string EventHandler = AspTokenCategoryNames.EventHandler;
+        public const string Variable = AspTokenCategoryNames.Variable;
+        public const string Delimiter = AspTokenCategoryNames.Delimiter;
 
         [Export] [Name(KeywordControl)] [BaseDefinition("keyword")]
         internal static ClassificationTypeDefinition KeywordControlType = null;
