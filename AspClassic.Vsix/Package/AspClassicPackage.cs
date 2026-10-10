@@ -60,6 +60,7 @@ namespace AspClassic.Vsix
                 var view = adapter?.GetWpfTextView(vsView);
                 if (view == null) return;
 
+                Microsoft.VisualStudio.Shell.ThreadHelper.ThrowIfNotOnUIThread();
                 AspClassic.Vsix.IntelliSense.AspNavigation.Navigate(
                     view, view.Caret.Position.BufferPosition);
             }

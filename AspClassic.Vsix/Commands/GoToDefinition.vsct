@@ -4,6 +4,8 @@
   <Extern href="stdidcmd.h"/>
   <Extern href="vsshlids.h"/>
 
+  <Include href="VSGlobals.vsct"/>
+
   <Commands package="guidAspClassicPackage">
     <Groups>
       <Group guid="guidAspClassicCommands" id="grpAspClassic" priority="0x0100">

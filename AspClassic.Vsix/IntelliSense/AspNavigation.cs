@@ -47,6 +47,7 @@ namespace AspClassic.Vsix.IntelliSense
                     var decl = file.Declarations.FirstOrDefault(d =>
                         d.Name.Equals(word, StringComparison.OrdinalIgnoreCase));
                     if (decl.Name == null) continue;
+                    ThreadHelper.ThrowIfNotOnUIThread();
                     return OpenAndMove(file.Path, decl.Position);
                 }
                 return false;
@@ -73,6 +74,10 @@ namespace AspClassic.Vsix.IntelliSense
         // Abre o documento (ou ativa se já aberto) e move o caret.
         private static bool OpenAndMove(string path, int position)
         {
+            // Toques de shell/COM/editor exigem a UI thread; os dois callers
+            // (menu e ctrl+click) já estão nela. Isto é asserção, não mudança
+            // de comportamento.
+            Microsoft.VisualStudio.Shell.ThreadHelper.ThrowIfNotOnUIThread();
             Microsoft.VisualStudio.Shell.VsShellUtilities.OpenDocument(
                 ServiceProvider.GlobalProvider, path, Guid.Empty,
                 out _, out _, out var frame);

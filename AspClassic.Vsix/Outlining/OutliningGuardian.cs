@@ -41,8 +41,11 @@ namespace AspClassic.Vsix.Outlining
                     if (!e.Enabled) ReEnable(manager);
                 };
                 var view = textView;
-                Schedule(() => { view.Options.SetOptionValue("SuppressOutlining", false); ReEnable(manager); }, 5000);
-                Schedule(() => { view.Options.SetOptionValue("SuppressOutlining", false); ReEnable(manager); }, 15000);
+                // Fire-and-forget deliberado: os atrasos existem para reaplicar
+                // o estado depois que o WebForms terminar de montar o buffer.
+                // O retorno é descartado porque nada espera por eles.
+                _ = ScheduleAsync(() => { view.Options.SetOptionValue("SuppressOutlining", false); ReEnable(manager); }, 5000);
+                _ = ScheduleAsync(() => { view.Options.SetOptionValue("SuppressOutlining", false); ReEnable(manager); }, 15000);
             }
             catch
             {
@@ -50,7 +53,7 @@ namespace AspClassic.Vsix.Outlining
             }
         }
 
-        private static async void Schedule(Action action, int delayMs)
+        private static async Task ScheduleAsync(Action action, int delayMs)
         {
             try
             {

@@ -67,6 +67,7 @@ namespace AspClassic.Vsix.IntelliSense
                 {
                     if ((Keyboard.Modifiers & ModifierKeys.Control) == 0) return;
                     if (!TryGetPoint(out var point)) return;
+                    Microsoft.VisualStudio.Shell.ThreadHelper.ThrowIfNotOnUIThread();
                     if (AspNavigation.Navigate(_view, point))
                         e.Handled = true; // navegou: não move o caret do clique
                 }
