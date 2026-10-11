@@ -77,6 +77,25 @@
     </Content>
   </ItemGroup>
 
+  <!-- IncludeDebugSymbolsInVSIXContainer=false só filtra os símbolos DESTE
+       projeto (_DebugSymbolsIntermediatePath). O .pdb de um ProjectReference
+       entra por outro caminho: ReferenceCopyLocalPaths vira item do container
+       sem filtro (IncludeCopyLocalReferencesInVSIXContainer, em
+       Microsoft.VsSDK.targets), e ele está ali porque
+       CopyOutputSymbolsToOutputDirectory=true copia os símbolos das referências
+       para a saída — cópia que o F5 usa.
+       SuppressFromVsix não serve aqui: CreateVsixSourceItemFromReferences roda
+       com IgnoreFileExtension=true (default do VSSDK), então a supressão casa
+       pelo nome do assembly SEM extensão e "AspClassic.Core.pdb" levaria junto
+       o AspClassic.Core.dll. Desligar IgnoreFileExtension mudaria o significado
+       de toda a lista default de supressão. Tirar o item já montado é cirúrgico
+       e não mexe em mais nada. -->
+  <Target Name="RemoverSimbolosDeReferenciaDoVsix" AfterTargets="GetVsixSourceItems">
+    <ItemGroup>
+      <VSIXSourceItem Remove="@(VSIXSourceItem)" Condition="'%(Filename)%(Extension)' == 'AspClassic.Core.pdb'" />
+    </ItemGroup>
+  </Target>
+
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="$(VSToolsPath)\VSSDK\Microsoft.VsSDK.targets" Condition="'$(VSToolsPath)' != ''" />
 
