@@ -51,5 +51,45 @@ namespace AspClassic.Core.Tests
             Assert.True(AspDefinitions.Keywords.Count >= 10);
             Assert.Contains(AspDefinitions.Keywords.Keys, k => k.Equals("On Error Resume Next", System.StringComparison.OrdinalIgnoreCase));
         }
+
+        // --- C3, pela costura `FromJson` ---------------------------------------
+        //
+        // A tabela embutida nunca está corrompida, então o caminho do JSON
+        // quebrado só se alcança injetando o texto. O bug: a exceção do Parse
+        // subia de DENTRO do Lazy (que a cacheia e a relança para sempre) e o
+        // vazio saía com índices nulos, estourando NRE em Find/MembersOf.
+
+        [Fact]
+        public void FromJson_JsonQuebrado_ViraVazioConsultavel()
+        {
+            var dados = AspDefinitions.FromJson("{ isto nao e json");
+
+            Assert.Empty(dados.Entries);
+            Assert.Empty(dados.Keywords);
+            Assert.Empty(dados.Operators);
+            Assert.Empty(dados.MemberCategories);
+            Assert.Null(dados.Find("Abs"));
+            Assert.Empty(dados.MembersOf("Response"));
+        }
+
+        // A mesma costura com JSON bom: o que o C3 usa é o caminho de verdade,
+        // então ele também tem de continuar lendo entradas e mapas.
+        [Fact]
+        public void FromJson_JsonBom_LeEntradasEMapas()
+        {
+            const string json =
+                "{\"entries\":[{\"name\":\"Abs\",\"kind\":\"function\"}," +
+                "{\"name\":\"Write\",\"kind\":\"method\",\"className\":\"Response\"}]," +
+                "\"keywords\":{\"dim\":\"declara\"},\"operators\":{\"mod\":\"resto\"}," +
+                "\"memberCategories\":{\"Write\":\"action\"}}";
+
+            var dados = AspDefinitions.FromJson(json);
+
+            Assert.Equal(2, dados.Entries.Count);
+            Assert.NotNull(dados.Find("abs"));              // índice por nome, case-insensitive
+            Assert.Single(dados.MembersOf("response"));     // índice por classe
+            Assert.Equal("declara", dados.Keywords["DIM"]);
+            Assert.Equal("action", dados.MemberCategories["write"]);
+        }
     }
 }

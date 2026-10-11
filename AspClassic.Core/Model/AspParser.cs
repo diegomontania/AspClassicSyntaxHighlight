@@ -9,11 +9,18 @@ namespace AspClassic.Core.Model
     /// <summary>Fachada: lexer + pilha de blocos. Nunca lança por conteúdo malformado (R8).</summary>
     public static class AspParser
     {
-        public static ParseResult Parse(string text)
+        public static ParseResult Parse(string text) => Parse(text, t => new AspLexer(t).Tokenize());
+
+        /// <summary>
+        /// Costura de teste do C4: o lexer nunca estoura por conteúdo, então o
+        /// `catch` de proteção (R8) só é alcançável se algo DENTRO do parse
+        /// estourar — injetar o tokenizador é a única entrada que chega lá.
+        /// </summary>
+        public static ParseResult Parse(string text, Func<string, LexResult> tokenizar)
         {
             try
             {
-                var lex = new AspLexer(text).Tokenize();
+                var lex = tokenizar(text);
                 var regions = StructureBuilder.Build(lex.Tokens);
                 // Marco 8: pares de tags HTML (R3-safe) e chaves JS em
                 // <script> de cliente, em listas separadas para não mudar o
