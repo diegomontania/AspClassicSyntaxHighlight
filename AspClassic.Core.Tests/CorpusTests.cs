@@ -4,7 +4,6 @@ using Xunit;
 namespace AspClassic.Core.Tests
 {
     // Golden files: uma linha por região, formato "Kind linhaInicio-linhaFim".
-    // Encoding fixo por arquivo quando entrar corpus real (ANSI-1252 varia no legado; seção 9 do plano).
     public class CorpusTests
     {
         public static IEnumerable<object[]> CorpusFiles()
