@@ -39,6 +39,11 @@ namespace AspClassic.Vsix.Support
         private static readonly object _travaDoRastro = new object();
         private static int _linhasDoRastro;
 
+        // Quem lê o rastro é uma pessoa, no Notepad ou no Get-Content: sem BOM,
+        // o PowerShell 5.1 (ANSI por padrão) mostra os acentos quebrados e o
+        // instrumento parece defeituoso justo na hora da medida.
+        private static readonly System.Text.UTF8Encoding _utf8ComBom = new System.Text.UTF8Encoding(true);
+
         // Buffer de disco + caminho do arquivo, ou false quando a view não
         // hospeda um documento .asp (ex.: arquivo solto em outro content type).
         internal static bool TryFind(ITextView view, out ITextBuffer buffer, out string filePath)
@@ -127,7 +132,8 @@ namespace AspClassic.Vsix.Support
                         " AspBufferLocator ativo (medida do V7)." + Environment.NewLine +
                         "Linha de ambiguidade abaixo = dois .asp de disco no MESMO BufferGraph " +
                         "(a premissa do compare se confirmou)." + Environment.NewLine +
-                        "Só esta apresentação = a premissa NÃO se confirmou." + Environment.NewLine);
+                        "Só esta apresentação = a premissa NÃO se confirmou." + Environment.NewLine,
+                        _utf8ComBom);
                 }
                 catch
                 {
@@ -146,7 +152,8 @@ namespace AspClassic.Vsix.Support
                     if (_linhasDoRastro++ >= TetoDeLinhasDoRastro) return;
                     File.AppendAllText(
                         CaminhoDoRastro,
-                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + mensagem + Environment.NewLine);
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + mensagem + Environment.NewLine,
+                        _utf8ComBom);
                 }
             }
             catch
