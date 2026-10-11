@@ -4,13 +4,11 @@
   ],
   "name": "ASP-HTML",
   "scopeName": "text.html.asp",
-  "comment": "Classic ASP with HTML. As regras de VBScript (o antigo repositorio 'sources_asp') foram REMOVIDAS em 2026-10-11: a cor de dentro de <% %> e do classifier rico da extensao (AspProjectionClassifier, content type WebFormsProjection), que usa a mesma paleta e ainda tem as regras contextuais que a gramatica nao tem (nome na definicao, membro depois do ponto). Duas camadas pintando o mesmo span era sobreposicao sem dono declarado - nao reintroduza aqueles patterns aqui. A injecao abaixo continua existindo para ISOLAR o bloco: sem ela o text.html.basic tentaria ler <% ... %> como HTML.",
+  "comment": "Classic ASP with HTML. As regras de VBScript (o antigo repositorio 'sources_asp') foram REMOVIDAS em 2026-10-11: a cor de dentro de <% %> e do classifier rico da extensao (AspProjectionClassifier, content type WebFormsProjection), que usa a mesma paleta e ainda tem as regras contextuais que a gramatica nao tem (nome na definicao, membro depois do ponto). Duas camadas pintando o mesmo span era sobreposicao sem dono declarado - nao reintroduza aqueles patterns aqui. A injecao abaixo continua existindo para ISOLAR o bloco: sem ela o text.html.basic tentaria ler <% ... %> como HTML. Os campos foldingStartMarker/foldingStopMarker SAIRAM tambem em 2026-10-11: o motor TextMate do VS 2026 desserializa os dois e nao os le em lugar nenhum (em Microsoft.VisualStudio.TextMate.Core.dll eles existem so como [JsonProperty] do modelo da gramatica, sem consumidor), entao nao havia dobra vinda daqui - a dobra e do AspOutliningTagger.",
   "fileTypes": [
     "asp",
     "asa"
   ],
-  "foldingStartMarker": "(?i)^\\s*(Public|Private)?\\s*(Class|Function|Sub|Property)\\s*([a-zA-Z_]\\w*)\\s*(\\(.*\\)\\s*)?$",
-  "foldingStopMarker": "(?i)^\\s*End (Class|Function|Sub|Property)\\s*$",
   "injections": {
     "text.html.asp": {
       "patterns": [
