@@ -20,7 +20,9 @@ namespace AspClassic.Core.Outlining
     {
         public static IReadOnlyList<OutlineSpan> Build(string text, IReadOnlyList<Region> regions)
         {
-            if (regions == null || regions.Count == 0 || text.Length == 0)
+            // text.Length era avaliado sem guarda de text, assimétrico com
+            // regions ao lado e com StructureGuideBuilder.Build.
+            if (regions == null || regions.Count == 0 || text == null || text.Length == 0)
                 return Array.Empty<OutlineSpan>();
 
             var lineStarts = ComputeLineStarts(text);

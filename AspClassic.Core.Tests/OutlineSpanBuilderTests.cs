@@ -113,5 +113,19 @@ namespace AspClassic.Core.Tests
             // If sem fechador não gera região (R8) — span vazio, sem exceção
             Assert.Empty(spans);
         }
+
+        // regions era guardado e text não: a guarda avaliava text.Length sobre
+        // null. Mesma simetria que StructureGuideBuilder.Build já tinha.
+        [Fact]
+        public void TextNulo_DevolveVazio()
+        {
+            Assert.Empty(OutlineSpanBuilder.Build(null, AspParser.Parse("<% If a Then %>").Regions));
+        }
+
+        [Fact]
+        public void RegionsNulas_DevolveVazio()
+        {
+            Assert.Empty(OutlineSpanBuilder.Build("<% If a Then %>", null));
+        }
     }
 }

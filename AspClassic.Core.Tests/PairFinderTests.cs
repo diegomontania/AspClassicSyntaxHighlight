@@ -86,5 +86,23 @@ namespace AspClassic.Core.Tests
             Assert.Equal(0, a.Length);
             Assert.Equal(0, b.Length);
         }
+
+        // A guarda cobria parse e deixava text passar: caret >= text.Length
+        // desreferenciava text.Length sobre null.
+        [Fact]
+        public void TextNulo_SemParESemExcecao()
+        {
+            var (a, b) = PairFinder.Find(null, AspParser.Parse("<% If a Then %>"), 0);
+            Assert.Equal(0, a.Length);
+            Assert.Equal(0, b.Length);
+        }
+
+        [Fact]
+        public void ParseNulo_SemParESemExcecao()
+        {
+            var (a, b) = PairFinder.Find("<% If a Then %>", null, 0);
+            Assert.Equal(0, a.Length);
+            Assert.Equal(0, b.Length);
+        }
     }
 }

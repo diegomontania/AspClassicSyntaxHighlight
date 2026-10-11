@@ -28,7 +28,9 @@ namespace AspClassic.Core.PairFinding
     {
         public static (PairSpan first, PairSpan second) Find(string text, ParseResult parse, int caret)
         {
-            if (parse == null) return default;
+            // text.Length era desreferenciado sem guarda: só parse era checado,
+            // e o NRE subia cru para o chamador. Mesma simetria do resto do Core.
+            if (parse == null || text == null) return default;
             if (caret < 0 || caret >= text.Length) return default;
 
             var block = FindBlockPair(text, parse.Regions, caret);
