@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Classification;
+using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.Utilities;
 
 namespace AspClassic.Vsix.Tests
@@ -21,8 +22,16 @@ namespace AspClassic.Vsix.Tests
         private readonly TextSnapshotForTests _snapshot;
 
         public TextBufferForTests(string text)
+            : this(text, false)
         {
-            _snapshot = new TextSnapshotForTests(this, text);
+        }
+
+        // lancarAoLerTexto: snapshot cujo GetText() estoura. Exercita o
+        // contrato R8 dos consumidores (falha vira lista vazia, nunca
+        // excecao para o editor) sem depender de estado real do IDE.
+        public TextBufferForTests(string text, bool lancarAoLerTexto)
+        {
+            _snapshot = new TextSnapshotForTests(this, text, lancarAoLerTexto);
             Properties = new PropertyCollection();
         }
 
@@ -84,11 +93,13 @@ namespace AspClassic.Vsix.Tests
     {
         private readonly ITextBuffer _buffer;
         private readonly string _text;
+        private readonly bool _lancarAoLerTexto;
 
-        public TextSnapshotForTests(ITextBuffer buffer, string text)
+        public TextSnapshotForTests(ITextBuffer buffer, string text, bool lancarAoLerTexto = false)
         {
             _buffer = buffer;
             _text = text;
+            _lancarAoLerTexto = lancarAoLerTexto;
         }
 
         public ITextBuffer TextBuffer => _buffer;
@@ -98,7 +109,12 @@ namespace AspClassic.Vsix.Tests
         public int LineCount => throw new NotSupportedException();
         public char this[int position] => _text[position];
 
-        public string GetText() => _text;
+        public string GetText()
+        {
+            if (_lancarAoLerTexto) throw new InvalidOperationException("snapshot indisponivel");
+            return _text;
+        }
+
         public string GetText(int startIndex, int length) => _text.Substring(startIndex, length);
         public string GetText(Span span) => _text.Substring(span.Start, span.Length);
         public char[] ToCharArray(int startIndex, int length) => _text.ToCharArray(startIndex, length);
@@ -159,6 +175,84 @@ namespace AspClassic.Vsix.Tests
             throw new NotSupportedException();
         public ILayeredClassificationType CreateClassificationType(ClassificationLayer layer, string type,
             IEnumerable<IClassificationType> baseTypes) => throw new NotSupportedException();
+    }
+
+    // O IOutliningManager real vem do servico de outlining do editor. Aqui
+    // basta o que o guardiao usa: Enabled (leitura/escrita) e o evento
+    // OutliningEnabledChanged. Conta as escritas para o teste poder distinguir
+    // "reabilitou agora" de "ja estava habilitado e nada aconteceu".
+    internal sealed class OutliningManagerForTests : IOutliningManager
+    {
+        private bool _enabled = true;
+
+        public bool Descartado { get; private set; }
+
+        // O editor libera o manager quando a view fecha. Depois disso qualquer
+        // leitura ou escrita de Enabled estoura — e e isso que o guardiao tem
+        // de evitar, nao engolir.
+        public void Descarregar() => Descartado = true;
+
+        public void Dispose() => Descarregar();
+
+        public bool Enabled
+        {
+            get
+            {
+                // Igual ao manager real: quem mexe num manager descartado (a
+                // view fechou e o editor o liberou) leva ObjectDisposedException.
+                if (Descartado) throw new ObjectDisposedException(nameof(OutliningManagerForTests));
+                return _enabled;
+            }
+            set
+            {
+                if (Descartado) throw new ObjectDisposedException(nameof(OutliningManagerForTests));
+                if (_enabled == value) return;
+                _enabled = value;
+                Escritas++;
+                OutliningEnabledChanged?.Invoke(this,
+                    new OutliningEnabledEventArgs(value));
+            }
+        }
+
+        // Escrita pelo teste para zerar a contagem depois da criação da view.
+        public int Escritas { get; set; }
+
+        public event EventHandler<OutliningEnabledEventArgs> OutliningEnabledChanged;
+
+        public IEnumerable<ICollapsed> GetCollapsedRegions(SnapshotSpan span) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsed> GetCollapsedRegions(SnapshotSpan span, bool exposedRegionsOnly) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsed> GetCollapsedRegions(NormalizedSnapshotSpanCollection spans) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsed> GetCollapsedRegions(NormalizedSnapshotSpanCollection spans, bool exposedRegionsOnly) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsible> GetAllRegions(SnapshotSpan span) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsible> GetAllRegions(SnapshotSpan span, bool exposedRegionsOnly) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsible> GetAllRegions(NormalizedSnapshotSpanCollection spans) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsible> GetAllRegions(NormalizedSnapshotSpanCollection spans, bool exposedRegionsOnly) =>
+            throw new NotSupportedException();
+        public ICollapsible Expand(ICollapsed collapsed) => throw new NotSupportedException();
+        public ICollapsed TryCollapse(ICollapsible collapsible) => throw new NotSupportedException();
+        public IEnumerable<ICollapsed> CollapseAll(SnapshotSpan span, Predicate<ICollapsible> match) =>
+            throw new NotSupportedException();
+        public IEnumerable<ICollapsible> ExpandAll(SnapshotSpan span, Predicate<ICollapsed> match) =>
+            throw new NotSupportedException();
+
+        public event EventHandler<RegionsChangedEventArgs> RegionsChanged;
+        public event EventHandler<RegionsExpandedEventArgs> RegionsExpanded;
+        public event EventHandler<RegionsCollapsedEventArgs> RegionsCollapsed;
+
+        // Tocados para nao deixar event CS0067.
+        internal void SilenciarWarnings()
+        {
+            RegionsChanged?.Invoke(this, null);
+            RegionsExpanded?.Invoke(this, null);
+            RegionsCollapsed?.Invoke(this, null);
+        }
     }
 
     internal sealed class ClassificationTypeForTests : IClassificationType
