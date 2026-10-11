@@ -7,9 +7,12 @@ using AspClassic.Core.Lexing;
 namespace AspClassic.Core.Structure
 {
     // Colapso de JS por chaves (Marco 8, R7 mínimo): varre os blocos
-    // <script>...</script> (sem runat=server — o VBScript de servidor já é
-    // coberto pelo StructureBuilder). Chaves dentro de strings são puladas;
-    // R3: par com <% no meio não colapsa.
+    // <script>...</script> que NÃO são VBScript. Quem decide é o `language=`,
+    // com a MESMA regra do AspLexer.EnterScriptTag: language="vbscript" é VB;
+    // sem language, runat=server é VB (padrão do ASP); qualquer outro language
+    // (javascript/jscript) é JS, mesmo com runat=server. O VBScript — de
+    // cliente ou de servidor — fica com o StructureBuilder. Chaves dentro de
+    // strings são puladas; R3: par com <% no meio não colapsa.
     public static class JsRegionScanner
     {
         private static readonly Regex ScriptOpenRe = new Regex(
@@ -18,6 +21,8 @@ namespace AspClassic.Core.Structure
             @"</script\s*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RunatServerRe = new Regex(
             @"runat\s*=\s*[""']?\s*server", RegexOptions.IgnoreCase);
+        private static readonly Regex LanguageRe = new Regex(
+            @"language\s*=\s*[""']?\s*([a-z]+)", RegexOptions.IgnoreCase);
 
         public static IReadOnlyList<Region> Scan(string text, IReadOnlyList<Token> tokens)
         {
@@ -34,7 +39,7 @@ namespace AspClassic.Core.Structure
 
             for (var open = ScriptOpenRe.Match(text); open.Success; open = open.NextMatch())
             {
-                if (RunatServerRe.IsMatch(open.Value)) continue; // servidor: fora (VBScript cobre)
+                if (EhVbscript(open.Value)) continue; // VB: o StructureBuilder cobre
                 var close = ScriptCloseRe.Match(text, open.Index + open.Length);
                 if (!close.Success) continue;
                 var bodyStart = open.Index + open.Length;
@@ -42,6 +47,17 @@ namespace AspClassic.Core.Structure
                 ScanBraces(text, bodyStart, bodyEnd, aspOpens, lineStarts, result);
             }
             return result;
+        }
+
+        // Espelha AspLexer.EnterScriptTag para a regra ser dona de si em vez de
+        // acidente do `runat`: com `language=`, ele decide; sem ele, o servidor
+        // assume VBScript e o cliente assume JS.
+        private static bool EhVbscript(string tag)
+        {
+            var lang = LanguageRe.Match(tag);
+            if (lang.Success)
+                return string.Equals(lang.Groups[1].Value, "vbscript", StringComparison.OrdinalIgnoreCase);
+            return RunatServerRe.IsMatch(tag);
         }
 
         private static void ScanBraces(string text, int from, int to, SortedSet<int> aspOpens, int[] lineStarts, List<Region> result)

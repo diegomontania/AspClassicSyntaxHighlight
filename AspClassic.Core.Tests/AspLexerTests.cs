@@ -132,6 +132,15 @@ namespace AspClassic.Core.Tests
             Assert.DoesNotContain(t, x => x.Kind == TokenKind.Keyword);
         }
 
+        // `jscript` é o outro nome do JS de servidor no legado: o roteamento já
+        // existia (AspLexer.cs:294), mas só `javascript` tinha teste.
+        [Fact]
+        public void ScriptRunatServer_LanguageJscript()
+        {
+            var t = Lex("<script runat=\"server\" language=\"jscript\">\nIf x Then\n</script>");
+            Assert.DoesNotContain(t, x => x.Kind == TokenKind.Keyword);
+        }
+
         [Fact]
         public void ScriptCliente_LanguageVbscript()
         {

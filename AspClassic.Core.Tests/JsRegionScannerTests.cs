@@ -26,6 +26,27 @@ namespace AspClassic.Core.Tests
             Assert.Empty(Js(src));
         }
 
+        // O `language=` é quem decide (mesma regra do AspLexer.EnterScriptTag),
+        // não o `runat`: antes, um bloco declarado vbscript com chave fora de
+        // string virava região JS. O conteúdo aqui é VB inválido de propósito —
+        // o que se pina é a decisão, não o conteúdo.
+        [Fact]
+        public void LanguageVbscript_NaoVarreChaves()
+        {
+            var src = "<script language=\"vbscript\">\nIf a Then { x = 1 }\n</script>";
+            Assert.Empty(Js(src));
+        }
+
+        // Servidor com language JS é JS (o lexer já roteia assim) — antes todo
+        // bloco com runat=server era pulado, e o JScript de servidor ficava sem
+        // colapso nenhum.
+        [Fact]
+        public void RunatServer_LanguageJscript_ChavesViramRegioes()
+        {
+            var src = "<script runat=\"server\" language=\"jscript\">\nfunction f() {\nreturn 1;\n}\n</script>";
+            Assert.Single(Js(src));
+        }
+
         [Fact]
         public void ChavesEmStrings_Ignoradas()
         {
