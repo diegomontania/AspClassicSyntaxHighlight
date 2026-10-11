@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Linq;
 using AspClassic.Core.Declarations;
@@ -72,6 +73,71 @@ namespace AspClassic.Core.Tests
             var includes = IncludeResolver.ExtractIncludes(src);
             Assert.Single(includes);
             Assert.Equal("bar.asp", includes[0]);
+        }
+
+        // No IIS, file= é relativo ao documento que inclui (absoluto é
+        // virtual=, fora do escopo). Antes, um include enraizado era resolvido
+        // e lia qualquer arquivo da máquina.
+        [Fact]
+        public void Resolve_CaminhoEnraizado_Ignorado()
+        {
+            var alvo = Path.Combine(_dir, "fora.asp");
+            File.WriteAllText(alvo, "<% Function FFora()\nEnd Function %>");
+            var src = "<!--#include file=\"" + alvo + "\"-->";
+
+            Assert.Empty(IncludeResolver.Resolve(src, Path.Combine(_dir, "main.asp")));
+        }
+
+        [Fact]
+        public void Resolve_ArquivoAcimaDoTeto_Ignorado()
+        {
+            var gordo = Path.Combine(_dir, "gordo.asp");
+            File.WriteAllText(gordo,
+                "<% Function FGordo()\nEnd Function %>" + new string('x', 2 * 1024 * 1024));
+
+            var files = IncludeResolver.Resolve("<!--#include file=\"gordo.asp\"-->", Path.Combine(_dir, "main.asp"));
+
+            Assert.Empty(files);
+        }
+
+        // Cache por (path, LastWriteTime): mesmo caminho com carimbo novo é
+        // relido — editar o include e voltar ao arquivo hospedeiro mostra a
+        // declaração nova.
+        [Fact]
+        public void Resolve_ArquivoAlterado_AtualizaDeclaracoes()
+        {
+            var lib = Path.Combine(_dir, "lib.asp");
+            var basePath = Path.Combine(_dir, "main.asp");
+            const string src = "<!--#include file=\"lib.asp\"-->";
+            File.WriteAllText(lib, "<% Function FAntes()\nEnd Function %>");
+
+            Assert.Contains(IncludeResolver.Resolve(src, basePath)[0].Declarations, d => d.Name == "fantes");
+
+            File.WriteAllText(lib, "<% Function FDepois()\nEnd Function %>");
+            File.SetLastWriteTimeUtc(lib, DateTime.UtcNow.AddSeconds(5)); // carimbo novo, sem depender da resolução do FS
+
+            var depois = IncludeResolver.Resolve(src, basePath);
+            Assert.Contains(depois[0].Declarations, d => d.Name == "fdepois");
+            Assert.DoesNotContain(depois[0].Declarations, d => d.Name == "fantes");
+        }
+
+        // O outro lado do mesmo contrato, pinado de propósito: carimbo igual não
+        // é relido — é o preço do cache (e o que tira o disco do mouse move).
+        [Fact]
+        public void Resolve_MesmoCarimbo_NaoReleOArquivo()
+        {
+            var lib = Path.Combine(_dir, "lib.asp");
+            var basePath = Path.Combine(_dir, "main.asp");
+            const string src = "<!--#include file=\"lib.asp\"-->";
+            File.WriteAllText(lib, "<% Function FOriginal()\nEnd Function %>");
+            var carimbo = File.GetLastWriteTimeUtc(lib);
+
+            Assert.Contains(IncludeResolver.Resolve(src, basePath)[0].Declarations, d => d.Name == "foriginal");
+
+            File.WriteAllText(lib, "<% Function FTrocada()\nEnd Function %>");
+            File.SetLastWriteTimeUtc(lib, carimbo);
+
+            Assert.Contains(IncludeResolver.Resolve(src, basePath)[0].Declarations, d => d.Name == "foriginal");
         }
     }
 }
