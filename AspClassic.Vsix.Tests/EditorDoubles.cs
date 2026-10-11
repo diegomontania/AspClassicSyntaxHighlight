@@ -94,6 +94,13 @@ namespace AspClassic.Vsix.Tests
 
         public SnapshotPoint? Mapped { get; set; }
 
+        // Vazio = o mapeamento alcanca QUALQUER destino (o que
+        // ViewForTestsFactory.Nova monta). Com itens, so devolve Mapped para os
+        // destinos listados: e assim que o teste do desempate do
+        // AspBufferLocator faz o caret alcancar um lado do compare e nao o
+        // outro.
+        public List<ITextBuffer> Alcancaveis { get; } = new List<ITextBuffer>();
+
         public static GraphForTests Create() =>
             DispatchProxy.Create<IBufferGraph, GraphForTests>() as GraphForTests;
 
@@ -114,8 +121,10 @@ namespace AspClassic.Vsix.Tests
                 case "MapDownToBuffer":
                     // So a sobrecarga de SnapshotPoint; a de SnapshotSpan
                     // devolve colecao e nao tem consumidor aqui.
-                    if (args.Length == 4) return Mapped;
-                    throw new NotSupportedException("MapDownToBuffer(SnapshotSpan)");
+                    if (args.Length != 4) throw new NotSupportedException("MapDownToBuffer(SnapshotSpan)");
+                    // args[2] e o buffer de destino.
+                    if (Alcancaveis.Count > 0 && !Alcancaveis.Contains((ITextBuffer)args[2])) return null;
+                    return Mapped;
                 case "get_TopBuffer": return Buffers.Count > 0 ? Buffers[0] : null;
                 case "GetType": return typeof(GraphForTests);
                 case "ToString": return "GraphForTests";
