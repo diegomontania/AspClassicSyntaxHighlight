@@ -93,6 +93,19 @@ namespace AspClassic.Core.Tests
             Assert.Contains(t, x => x.Kind == TokenKind.Identifier && x.Text == "remx");
         }
 
+        // Contrato do vocabulário, como o do "resume": o ramo do REM no lexer
+        // devolve Comment ANTES de consultar TokenKeywords, então uma entrada
+        // "rem" no conjunto nunca é lida — código morto que parecia manter o
+        // comentário funcionando. Se alguém a recolocar, este teste avisa.
+        [Fact]
+        public void Rem_NaoEhKeywordDoLexer()
+        {
+            Assert.DoesNotContain("rem", VbKeywords.TokenKeywords);
+            var t = Lex("<% REM End If\n%>");
+            Assert.Contains(t, x => x.Kind == TokenKind.Comment);
+            Assert.DoesNotContain(t, x => x.Kind == TokenKind.Keyword);
+        }
+
         // Continuação de linha (6.2 item 2)
 
         [Fact]

@@ -23,7 +23,11 @@ namespace AspClassic.Core.Lexing
         {
             "if", "then", "else", "elseif", "end", "sub", "function", "class", "property",
             "get", "let", "set", "for", "each", "next", "do", "loop", "while", "until",
-            "wend", "select", "case", "with", "exit", "enum", "public", "private", "rem"
+            "wend", "select", "case", "with", "exit", "enum", "public", "private"
+            // Sem "rem": o lexer roteia REM isolado para TokenKind.Comment antes
+            // de consultar este conjunto (AspLexer, ramo do REM), então a entrada
+            // era inalcançável — o comentário já sai como Comment de qualquer
+            // jeito. O teste RemIsolado_IniciaComentario pina o comportamento.
         };
 
         /// <summary>
