@@ -29,17 +29,34 @@ namespace AspClassic.Vsix.IntelliSense
         {
             private readonly IWpfTextView _view;
 
+            // Delegates em campo, não lambdas anônimos: um lambda não pode ser
+            // removido depois, e o handler continuaria disparando sobre o
+            // VisualElement de uma view já fechada (V6).
+            private readonly KeyEventHandler _aoTeclar;
+            private readonly MouseEventHandler _aoSairDoMouse;
+            private readonly EventHandler _aoFechar;
+
             public Processor(IWpfTextView view)
             {
                 _view = view;
-                _view.VisualElement.KeyDown += OnKeyChanged;
-                _view.VisualElement.KeyUp += OnKeyChanged;
-                _view.VisualElement.MouseLeave += (s, e) => ResetCursor();
-                _view.Closed += (s, e) =>
-                {
-                    _view.VisualElement.KeyDown -= OnKeyChanged;
-                    _view.VisualElement.KeyUp -= OnKeyChanged;
-                };
+                _aoTeclar = OnKeyChanged;
+                _aoSairDoMouse = (s, e) => ResetCursor();
+                _aoFechar = (s, e) => Desassinar();
+
+                _view.VisualElement.KeyDown += _aoTeclar;
+                _view.VisualElement.KeyUp += _aoTeclar;
+                _view.VisualElement.MouseLeave += _aoSairDoMouse;
+                _view.Closed += _aoFechar;
+            }
+
+            // Os TRÊS handlers saem: o de MouseLeave e o próprio de Closed
+            // ficavam ligados para sempre no VisualElement de uma view morta.
+            private void Desassinar()
+            {
+                _view.VisualElement.KeyDown -= _aoTeclar;
+                _view.VisualElement.KeyUp -= _aoTeclar;
+                _view.VisualElement.MouseLeave -= _aoSairDoMouse;
+                _view.Closed -= _aoFechar;
             }
 
             private void OnKeyChanged(object sender, KeyEventArgs e)
