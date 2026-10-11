@@ -27,6 +27,11 @@ namespace AspClassic.Core.Structure
             var aspOpens = new SortedSet<int>(
                 tokens.Where(t => t.Kind == TokenKind.AspOpen).Select(t => t.Start));
 
+            // Linhas indexadas uma vez por varredura: antes, cada par de chaves
+            // contava '\n' desde o início do arquivo duas vezes — O(chaves ×
+            // tamanho), medido em 2,8 s para 8000 chaves, a cada keystroke.
+            var lineStarts = LineIndex.Starts(text);
+
             for (var open = ScriptOpenRe.Match(text); open.Success; open = open.NextMatch())
             {
                 if (RunatServerRe.IsMatch(open.Value)) continue; // servidor: fora (VBScript cobre)
@@ -34,12 +39,12 @@ namespace AspClassic.Core.Structure
                 if (!close.Success) continue;
                 var bodyStart = open.Index + open.Length;
                 var bodyEnd = close.Index;
-                ScanBraces(text, bodyStart, bodyEnd, aspOpens, result);
+                ScanBraces(text, bodyStart, bodyEnd, aspOpens, lineStarts, result);
             }
             return result;
         }
 
-        private static void ScanBraces(string text, int from, int to, SortedSet<int> aspOpens, List<Region> result)
+        private static void ScanBraces(string text, int from, int to, SortedSet<int> aspOpens, int[] lineStarts, List<Region> result)
         {
             var stack = new Stack<int>();
             bool inString = false;
@@ -76,20 +81,10 @@ namespace AspClassic.Core.Structure
                     if (aspOpens.GetViewBetween(openPos, i).Count > 0) continue;
                     result.Add(new Region(
                         BlockKind.Js, openPos, i + 1,
-                        CountNewlines(text, openPos) + 1, CountNewlines(text, i) + 1,
+                        LineIndex.Of(lineStarts, openPos) + 1, LineIndex.Of(lineStarts, i) + 1,
                         openPos + 1, i));
                 }
             }
-        }
-
-        private static int CountNewlines(string text, int upTo)
-        {
-            int count = 0;
-            for (int i = 0; i < upTo; i++)
-            {
-                if (text[i] == '\n') count++;
-            }
-            return count;
         }
     }
 }

@@ -32,10 +32,17 @@ namespace AspClassic.Core.Structure
             var aspOpens = new SortedSet<int>(
                 tokens.Where(t => t.Kind == TokenKind.AspOpen).Select(t => t.Start));
 
+            // Linhas indexadas uma vez: antes, cada tag varria o texto desde o
+            // início para contar '\n' — 8000 tags custavam 2,1 s por varredura.
+            var lineStarts = LineIndex.Starts(text);
+            // Buffer reaproveitado: a pilha era copiada com ToArray().ToList() a
+            // cada tag de fechamento (array + List por tag, no caminho quente).
+            var matches = new List<(string name, int openStart, int openEnd, int openLine)>();
+
             var stack = new Stack<(string name, int openStart, int openEnd, int openLine)>();
             for (var m = TagRe.Match(text); m.Success; m = m.NextMatch())
             {
-                var line = CountNewlines(text, m.Index) + 1;
+                var line = LineIndex.Of(lineStarts, m.Index) + 1;
 
                 var name = m.Groups["name"].Value;
                 var isClosing = m.Value[1] == '/';
@@ -51,8 +58,9 @@ namespace AspClassic.Core.Structure
                 }
                 else
                 {
-                    // procura o par correspondente na pilha
-                    var matches = stack.ToArray().ToList();
+                    // procura o par correspondente na pilha (topo primeiro)
+                    matches.Clear();
+                    matches.AddRange(stack);
                     int idx = matches.FindIndex(e => e.name.Equals(name, StringComparison.OrdinalIgnoreCase));
                     if (idx < 0) continue; // fechamento sem abertura: ignora
                     var open = matches[idx];
@@ -71,16 +79,6 @@ namespace AspClassic.Core.Structure
                 }
             }
             return result;
-        }
-
-        private static int CountNewlines(string text, int upTo)
-        {
-            int count = 0;
-            for (int i = 0; i < upTo; i++)
-            {
-                if (text[i] == '\n') count++;
-            }
-            return count;
         }
     }
 }

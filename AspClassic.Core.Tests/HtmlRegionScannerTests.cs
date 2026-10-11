@@ -72,5 +72,47 @@ namespace AspClassic.Core.Tests
             var src = "<div>\ntexto";
             Assert.Empty(Html(src));
         }
+
+        // As linhas eram contadas varrendo '\n' desde o início do arquivo e
+        // agora saem de um índice de linhas: o número tem de ser o mesmo, em
+        // especial na primeira linha e com CRLF.
+        [Fact]
+        public void Linhas_SaemDoIndiceDeLinhas()
+        {
+            var src = "<div>\r\n<p>x</p>\r\n</div>";
+            var regions = Html(src);
+            Assert.Equal(2, regions.Length);
+            var p = regions[0]; // fecha primeiro, na linha 2
+            Assert.Equal(2, p.StartLine);
+            Assert.Equal(2, p.EndLine);
+            var div = regions[1];
+            Assert.Equal(1, div.StartLine);
+            Assert.Equal(3, div.EndLine);
+        }
+
+        [Fact]
+        public void Linhas_PrimeiraLinhaSemQuebra()
+        {
+            var src = "<div></div>";
+            var region = Assert.Single(Html(src));
+            Assert.Equal(1, region.StartLine);
+            Assert.Equal(1, region.EndLine);
+        }
+
+        // Guarda de COMPLEXIDADE, não de velocidade: o contador de '\n' desde o
+        // início por tag custava ~2,1 s neste mesmo arquivo (medido) — 200× o
+        // orçamento, e o parse roda a cada keystroke.
+        [Fact]
+        public void ArquivoGrande_NaoVoltaAoQuadratico()
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < 4000; i++) sb.Append("<div>\r\n<p>x</p>\r\n</div>\r\n");
+            var src = sb.ToString(); // 8000 tags
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Html(src);
+            sw.Stop();
+            Assert.True(sw.ElapsedMilliseconds < 1000,
+                $"{sw.ElapsedMilliseconds} ms em 8000 tags (quadrático era ~2100 ms, linear ~9 ms)");
+        }
     }
 }

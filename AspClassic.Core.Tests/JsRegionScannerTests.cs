@@ -47,5 +47,34 @@ namespace AspClassic.Core.Tests
             var src = "<script>\n// { comentario\nfunction f() {\nreturn 1;\n}\n</script>";
             Assert.Single(Js(src));
         }
+
+        // As duas linhas da região saíam de contar '\n' desde o início do
+        // arquivo; agora vêm do índice de linhas. Mesmo número.
+        [Fact]
+        public void Linhas_SaemDoIndiceDeLinhas()
+        {
+            var src = "<script>\nfunction f() {\n  x = 1;\n}\n</script>";
+            var region = Assert.Single(Js(src));
+            Assert.Equal(2, region.StartLine); // a chave abre na linha 2
+            Assert.Equal(4, region.EndLine);   // e fecha na 4
+        }
+
+        // Guarda de COMPLEXIDADE: cada par de chaves contava '\n' desde o início
+        // do arquivo duas vezes — 8000 chaves custavam ~2,8 s (medido), a cada
+        // keystroke.
+        [Fact]
+        public void ArquivoGrande_NaoVoltaAoQuadratico()
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append("<script>\n");
+            for (int i = 0; i < 4000; i++) sb.Append("function f").Append(i).Append("() {\n  var a = 1;\n}\n");
+            sb.Append("</script>");
+            var src = sb.ToString(); // 8000 chaves
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Js(src);
+            sw.Stop();
+            Assert.True(sw.ElapsedMilliseconds < 1000,
+                $"{sw.ElapsedMilliseconds} ms em 8000 chaves (quadrático era ~2850 ms, linear ~3 ms)");
+        }
     }
 }

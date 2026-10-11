@@ -25,13 +25,13 @@ namespace AspClassic.Core.Outlining
             if (regions == null || regions.Count == 0 || text == null || text.Length == 0)
                 return Array.Empty<OutlineSpan>();
 
-            var lineStarts = ComputeLineStarts(text);
+            var lineStarts = LineIndex.Starts(text);
             var result = new List<OutlineSpan>(regions.Count);
             foreach (var region in regions)
             {
                 var clamp = text.Length - 1;
-                var startLine = GetLine(lineStarts, Math.Min(region.Start, clamp));
-                var endLine = GetLine(lineStarts, Math.Min(region.End, clamp));
+                var startLine = LineIndex.Of(lineStarts, Math.Min(region.Start, clamp));
+                var endLine = LineIndex.Of(lineStarts, Math.Min(region.End, clamp));
 
                 var spanStart = lineStarts[startLine];
                 var spanEnd = endLine + 1 < lineStarts.Length ? lineStarts[endLine + 1] : text.Length;
@@ -48,30 +48,6 @@ namespace AspClassic.Core.Outlining
                 result.Add(new OutlineSpan(spanStart, spanEnd, spanStart, collapsedEnd, hint));
             }
             return result;
-        }
-
-        private static int[] ComputeLineStarts(string text)
-        {
-            // Índice de início de cada linha; "a\n" produz [0, 2] — a última
-            // entrada é a linha vazia final, como no ITextSnapshot.
-            var starts = new List<int> { 0 };
-            for (int i = 0; i < text.Length; i++)
-            {
-                if (text[i] == '\n') starts.Add(i + 1);
-            }
-            return starts.ToArray();
-        }
-
-        private static int GetLine(int[] lineStarts, int position)
-        {
-            // Maior linha cujo início é <= position (upper bound).
-            int lo = 0, hi = lineStarts.Length - 1;
-            while (lo < hi)
-            {
-                var mid = (lo + hi + 1) / 2;
-                if (lineStarts[mid] <= position) lo = mid; else hi = mid - 1;
-            }
-            return lo;
         }
 
         private static int LineBreakLength(string text, int lineStart, int lineEnd)

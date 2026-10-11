@@ -46,15 +46,15 @@ namespace AspClassic.Core.Structure
         {
             var result = new List<StructureGuide>();
             if (regions == null || text == null) return result;
-            var lineStarts = ComputeLineStarts(text);
+            var lineStarts = LineIndex.Starts(text);
 
             foreach (var region in regions)
             {
                 var clamp = Math.Max(text.Length - 1, 0);
                 var startPos = Math.Min(region.Start, clamp);
                 var endPos = Math.Min(region.End, clamp);
-                var startLine = GetLine(lineStarts, startPos);
-                var endLine = GetLine(lineStarts, endPos);
+                var startLine = LineIndex.Of(lineStarts, startPos);
+                var endLine = LineIndex.Of(lineStarts, endPos);
 
                 var headerStart = lineStarts[startLine];
                 var headerEnd = LineTextEnd(text, startLine, lineStarts);
@@ -80,27 +80,6 @@ namespace AspClassic.Core.Structure
                     anchor: firstNonWhite));
             }
             return result;
-        }
-
-        private static int[] ComputeLineStarts(string text)
-        {
-            var starts = new List<int> { 0 };
-            for (int i = 0; i < text.Length; i++)
-            {
-                if (text[i] == '\n') starts.Add(i + 1);
-            }
-            return starts.ToArray();
-        }
-
-        private static int GetLine(int[] lineStarts, int position)
-        {
-            int lo = 0, hi = lineStarts.Length - 1;
-            while (lo < hi)
-            {
-                var mid = (lo + hi + 1) / 2;
-                if (lineStarts[mid] <= position) lo = mid; else hi = mid - 1;
-            }
-            return lo;
         }
 
         // Coluna do primeiro caractere não-branco da linha: a guia alinha com
