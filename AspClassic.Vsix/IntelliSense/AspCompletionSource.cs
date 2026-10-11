@@ -6,6 +6,7 @@ using AspClassic.Core.Declarations;
 using AspClassic.Core.Definitions;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
+using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Language.Intellisense;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Utilities;
@@ -28,12 +29,14 @@ namespace AspClassic.Vsix.IntelliSense
     internal sealed class AspCompletionSource : ICompletionSource
     {
         private readonly ITextBuffer _buffer;
-        private ITextSnapshot _cachedSnapshot;
-        private ParseResult _cachedParse;
+        private readonly BufferParseCache _cache;
 
         public AspCompletionSource(ITextBuffer buffer)
         {
             _buffer = buffer;
+            // Parse compartilhado por buffer: um por edit, não um por consumidor
+            // (o completion mantinha snapshot/parse próprios e parseava 2×).
+            _cache = BufferParseCache.Get(buffer, AspParser.Parse);
         }
 
         public void AugmentCompletionSession(ICompletionSession session, IList<CompletionSet> completionSets)
@@ -48,13 +51,7 @@ namespace AspClassic.Vsix.IntelliSense
                     trigger.Value, PointTrackingMode.Positive, _buffer, PositionAffinity.Predecessor);
                 if (!mapped.HasValue) return;
 
-                if (_cachedSnapshot != _buffer.CurrentSnapshot)
-                {
-                    _cachedSnapshot = _buffer.CurrentSnapshot;
-                    _cachedParse = AspParser.Parse(_cachedSnapshot.GetText());
-                }
-
-                var text = _cachedSnapshot.GetText();
+                _cache.Get(out var bufferSnapshot, out var text, out var parse);
                 var pos = mapped.Value.Position;
                 var (prefix, memberOf) = ComputePrefix(text, pos);
 
@@ -70,7 +67,7 @@ namespace AspClassic.Vsix.IntelliSense
                         completions.Add(Make(e.Name, e.Signature ?? e.Name, e.Summary));
                     foreach (var kw in AspDefinitions.Keywords.Keys)
                         completions.Add(Make(kw, kw, AspDefinitions.Keywords[kw]));
-                    foreach (var name in FileDeclarations.Collect(_cachedParse))
+                    foreach (var name in FileDeclarations.Collect(parse))
                         completions.Add(Make(name, name, null));
                 }
 
@@ -82,9 +79,16 @@ namespace AspClassic.Vsix.IntelliSense
                 if (completions.Count == 0) return;
 
                 var applicableTo = new SnapshotSpan(
-                    _cachedSnapshot, new Span(pos - prefix.Length, prefix.Length));
+                    bufferSnapshot, new Span(pos - prefix.Length, prefix.Length));
+                // Sem mapeamento para a view não se inventa span: uma posição do
+                // buffer de disco usada como posição da view (projeção WebForms
+                // sem a região) substituiria os caracteres errados ao aceitar.
+                // Degradar (não oferecer completion) é melhor que corromper.
+                var trackingSpan = FindTrackingSpan(session, applicableTo);
+                if (trackingSpan == null) return;
+
                 completionSets.Add(new CompletionSet(
-                    "ASP Classic", "ASP Classic", FindTrackingSpan(session, applicableTo),
+                    "ASP Classic", "ASP Classic", trackingSpan,
                     completions, null));
             }
             catch
@@ -97,11 +101,10 @@ namespace AspClassic.Vsix.IntelliSense
         {
             var viewSpan = session.TextView.BufferGraph.MapUpToBuffer(
                 span, SpanTrackingMode.EdgeInclusive, session.TextView.TextBuffer);
-            if (viewSpan.Count > 0)
-                return session.TextView.TextSnapshot.CreateTrackingSpan(
-                    viewSpan[0].Span, SpanTrackingMode.EdgeInclusive);
+            if (viewSpan.Count == 0)
+                return null;
             return session.TextView.TextSnapshot.CreateTrackingSpan(
-                new Span(span.Start.Position, span.Length), SpanTrackingMode.EdgeInclusive);
+                viewSpan[0].Span, SpanTrackingMode.EdgeInclusive);
         }
 
         private static Completion Make(string name, string insertion, string description)
