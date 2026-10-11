@@ -1,22 +1,30 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.Text;
+using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Tagging;
 
 namespace AspClassic.Vsix.PairHighlight
 {
     // Lê o par atual do AspPairState e devolve os TextMarkerTags.
-    // O AspPairHighlightController atualiza o estado conforme o caret; qualquer
-    // mudança de buffer limpa (spans de snapshot velho não valem mais).
+    // Um tagger por VIEW; o estado vive na propriedade da MESMA view, então o
+    // par de uma não aparece na outra quando o mesmo .asp está no split.
+    //
+    // Spans de snapshot velho não valem mais, então toda mudança de buffer
+    // recalcula o par no caret atual (AspPairCalculator) antes de avisar: sem
+    // isso, edição que muda o buffer SEM mover o caret (undo, formatação,
+    // edição externa) deixaria o destaque apagado até o caret andar.
     internal sealed class AspPairTagger : ITagger<TextMarkerTag>
     {
         private readonly ITextBuffer _buffer;
+        private readonly ITextView _view;
         private readonly AspPairState _state;
 
-        public AspPairTagger(ITextBuffer buffer)
+        public AspPairTagger(ITextBuffer buffer, ITextView view)
         {
             _buffer = buffer;
-            _state = AspPairState.Get(buffer);
+            _view = view;
+            _state = AspPairState.Get(view.Properties);
             _state.Changed += OnStateChanged;
             _buffer.Changed += OnBufferChanged;
         }
@@ -55,9 +63,12 @@ namespace AspClassic.Vsix.PairHighlight
 
         private void OnBufferChanged(object sender, TextContentChangedEventArgs e)
         {
-            _state.Set(null, null);
-            var snapshot = _buffer.CurrentSnapshot;
-            TagsChanged?.Invoke(this, new SnapshotSpanEventArgs(new SnapshotSpan(snapshot, 0, snapshot.Length)));
+            // Limpar não basta (V8): undo, formatação e edição externa mudam o
+            // buffer SEM mover o caret, e o par ficaria apagado até o caret
+            // andar. O Update sempre publica no estado — inclusive limpando —
+            // e o estado avisa; avisar de novo aqui faria dois TagsChanged
+            // (dois passes do editor) por edição.
+            AspPairCalculator.Update(_view);
         }
     }
 }

@@ -13,7 +13,7 @@ namespace AspClassic.Vsix.Support
 
         // Buffer de disco + caminho do arquivo, ou false quando a view não
         // hospeda um documento .asp (ex.: arquivo solto em outro content type).
-        internal static bool TryFind(IWpfTextView view, out ITextBuffer buffer, out string filePath)
+        internal static bool TryFind(ITextView view, out ITextBuffer buffer, out string filePath)
         {
             buffer = null;
             filePath = null;

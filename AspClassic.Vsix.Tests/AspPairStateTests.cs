@@ -1,47 +1,69 @@
 using AspClassic.Vsix.PairHighlight;
 using Microsoft.VisualStudio.Text;
+using Microsoft.VisualStudio.Utilities;
 using Xunit;
 
 namespace AspClassic.Vsix.Tests
 {
     /// <summary>
-    /// AspPairState: o par de delimitadores guardado por buffer. O duplo de
-    /// ITextBuffer expoe um PropertyCollection real, entao o
-    /// GetOrCreateSingletonProperty do Get e exercitado de verdade.
+    /// AspPairState: o par de delimitadores guardado por DONO. A chave é uma
+    /// PropertyCollection real (de CoreUtility), então o
+    /// GetOrCreateSingletonProperty do Get é exercitado de verdade.
+    ///
+    /// O dono é a VIEW, não o buffer: num split há duas views do mesmo .asp
+    /// com carets independentes, e um estado por buffer faria o par de uma
+    /// apagar o da outra. Como o editor dá uma PropertyCollection por view,
+    /// "collections diferentes → instâncias diferentes" é exatamente a
+    /// garantia que o split precisa.
     /// </summary>
     public class AspPairStateTests
     {
-        private static ITextBuffer NovoBuffer() => new TextBufferForTests("0123456789");
+        private static PropertyCollection NovasPropriedades() => new PropertyCollection();
+
+        private static ITextSnapshot Snapshot() => new TextBufferForTests("0123456789").CurrentSnapshot;
 
         [Fact]
         public void EstadoNovo_NaoTemPar()
         {
-            var state = AspPairState.Get(NovoBuffer());
+            var state = AspPairState.Get(NovasPropriedades());
 
             Assert.Null(state.First);
             Assert.Null(state.Second);
         }
 
         [Fact]
-        public void Get_NoMesmoBuffer_DevolveAMesmaInstancia()
+        public void Get_NaMesmaPropertyCollection_DevolveAMesmaInstancia()
         {
-            var buffer = NovoBuffer();
+            var properties = NovasPropriedades();
 
-            Assert.Same(AspPairState.Get(buffer), AspPairState.Get(buffer));
+            Assert.Same(AspPairState.Get(properties), AspPairState.Get(properties));
         }
 
         [Fact]
-        public void Get_EmBuffersDiferentes_SaoIndependentes()
+        public void Get_EmPropertyCollectionsDiferentes_SaoIndependentes()
         {
-            Assert.NotSame(AspPairState.Get(NovoBuffer()), AspPairState.Get(NovoBuffer()));
+            Assert.NotSame(AspPairState.Get(NovasPropriedades()), AspPairState.Get(NovasPropriedades()));
+        }
+
+        // O caso do split: duas views do MESMO buffer, cada uma com a sua
+        // PropertyCollection. Com o estado chaveado pelo buffer (o bug), as
+        // duas views compartilhavam um par só e o destaque trocava de view.
+        [Fact]
+        public void Get_EmDuasViewsDoMesmoBuffer_SaoIndependentes()
+        {
+            var buffer = new TextBufferForTests("0123456789");
+            var viewA = new PropertyCollection();
+            var viewB = new PropertyCollection();
+
+            Assert.Same(buffer.Properties, buffer.Properties); // o buffer é um só...
+            Assert.NotSame(AspPairState.Get(viewA), AspPairState.Get(viewB)); // ...as views não
         }
 
         [Fact]
         public void Set_GuardaOsDoisSpans()
         {
-            var buffer = NovoBuffer();
-            var snapshot = buffer.CurrentSnapshot;
-            var state = AspPairState.Get(buffer);
+            var snapshot = Snapshot();
+            var state = AspPairState.Get(NovasPropriedades());
 
             state.Set(new SnapshotSpan(snapshot, 0, 1), new SnapshotSpan(snapshot, 5, 1));
 
@@ -55,7 +77,7 @@ namespace AspClassic.Vsix.Tests
         [Fact]
         public void Set_DisparaChanged()
         {
-            var state = AspPairState.Get(NovoBuffer());
+            var state = AspPairState.Get(NovasPropriedades());
             int disparos = 0;
             state.Changed += (s, e) => disparos++;
 
@@ -67,9 +89,8 @@ namespace AspClassic.Vsix.Tests
         [Fact]
         public void Set_ComNulos_LimpaOPar()
         {
-            var buffer = NovoBuffer();
-            var snapshot = buffer.CurrentSnapshot;
-            var state = AspPairState.Get(buffer);
+            var snapshot = Snapshot();
+            var state = AspPairState.Get(NovasPropriedades());
             state.Set(new SnapshotSpan(snapshot, 0, 1), new SnapshotSpan(snapshot, 5, 1));
 
             state.Set(null, null);
@@ -81,7 +102,7 @@ namespace AspClassic.Vsix.Tests
         [Fact]
         public void Set_SemInscrito_NaoLanca()
         {
-            AspPairState.Get(NovoBuffer()).Set(null, null);
+            AspPairState.Get(NovasPropriedades()).Set(null, null);
         }
     }
 }
