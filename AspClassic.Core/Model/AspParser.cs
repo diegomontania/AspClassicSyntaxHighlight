@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using AspClassic.Core.Lexing;
 using AspClassic.Core.Structure;
 
@@ -20,8 +22,14 @@ namespace AspClassic.Core.Model
                 var jsRegions = JsRegionScanner.Scan(text, lex.Tokens);
                 return new ParseResult(lex.Tokens, lex.LineStates, regions, htmlRegions, jsRegions);
             }
-            catch
+            catch (Exception ex)
             {
+                // R8: entrada malformada não derruba o editor — o arquivo fica
+                // sem realce. Mas o catch NU também escondia BUG INTERNO: o
+                // sintoma (realce do arquivo inteiro sumindo) não deixava
+                // rastro nenhum, nem no Output do VS. O rastro vai para o
+                // Trace; a degradação continua a mesma.
+                Trace.TraceError("AspParser.Parse falhou; o realce do arquivo fica vazio: " + ex);
                 return new ParseResult(new List<Token>(), new List<LineState>(),
                     new List<Region>(), new List<Region>(), new List<Region>());
             }
