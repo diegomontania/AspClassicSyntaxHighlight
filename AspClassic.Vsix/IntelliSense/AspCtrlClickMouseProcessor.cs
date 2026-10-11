@@ -25,6 +25,25 @@ namespace AspClassic.Vsix.IntelliSense
             return new Processor(wpfTextView);
         }
 
+        // Keyboard.Modifiers lê o estado CACHEADO do KeyboardDevice, e o cache é
+        // atualizado em volta do despacho do evento — dentro do handler da própria
+        // tecla de modificação ele não é fonte confiável. O evento é: diz qual
+        // tecla mudou (e.Key) e em que sentido (RoutedEvent), sem depender de
+        // estado global nenhum. Nas demais teclas o cache serve.
+        //
+        // Fica no provider (e não no Processor) porque é a única decisão deste
+        // arquivo que dá para pinar sem tocar em teclado/mouse REAIS: o teste
+        // monta o KeyEventArgs e chama daqui.
+        internal static bool CtrlDepoisDoEvento(KeyEventArgs e)
+        {
+            if (e.Key == Key.LeftCtrl || e.Key == Key.RightCtrl)
+                return e.RoutedEvent == Keyboard.KeyDownEvent;
+            return CtrlAgora();
+        }
+
+        internal static bool CtrlAgora() =>
+            (Keyboard.Modifiers & ModifierKeys.Control) != 0;
+
         private sealed class Processor : MouseProcessorBase
         {
             private readonly IWpfTextView _view;
@@ -61,7 +80,18 @@ namespace AspClassic.Vsix.IntelliSense
 
             private void OnKeyChanged(object sender, KeyEventArgs e)
             {
-                UpdateCursor();
+                // R8: este é o caminho do TECLADO do usuário. Sem a proteção, uma
+                // exceção de TryGetPoint/Resolves (o duplo de teste sem
+                // TextViewLines é o caso óbvio; no IDE, um grafo de buffers que
+                // não mapeia) escapava pelo handler de KeyDown do VisualElement.
+                try
+                {
+                    UpdateCursor(AspCtrlClickProvider.CtrlDepoisDoEvento(e));
+                }
+                catch
+                {
+                    // R8: falhar sem quebrar o editor
+                }
             }
 
             public override void PostprocessMouseMove(MouseEventArgs e)
@@ -69,7 +99,7 @@ namespace AspClassic.Vsix.IntelliSense
                 // R8: falhar sem quebrar o editor.
                 try
                 {
-                    UpdateCursor();
+                    UpdateCursor(AspCtrlClickProvider.CtrlAgora());
                 }
                 catch
                 {
@@ -82,7 +112,7 @@ namespace AspClassic.Vsix.IntelliSense
                 // R8: falhar sem quebrar o editor.
                 try
                 {
-                    if ((Keyboard.Modifiers & ModifierKeys.Control) == 0) return;
+                    if (!AspCtrlClickProvider.CtrlAgora()) return;
                     if (!TryGetPoint(out var point)) return;
                     Microsoft.VisualStudio.Shell.ThreadHelper.ThrowIfNotOnUIThread();
                     if (AspNavigation.Navigate(_view, point))
@@ -94,9 +124,8 @@ namespace AspClassic.Vsix.IntelliSense
                 }
             }
 
-            private void UpdateCursor()
+            private void UpdateCursor(bool ctrl)
             {
-                var ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
                 if (!ctrl || !TryGetPoint(out var point) || !Resolves(point))
                 {
                     // Cursor nativo do editor (IBeam no texto, seta nas

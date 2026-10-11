@@ -242,6 +242,10 @@ namespace AspClassic.Vsix.Tests
 
         public bool IsClosed { get; set; }
 
+        public double ViewportTop { get; set; }
+
+        public IWpfTextViewLineCollection TextViewLines { get; set; }
+
         public static ViewForTests Create() =>
             DispatchProxy.Create<IWpfTextView, ViewForTests>() as ViewForTests;
 
@@ -260,11 +264,41 @@ namespace AspClassic.Vsix.Tests
                 case "get_VisualElement": return VisualElement;
                 case "get_Options": return Options;
                 case "get_IsClosed": return IsClosed;
+                case "get_ViewportTop": return ViewportTop;
+                case "get_TextViewLines": return TextViewLines;
                 case "add_Closed": _closed += (EventHandler)args[0]; return null;
                 case "remove_Closed": _closed -= (EventHandler)args[0]; return null;
                 // DispatchProxy.Create confere o tipo devolvido por GetType.
                 case "GetType": return typeof(ViewForTests);
                 case "ToString": return "ViewForTests";
+                case "Equals": return ReferenceEquals(this, args[0]);
+                case "GetHashCode": return RuntimeHelpers.GetHashCode(this);
+            }
+            throw new NotSupportedException(targetMethod.Name);
+        }
+    }
+
+    // Duplo da coleção de linhas para o caminho do MOUSE (AspCtrlClickProcessor.
+    // TryGetPoint): procura a linha pela coordenada Y do ponteiro. Aqui não há
+    // linha nenhuma — o teste que só quer exercitar o handler de teclado não
+    // pode depender de onde o mouse REAL está, e "nenhuma linha sob o Y" é uma
+    // resposta determinística. Qualquer outro membro estoura, como no resto do
+    // arquivo.
+    //
+    // O tipo é IWpfTextViewLineCollection (e não ITextViewLines, que não existe
+    // nesta versão do SDK): IWpfTextView.TextViewLines devolve a coleção WPF.
+    public class TextViewLinesForTests : DispatchProxy
+    {
+        public static IWpfTextViewLineCollection Vazio() =>
+            DispatchProxy.Create<IWpfTextViewLineCollection, TextViewLinesForTests>();
+
+        protected override object Invoke(MethodInfo targetMethod, object[] args)
+        {
+            switch (targetMethod.Name)
+            {
+                case "GetTextViewLineContainingYCoordinate": return null;
+                case "GetType": return typeof(TextViewLinesForTests);
+                case "ToString": return "TextViewLinesForTests";
                 case "Equals": return ReferenceEquals(this, args[0]);
                 case "GetHashCode": return RuntimeHelpers.GetHashCode(this);
             }

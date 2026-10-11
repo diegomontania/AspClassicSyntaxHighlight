@@ -196,6 +196,12 @@ namespace AspClassic.Vsix.Tests
         // Antes: MouseLeave e o próprio Closed eram lambdas anônimos, impossíveis
         // de remover. Depois do Closed eles seguiam ligados no VisualElement de
         // uma view descartada e continuavam rodando ResetCursor sobre ela.
+        //
+        // A view ganha TextViewLines vazio de propósito: sem ele o caminho do
+        // teclado estoura NotSupportedException no duplo e a asserção de controle
+        // passaria pelo motivo errado (o R8 engole a exceção e o cursor nem é
+        // tocado). Com "nenhuma linha sob o Y" o handler vivo CHEGA ao ponto de
+        // escrever no cursor, que é o que se quer ver morrer depois do Closed.
         [Fact]
         public void AposClosed_TecladoNaoTocaMaisOCursor()
         {
@@ -204,15 +210,9 @@ namespace AspClassic.Vsix.Tests
                 var grid = new Grid();
                 var (view, _, _) = ViewForTestsFactory.Nova(BufferAsp(Fonte), CaretNoAbre);
                 view.VisualElement = grid;
+                view.TextViewLines = TextViewLinesForTests.Vazio();
                 new AspCtrlClickProvider().GetAssociatedProcessor(view.Wpf);
-                // KeyEventArgs nasce com RoutedEvent nulo: sem seta-lo,
-                // RaiseEvent estoura ArgumentNullException em vez de chegar
-                // ao handler que o production code assinou.
-                var tecla = new KeyEventArgs(
-                    Keyboard.PrimaryDevice, new FonteFalsaParaTestes(), 0, Key.LeftCtrl)
-                {
-                    RoutedEvent = Keyboard.KeyDownEvent,
-                };
+                var tecla = Tecla(Key.LeftCtrl, Keyboard.KeyDownEvent);
 
                 // Controle: com o handler vivo, o cursor volta ao do editor.
                 grid.Cursor = Cursors.Hand;
@@ -225,6 +225,60 @@ namespace AspClassic.Vsix.Tests
                 grid.RaiseEvent(tecla);
                 Assert.Equal(Cursors.Hand, grid.Cursor);
             });
+        }
+
+        // O que o Ctrl+Click lê para saber se o Ctrl está pressionado. Keyboard.
+        // Modifiers é o estado cacheado do KeyboardDevice, atualizado em volta do
+        // despacho do evento — dentro do handler da própria tecla ele não é fonte
+        // confiável. Pinar isto aqui (e não pelo cursor) é o que tira o teste da
+        // dependência do teclado FÍSICO de quem roda a suíte: o KeyEventArgs diz
+        // qual tecla mudou e em que sentido, e a decisão é função só dele.
+        [Fact]
+        public void CtrlDaPropriaTecla_VemDoEvento()
+        {
+            Sta.Run(() =>
+            {
+                foreach (var tecla in new[] { Key.LeftCtrl, Key.RightCtrl })
+                {
+                    Assert.True(AspCtrlClickProvider.CtrlDepoisDoEvento(
+                        Tecla(tecla, Keyboard.KeyDownEvent)));
+                    Assert.False(AspCtrlClickProvider.CtrlDepoisDoEvento(
+                        Tecla(tecla, Keyboard.KeyUpEvent)));
+                }
+            });
+        }
+
+        // R8 no caminho do TECLADO: a exceção de TryGetPoint/Resolves não pode
+        // escapar pelo handler de KeyDown do VisualElement — é o handler do
+        // usuário, e uma exceção que sai dali chega no editor. Aqui o duplo não
+        // tem TextViewLines (estoura NotSupportedException de propósito).
+        [Fact]
+        public void Teclado_ComDependenciaQueEstoura_NaoEscapaExcecao()
+        {
+            Sta.Run(() =>
+            {
+                var grid = new Grid();
+                var (view, _, _) = ViewForTestsFactory.Nova(BufferAsp(Fonte), CaretNoAbre);
+                view.VisualElement = grid;
+                new AspCtrlClickProvider().GetAssociatedProcessor(view.Wpf);
+
+                grid.Cursor = Cursors.Hand;
+                grid.RaiseEvent(Tecla(Key.LeftCtrl, Keyboard.KeyDownEvent));
+
+                Assert.Equal(Cursors.Hand, grid.Cursor); // nada foi tocado
+            });
+        }
+
+        // KeyEventArgs nasce com RoutedEvent nulo: sem seta-lo,
+        // RaiseEvent estoura ArgumentNullException em vez de chegar ao handler
+        // que o production code assinou.
+        private static KeyEventArgs Tecla(Key tecla, RoutedEvent evento)
+        {
+            return new KeyEventArgs(
+                Keyboard.PrimaryDevice, new FonteFalsaParaTestes(), 0, tecla)
+            {
+                RoutedEvent = evento,
+            };
         }
 
         [Fact]
