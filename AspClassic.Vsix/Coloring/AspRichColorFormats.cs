@@ -7,12 +7,27 @@ namespace AspClassic.Vsix.Coloring
 {
     // Cores do tema Dark+ do VS Code (documento asp-classic-support §7).
     // Nomes de formato únicos; o [ClassificationType] amarra ao tipo rico.
+    //
+    // [Order(After = "VBScript Identifier")] em TODOS, e isto é o que faz a cor
+    // chegar à tela. O editor WebForms pinta o miolo de <% %> por conta própria
+    // (colorizer legado, tipos "VBScript Identifier"/"VBScript Operator"/"HTML
+    // Server-Side Script"); onde o nosso span e o dele cobrem o mesmo texto, o
+    // agregador funde os dois num tipo transiente e a cor sai do merge. Quem
+    // decide o merge é a posição dos TIPOS em
+    // ClassificationFormatMap.CurrentPriorityOrder — maior índice vence — e a
+    // posição do tipo no dicionário do format map sai da ordem MEF dos
+    // formatos. Medido no IDE em 2026-10-11: com "Before Default Priority" os
+    // nossos ficavam nos índices 8-25 e o legado em 50/90 (o legado ganhava,
+    // Response saía #FFFFFF); ancorados depois de "VBScript Identifier" (nome
+    // de export MEF real, o único jeito de ultrapassar aquele bloco alfabético)
+    // os nossos vão para 117-134 e ganham todos. Não é o [Order] que "decide o
+    // merge" — é ele que posiciona o tipo, e o tipo é que decide.
 
     [Export(typeof(EditorFormatDefinition))]
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.KeywordControl)]
     [Name(AspClassificationTypes.KeywordControl + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class KeywordControlFormat : ClassificationFormatDefinition
     {
         public KeywordControlFormat()
@@ -26,7 +41,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.KeywordDeclaration)]
     [Name(AspClassificationTypes.KeywordDeclaration + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class KeywordDeclarationFormat : ClassificationFormatDefinition
     {
         public KeywordDeclarationFormat()
@@ -40,7 +55,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.KeywordModifier)]
     [Name(AspClassificationTypes.KeywordModifier + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class KeywordModifierFormat : ClassificationFormatDefinition
     {
         public KeywordModifierFormat()
@@ -54,7 +69,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.ConstantLanguage)]
     [Name(AspClassificationTypes.ConstantLanguage + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class ConstantLanguageFormat : ClassificationFormatDefinition
     {
         public ConstantLanguageFormat()
@@ -68,7 +83,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Operator)]
     [Name(AspClassificationTypes.Operator + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class OperatorFormat : ClassificationFormatDefinition
     {
         public OperatorFormat()
@@ -82,7 +97,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.VbString)]
     [Name(AspClassificationTypes.VbString + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class VbStringFormat : ClassificationFormatDefinition
     {
         public VbStringFormat()
@@ -96,7 +111,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.VbComment)]
     [Name(AspClassificationTypes.VbComment + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class VbCommentFormat : ClassificationFormatDefinition
     {
         public VbCommentFormat()
@@ -110,7 +125,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.VbNumber)]
     [Name(AspClassificationTypes.VbNumber + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class VbNumberFormat : ClassificationFormatDefinition
     {
         public VbNumberFormat()
@@ -124,7 +139,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.FunctionName)]
     [Name(AspClassificationTypes.FunctionName + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class FunctionNameFormat : ClassificationFormatDefinition
     {
         public FunctionNameFormat()
@@ -138,7 +153,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicObject)]
     [Name(AspClassificationTypes.IntrinsicObject + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class IntrinsicObjectFormat : ClassificationFormatDefinition
     {
         public IntrinsicObjectFormat()
@@ -152,7 +167,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicCollection)]
     [Name(AspClassificationTypes.IntrinsicCollection + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class IntrinsicCollectionFormat : ClassificationFormatDefinition
     {
         public IntrinsicCollectionFormat()
@@ -166,7 +181,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicMember)]
     [Name(AspClassificationTypes.IntrinsicMember + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class IntrinsicMemberFormat : ClassificationFormatDefinition
     {
         public IntrinsicMemberFormat()
@@ -180,7 +195,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.IntrinsicActionMember)]
     [Name(AspClassificationTypes.IntrinsicActionMember + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class IntrinsicActionMemberFormat : ClassificationFormatDefinition
     {
         public IntrinsicActionMemberFormat()
@@ -194,7 +209,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.BuiltinFunction)]
     [Name(AspClassificationTypes.BuiltinFunction + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class BuiltinFunctionFormat : ClassificationFormatDefinition
     {
         public BuiltinFunctionFormat()
@@ -208,7 +223,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.BuiltinConstant)]
     [Name(AspClassificationTypes.BuiltinConstant + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class BuiltinConstantFormat : ClassificationFormatDefinition
     {
         public BuiltinConstantFormat()
@@ -222,7 +237,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.EventHandler)]
     [Name(AspClassificationTypes.EventHandler + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class EventHandlerFormat : ClassificationFormatDefinition
     {
         public EventHandlerFormat()
@@ -236,7 +251,7 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Variable)]
     [Name(AspClassificationTypes.Variable + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class VariableFormat : ClassificationFormatDefinition
     {
         public VariableFormat()
@@ -250,13 +265,23 @@ namespace AspClassic.Vsix.Coloring
     [ClassificationType(ClassificationTypeNames = AspClassificationTypes.Delimiter)]
     [Name(AspClassificationTypes.Delimiter + ".Format")]
     [UserVisible(true)]
-    [Order(Before = "Default Priority")]
+    [Order(After = "VBScript Identifier")]
     internal sealed class DelimiterFormat : ClassificationFormatDefinition
     {
         public DelimiterFormat()
         {
             DisplayName = "ASP Classic — Delimiter";
             ForegroundColor = Color.FromRgb(0x80, 0x80, 0x80);
+            // A caixa creme sobre <% %> é o Background do "HTML Server-Side
+            // Script" do editor Web, que o merge arrasta junto; o Delimiter só
+            // define Foreground, então ela sobrevive à troca de prioridade. O
+            // merge é por CHAVE: zerar a opacidade aqui apaga o fundo alheio
+            // sem precisar de brush próprio. O alfa de um brush nosso não serve
+            // como canal — o caminho ClassificationFormatDefinition -> dicionário
+            // do format map descarta o alfa (Transparent vira #FFFFFFFF e o
+            // editor aplica o 0,8 default). Medido: com BackgroundOpacity = 0 o
+            // fundo resolvido é #FFFFFFB3 com op=0, ou seja, invisível.
+            BackgroundOpacity = 0.0;
         }
     }
 }
