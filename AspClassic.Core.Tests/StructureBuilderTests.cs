@@ -26,6 +26,24 @@ namespace AspClassic.Core.Tests
 
         // 6.2 item 1: If de uma linha não abre bloco
 
+        // A diretiva #Region NÃO vira região nativa (BlockKind não tem Region, e
+        // o lexer só olha "#" para <!--#include-->): quem colapsa #Region são os
+        // marcadores TextMate de AspClassic.Vsix/Grammars/asp.configuration.json.
+        // Este teste é o par do AspGrammarConfigTests do Vsix — se o tagger
+        // passar a cobrir a diretiva, a configuração vira fonte DUPLICADA de
+        // colapso e alguém tem de decidir quem fica.
+        [Fact]
+        public void DiretivaRegion_NaoViraRegiaoNativa()
+        {
+            var parse = AspParser.Parse("<%\n#Region Um\nSub A()\nEnd Sub\n#End Region\n%>");
+
+            // Só o Sub: as duas linhas da diretiva não abrem nem fecham nada.
+            AssertRegions(
+                "<%\n#Region Um\nSub A()\nEnd Sub\n#End Region\n%>",
+                (BlockKind.Sub, 3, 4));
+            Assert.DoesNotContain(parse.AllRegions, r => r.StartLine == 2 || r.EndLine == 5);
+        }
+
         [Fact]
         public void OnErrorResumeNext_NaoFechaFor()
         {
