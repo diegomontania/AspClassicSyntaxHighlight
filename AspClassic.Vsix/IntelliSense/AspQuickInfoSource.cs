@@ -18,6 +18,12 @@ namespace AspClassic.Vsix.IntelliSense
     // Hover (Marco 6): palavra sob o cursor -> assinatura + resumo das
     // definições; função local mostra a linha de definição; função de outro
     // arquivo (include) mostra onde está e o atalho de navegação.
+    //
+    // Marco 7: o cursor sobre <!--#include--> responde pelo include — resolveu
+    // (para onde, quantas definições) ou não resolveu (e por quê). Aviso é
+    // hover, não squiggle: no legado medido 185 de 193 diretivas não resolvem,
+    // e marcar todas encheria a tela de vermelho por um dado que só o servidor
+    // tem.
     [Export(typeof(IAsyncQuickInfoSourceProvider))]
     [ContentType("WebForms")]
     [Name("AspClassicQuickInfo")]
@@ -36,6 +42,7 @@ namespace AspClassic.Vsix.IntelliSense
         private ITextSnapshot _cachedSnapshot;
         private ParseResult _cachedParse;
         private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludedFile> _cachedIncludes;
+        private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludeDiagnostic> _cachedDiagnostics;
 
         public AspQuickInfoSource(ITextBuffer buffer)
         {
@@ -70,25 +77,93 @@ namespace AspClassic.Vsix.IntelliSense
                     _cachedIncludes = path != null
                         ? IncludeResolver.Resolve(text, path)
                         : Array.Empty<IncludeResolver.IncludedFile>();
+                    _cachedDiagnostics = path != null
+                        ? IncludeResolver.Diagnose(text, path)
+                        : Array.Empty<IncludeResolver.IncludeDiagnostic>();
                 }
                 var pos = mapped.Value.Position;
+
+                // A diretiva responde ANTES da palavra: o texto dentro do
+                // file="..." não é palavra de código e cairia no hover mudo.
+                var diretiva = IncludeAt(_cachedDiagnostics, pos);
+                if (diretiva != null)
+                    return Task.FromResult(new QuickInfoItem(
+                        ApplicableTo(session, new SnapshotSpan(
+                            bufferSnapshot, new Span(diretiva.Start, diretiva.Length))),
+                        FormatInclude(diretiva)));
+
                 var (word, memberOf, wordStart) = WordAt(text, pos);
                 var content = ContentFor(word, memberOf, text);
                 if (content == null)
                     return Task.FromResult<QuickInfoItem>(null);
 
-                var bufferSpan = new SnapshotSpan(bufferSnapshot, new Span(wordStart, word.Length));
-                var viewSpans = session.TextView.BufferGraph.MapUpToBuffer(
-                    bufferSpan, SpanTrackingMode.EdgeInclusive, session.TextView.TextBuffer);
-                var applicableTo = viewSpans.Count > 0
-                    ? session.TextView.TextSnapshot.CreateTrackingSpan(viewSpans[0].Span, SpanTrackingMode.EdgeInclusive)
-                    : session.TextView.TextSnapshot.CreateTrackingSpan(0, 0, SpanTrackingMode.EdgeInclusive);
-                return Task.FromResult(new QuickInfoItem(applicableTo, content));
+                return Task.FromResult(new QuickInfoItem(
+                    ApplicableTo(session, new SnapshotSpan(bufferSnapshot, new Span(wordStart, word.Length))),
+                    content));
             }
             catch
             {
                 return Task.FromResult<QuickInfoItem>(null);
             }
+        }
+
+        // O Span tem de subir para a view (o diff usa projeção); sem projeção
+        // correspondente, cai num span vazio — o QuickInfo aparece, só não
+        // fica ancorado na palavra.
+        private static ITrackingSpan ApplicableTo(IAsyncQuickInfoSession session, SnapshotSpan bufferSpan)
+        {
+            var viewSpans = session.TextView.BufferGraph.MapUpToBuffer(
+                bufferSpan, SpanTrackingMode.EdgeInclusive, session.TextView.TextBuffer);
+            return viewSpans.Count > 0
+                ? session.TextView.TextSnapshot.CreateTrackingSpan(viewSpans[0].Span, SpanTrackingMode.EdgeInclusive)
+                : session.TextView.TextSnapshot.CreateTrackingSpan(0, 0, SpanTrackingMode.EdgeInclusive);
+        }
+
+        // A diretiva sob o caret. O token vai de "<!--#include" até o começo do
+        // "-->", então o fim do token não responde (pos == Start + Length já
+        // está fora) — inclusive o texto no meio de file="...".
+        internal static IncludeResolver.IncludeDiagnostic IncludeAt(
+            System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludeDiagnostic> diretivas, int pos)
+        {
+            if (diretivas == null) return null;
+            foreach (var d in diretivas)
+                if (pos >= d.Start && pos < d.Start + d.Length) return d;
+            return null;
+        }
+
+        // O texto do hover. O caminho tentado é o que o usuário precisa ver
+        // quando falha: é ele que mostra onde a extensão procurou, e a
+        // diferença para onde o arquivo está de verdade.
+        internal static string FormatInclude(IncludeResolver.IncludeDiagnostic d)
+        {
+            var nl = Environment.NewLine;
+            switch (d.Status)
+            {
+                case IncludeResolver.IncludeStatus.Resolved:
+                    return "Include: " + d.AttemptedPath + nl + Definicoes(d.DeclarationCount);
+                case IncludeResolver.IncludeStatus.NotFound:
+                    return "Include não encontrado: " + d.AttemptedPath + nl + RegraDoCaminho;
+                case IncludeResolver.IncludeStatus.Rooted:
+                    return "Include ignorado: caminho absoluto (" + d.IncludePath + ")" + nl + RegraDoCaminho;
+                case IncludeResolver.IncludeStatus.TooLarge:
+                    return "Include ignorado: passa de 1 MB (" + Alvo(d) + ")";
+                case IncludeResolver.IncludeStatus.Unreadable:
+                    return "Include ilegível: " + Alvo(d);
+                case IncludeResolver.IncludeStatus.InvalidPath:
+                default:
+                    return "Include com caminho inválido: " + d.IncludePath;
+            }
+        }
+
+        private const string RegraDoCaminho =
+            "file= é relativo à pasta deste arquivo (no IIS, caminho absoluto é virtual=).";
+
+        private static string Alvo(IncludeResolver.IncludeDiagnostic d) => d.AttemptedPath ?? d.IncludePath;
+
+        private static string Definicoes(int total)
+        {
+            if (total == 0) return "Nenhuma definição neste arquivo nem nos que ele inclui.";
+            return total == 1 ? "1 definição" : total + " definições";
         }
 
         private string ContentFor(string word, string memberOf, string text)

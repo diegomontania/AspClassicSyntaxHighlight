@@ -17,6 +17,7 @@ arquitetura e o plano das camadas: [`plano-extensao-asp-classico.md`](plano-exte
 | Par destacado (`If`/`End If`, `Sub`/`End Sub`, `"`/`"`) | `AspClassic.Vsix/PairHighlight/` |
 | IntelliSense: completion, QuickInfo, signature help | `AspClassic.Vsix/IntelliSense/` |
 | Ctrl+Click / Ir para definição | `AspClassic.Vsix/IntelliSense/AspCtrlClickMouseProcessor.cs`, `Commands/GoToDefinition.vsct` |
+| Includes `<!--#include file="...">` (declarações, hover, Ir para definição) | `AspClassic.Core/Declarations/IncludeResolver.cs` |
 | Estrutura (guias de bloco) | `AspClassic.Vsix/Structure/` |
 
 A lógica que não depende do IDE mora em `AspClassic.Core` (lexer, parser, definições,

@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="AspClassicSyntaxHighlight.09f4c1b2-5e7d-4a3b-9c8e-2d6f0a7b3e51" Version="1.1.1" Language="en-US" Publisher="diegomontania" />
+    <Identity Id="AspClassicSyntaxHighlight.09f4c1b2-5e7d-4a3b-9c8e-2d6f0a7b3e51" Version="1.2.0" Language="en-US" Publisher="diegomontania" />
     <DisplayName>ASP Classic Syntax Highlight</DisplayName>
     <Description xml:space="preserve">Coloring, outlining, IntelliSense (completion, QuickInfo, signature help), pairwise delimiter highlight and Go To Definition for classic ASP (VBScript + HTML) files.</Description>
     <!-- A ordem dos filhos de <Metadata> é uma xs:sequence, não uma escolha livre
