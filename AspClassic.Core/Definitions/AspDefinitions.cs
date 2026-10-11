@@ -18,6 +18,15 @@ namespace AspClassic.Core.Definitions
         public static IReadOnlyDictionary<string, string> Keywords => Lazy.Value.Keywords;
         public static IReadOnlyDictionary<string, string> Operators => Lazy.Value.Operators;
 
+        /// <summary>
+        /// Categoria de COR de um membro de objeto intrínseco, por nome:
+        /// "collection" ou "action". É o mesmo dado para todo objeto que
+        /// declare o membro (a lista de cores é por nome, não por dono), e
+        /// vem autorado em Definitions/src/member-categories.json — não é
+        /// derivável da assinatura.
+        /// </summary>
+        public static IReadOnlyDictionary<string, string> MemberCategories => Lazy.Value.MemberCategories;
+
         public static AspDefinitionEntry Find(string name)
         {
             if (name == null) return null;
@@ -68,6 +77,7 @@ namespace AspClassic.Core.Definitions
 
                 var keywords = ReadMap(root, "keywords");
                 var operators = ReadMap(root, "operators");
+                var memberCategories = ReadMap(root, "memberCategories");
                 var byName = entries
                     .Where(e => e.ClassName == null)
                     .GroupBy(e => e.Name, StringComparer.OrdinalIgnoreCase)
@@ -80,7 +90,7 @@ namespace AspClassic.Core.Definitions
                         g => (IReadOnlyList<AspDefinitionEntry>)g.ToList(),
                         StringComparer.OrdinalIgnoreCase);
 
-                return new Data { Entries = entries, Keywords = keywords, Operators = operators, ByName = byName, ByClass = byClass };
+                return new Data { Entries = entries, Keywords = keywords, Operators = operators, MemberCategories = memberCategories, ByName = byName, ByClass = byClass };
             }
             catch
             {
@@ -96,6 +106,7 @@ namespace AspClassic.Core.Definitions
             Entries = Array.Empty<AspDefinitionEntry>(),
             Keywords = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
             Operators = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
+            MemberCategories = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase),
             ByName = new Dictionary<string, AspDefinitionEntry>(StringComparer.OrdinalIgnoreCase),
             ByClass = new Dictionary<string, IReadOnlyList<AspDefinitionEntry>>(StringComparer.OrdinalIgnoreCase),
         };
@@ -119,6 +130,7 @@ namespace AspClassic.Core.Definitions
             public IReadOnlyList<AspDefinitionEntry> Entries;
             public IReadOnlyDictionary<string, string> Keywords;
             public IReadOnlyDictionary<string, string> Operators;
+            public IReadOnlyDictionary<string, string> MemberCategories;
             public IReadOnlyDictionary<string, AspDefinitionEntry> ByName;
             public IReadOnlyDictionary<string, IReadOnlyList<AspDefinitionEntry>> ByClass;
         }

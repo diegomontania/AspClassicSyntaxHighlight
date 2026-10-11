@@ -202,5 +202,41 @@ namespace AspClassic.Core.Tests
                 .First(t => t.Start == memberStart).Category;
             Assert.Equal(AspTokenCategory.Variable, classified);
         }
+
+        // A CATEGORIA do membro também vem da fonte: cada membro que o
+        // definitions.json marca como coleção/ação recebe a cor da marca, sem
+        // lista paralela de nomes neste projeto (era o que existia antes:
+        // IntrinsicCollections e ActionMembers mantidos à mão aqui).
+        [Fact]
+        public void CategoriaDeclaradaNaFonte_EhACorDoMembro()
+        {
+            Assert.NotEmpty(AspDefinitions.MemberCategories);
+
+            foreach (var par in AspDefinitions.MemberCategories)
+            {
+                AspTokenCategory esperado;
+                if (par.Value == "collection") esperado = AspTokenCategory.IntrinsicCollection;
+                else if (par.Value == "action") esperado = AspTokenCategory.IntrinsicActionMember;
+                else
+                {
+                    Assert.Fail($"categoria desconhecida na fonte: '{par.Value}' ({par.Key})");
+                    return;
+                }
+
+                // O membro tem de existir em ALGUM objeto intrínseco: marca
+                // órfã no json não pode passar despercebida.
+                var dono = new[] { "Request", "Response", "Server", "Session", "Application" }
+                    .FirstOrDefault(o => AspDefinitions.MembersOf(o)
+                        .Any(e => string.Equals(e.Name, par.Key, System.StringComparison.OrdinalIgnoreCase)));
+                Assert.True(dono != null, $"{par.Key} está marcado na fonte mas nenhum objeto o declara");
+
+                var src = $"<% x = {dono}.{par.Key} %>";
+                var membroStart = src.IndexOf(par.Key, System.StringComparison.OrdinalIgnoreCase);
+                var categoria = AspTokenClassifier.Classify(AspParser.Parse(src), src)
+                    .First(t => t.Start == membroStart).Category;
+
+                Assert.Equal(esperado, categoria);
+            }
+        }
     }
 }

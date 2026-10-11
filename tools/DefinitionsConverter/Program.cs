@@ -21,6 +21,7 @@ var classRe = new Regex(@"^\s*Class\s+(?<name>\w+)", RegexOptions.IgnoreCase);
 var entries = new List<Dictionary<string, object>>();
 var keywords = new Dictionary<string, string>();
 var operators = new Dictionary<string, string>();
+var memberCategories = new Dictionary<string, string>();
 
 foreach (var file in Directory.GetFiles(srcDir, "*.asp").OrderBy(f => f))
 {
@@ -86,12 +87,27 @@ foreach (var jsonFile in new[] { "keywords.json", "operators.json" })
     }
 }
 
+// Categoria de cor de membro ("collection"/"action"): fato AUTORADO, não
+// derivável da assinatura — Contents(key) e Cookies(key) são coleções por
+// convenção do ASP, e Lock() não se distingue de Abandon() pela assinatura.
+// Como o vocabulário de cor lê daqui, marcar um membro aqui já o colore; sem
+// esta peça cada lista virava um literal mantido à mão no classifier.
+var categoriesPath = Path.Combine(srcDir, "member-categories.json");
+if (File.Exists(categoriesPath))
+{
+    Console.WriteLine("parsing member-categories.json");
+    using var doc = JsonDocument.Parse(File.ReadAllText(categoriesPath));
+    foreach (var prop in doc.RootElement.EnumerateObject())
+        memberCategories[prop.Name] = prop.Value.GetString();
+}
+
 var output = new Dictionary<string, object>
 {
     ["entries"] = entries,
     ["keywords"] = keywords,
     ["operators"] = operators,
+    ["memberCategories"] = memberCategories,
 };
 var json = JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true });
 File.WriteAllText(outPath, json);
-Console.WriteLine($"{entries.Count} entries, {keywords.Count} keywords, {operators.Count} operators -> {outPath}");
+Console.WriteLine($"{entries.Count} entries, {keywords.Count} keywords, {operators.Count} operators, {memberCategories.Count} member categories -> {outPath}");

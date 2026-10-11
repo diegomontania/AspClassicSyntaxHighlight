@@ -1,0 +1,12 @@
+{
+  "Contents": "collection",
+  "StaticObjects": "collection",
+  "ClientCertificate": "collection",
+  "Cookies": "collection",
+  "Form": "collection",
+  "QueryString": "collection",
+  "ServerVariables": "collection",
+  "Write": "action",
+  "Lock": "action",
+  "Unlock": "action"
+}

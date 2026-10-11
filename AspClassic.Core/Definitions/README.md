@@ -9,6 +9,13 @@ Fonte de verdade do IntelliSense (Marco 6) e dos membros dos intrínsecos ASP.
   `zbecknell/asp-classic-support` (MIT — atribuição no NOTICE); `asp-intrinsics.asp`
   é autorado neste repo.
 - `src/keywords.json` e `src/operators.json` — vocabulário com documentação.
+- `src/member-categories.json` — categoria de **cor** de membro de objeto
+  intrínseco, por nome: `"collection"` (`Request.Form`, `Session.Contents`…) ou
+  `"action"` (`Response.Write`, `Application.Lock`/`Unlock`). É fato **autorado**,
+  não derivável da assinatura: `Contents(key)` e `Cookies(key)` são coleções por
+  convenção do ASP, e `Lock()` não se distingue de `Abandon()` pela assinatura.
+  Quem consome é o `AspTokenClassifier` (via `AspDefinitions.MemberCategories`) —
+  marcar um membro aqui já o colore, sem editar o classifier.
 - `definitions.json` — **gerado**. Embutido como recurso no `AspClassic.Core`
   (`AspDefinitions`).
 - `tools/DefinitionsConverter` — o conversor (na solution desde o candidato 9).

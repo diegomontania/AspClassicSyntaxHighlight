@@ -9,12 +9,12 @@ namespace AspClassic.Core.Coloring
     // Classificação rica por token (mapa do documento asp-classic-support,
     // seções 4/5/7, com as correções da seção 9).
     //
-    // Único dono da decisão de cor: o vocabulário (palavras-chave, funções
-    // internas, objetos intrínsecos e seus membros) é detalhe privado deste
-    // módulo, e há UM passe context-aware. Antes a decisão vivia em dois
-    // passes (AspTokenCategorizer context-free + correção posicional aqui) com
-    // AspObjectMembers como terceira fonte; entender por que "Request.Buffer"
-    // não colore exigia três arquivos.
+    // Único dono da DECISÃO de cor: há UM passe context-aware e é aqui que
+    // papel/categoria viram AspTokenCategory. O VOCABULÁRIO, porém, não mora
+    // aqui: palavras-chave vêm de VbKeywords.RoleOf (a mesma tabela do lexer) e
+    // membros/categorias vêm de AspDefinitions (o definitions.json que alimenta
+    // o IntelliSense). Antes cada um desses dados tinha uma segunda cópia em
+    // literais neste arquivo, e as duas podiam divergir em silêncio.
     //
     // Regra do ponto, num só lugar: identificador com IsDotAdjacent depois de
     // identificador conhecido como objeto intrínseco usa a tabela POR OBJETO,
@@ -36,33 +36,19 @@ namespace AspClassic.Core.Coloring
 
     public static class AspTokenClassifier
     {
-        private static readonly HashSet<string> ControlFlow = Set(
-            "if", "then", "else", "elseif", "end", "while", "wend", "for", "to",
-            "each", "in", "step", "case", "select", "do", "until", "loop",
-            "next", "with", "exit");
-
-        private static readonly HashSet<string> DeclarationKeywords = Set(
-            "call", "class", "const", "dim", "redim", "function", "sub",
-            "property", "set", "let", "get", "new", "randomize", "option",
-            "explicit", "on", "error", VbKeywords.Resume, "goto", "preserve", "stop",
-            // palavras reservadas azuis (tipos e operadores-palavra)
-            "as", "boolean", "byte", "currency", "debug", "double", "enum",
-            "event", "implements", "integer", "long", "lset", "raiseevent",
-            "rset", "shared", "single", "type", "variant",
-            "and", "eqv", "imp", "is", "like", "mod", "not", "or", "typeof", "xor");
-
-        private static readonly HashSet<string> Modifiers = Set(
-            "private", "public", "default", "byref", "byval");
-
+        // As palavras-chave NÃO moram aqui: o papel de cada uma vem de
+        // VbKeywords.RoleOf, a mesma tabela que o lexer usa para decidir o que
+        // é Keyword. Este arquivo só traduz papel -> cor, e por isso as listas
+        // de literais de fluxo/declaração/modificador que existiam aqui
+        // sumiram: eram uma segunda fonte do mesmo vocabulário.
+        //
+        // Constantes de linguagem e objetos/membros intrínsecos são categorias
+        // PRÓPRIAS (não repetem palavra de lugar nenhum), então continuam aqui.
         private static readonly HashSet<string> LanguageConstants = Set(
             "empty", "false", "nothing", "null", "true");
 
         private static readonly HashSet<string> AspObjects = Set(
             "Application", "ObjectContext", "Request", "Response", "Server", "Session");
-
-        private static readonly HashSet<string> IntrinsicCollections = Set(
-            "Contents", "StaticObjects", "ClientCertificate", "Cookies", "Form",
-            "QueryString", "ServerVariables");
 
         private static readonly HashSet<string> BuiltinFunctions = Set(
             "Array", "Asc", "Atn", "CBool", "CByte", "CCur", "CDate", "CDbl",
@@ -99,10 +85,15 @@ namespace AspClassic.Core.Coloring
             "OnTransactionCommit", "Session_OnEnd", "Session_OnStart",
             "Class_Initialize", "Class_Terminate");
 
-        // Membros por objeto intrínseco (padronização do documento
-        // asp-classico-objetos-metodos-cores). Exceções azuis: os métodos de
-        // ação Write, Lock e Unlock.
-        private static readonly HashSet<string> ActionMembers = Set("Write", "Lock", "Unlock");
+        // Membros com cor PRÓPRIA (coleção/ação), também da fonte: a categoria
+        // é autorada em Definitions/src/member-categories.json e chega aqui já
+        // traduzida. Antes eram dois HashSet de literais neste arquivo, e um
+        // membro novo na fonte não virava coleção sem editá-los.
+        //
+        // ORDEM IMPORTA: inicializador estático roda na ordem do texto e
+        // MemberCategory (chamada por BuildMembersAnywhere, abaixo) lê este
+        // campo — então ele tem de vir ANTES das duas tabelas que dependem dele.
+        private static readonly Dictionary<string, AspTokenCategory> MemberCategoryByName = BuildMemberCategoryByName();
 
         // Fonte única da LISTA de membros: o definitions.json, o mesmo dado que
         // o IntelliSense mostra. Aqui mora só a CATEGORIA — a decisão de cor —
@@ -130,6 +121,29 @@ namespace AspClassic.Core.Coloring
             return byObject;
         }
 
+        private static Dictionary<string, AspTokenCategory> BuildMemberCategoryByName()
+        {
+            var byName = new Dictionary<string, AspTokenCategory>(StringComparer.OrdinalIgnoreCase);
+            foreach (var par in AspDefinitions.MemberCategories)
+            {
+                var categoria = CorDaCategoriaDeMembro(par.Value);
+                // Categoria desconhecida (json à frente do código): o membro
+                // continua colorindo como membro comum, em vez de sumir.
+                if (categoria == AspTokenCategory.None) continue;
+                byName[par.Key] = categoria;
+            }
+            return byName;
+        }
+
+        private static AspTokenCategory CorDaCategoriaDeMembro(string categoria)
+        {
+            if (string.Equals(categoria, "collection", StringComparison.OrdinalIgnoreCase))
+                return AspTokenCategory.IntrinsicCollection;
+            if (string.Equals(categoria, "action", StringComparison.OrdinalIgnoreCase))
+                return AspTokenCategory.IntrinsicActionMember;
+            return AspTokenCategory.None;
+        }
+
         private static Dictionary<string, AspTokenCategory> BuildMembersAnywhere()
         {
             var all = new Dictionary<string, AspTokenCategory>(StringComparer.OrdinalIgnoreCase);
@@ -144,14 +158,12 @@ namespace AspClassic.Core.Coloring
             return all;
         }
 
-        // Categoria do membro de objeto: coleções intrínsecas, ações azuis ou
-        // membro comum. Usada pela tabela por objeto e pela união context-free.
+        // Categoria do membro de objeto: coleção intrínseca, ação azul ou membro
+        // comum. Usada pela tabela por objeto e pela união context-free.
         private static AspTokenCategory MemberCategory(string member)
-        {
-            if (ActionMembers.Contains(member)) return AspTokenCategory.IntrinsicActionMember;
-            if (IntrinsicCollections.Contains(member)) return AspTokenCategory.IntrinsicCollection;
-            return AspTokenCategory.IntrinsicMember;
-        }
+            => MemberCategoryByName.TryGetValue(member, out var categoria)
+                ? categoria
+                : AspTokenCategory.IntrinsicMember;
 
         public static IReadOnlyList<ClassifiedToken> Classify(ParseResult parse, string text)
         {
@@ -165,12 +177,11 @@ namespace AspClassic.Core.Coloring
                 var category = MapToken(t);
 
                 // Nome de função/sub na definição (contexto: keyword anterior).
+                // As quatro palavras que abrem definição são fato do vocabulário
+                // (VbKeywords.OpensDefinition), não literais soltos daqui.
                 if (t.Kind == TokenKind.Identifier && i > 0
                     && tokens[i - 1].Kind == TokenKind.Keyword
-                    && (tokens[i - 1].Text.Equals("function", StringComparison.OrdinalIgnoreCase)
-                        || tokens[i - 1].Text.Equals("sub", StringComparison.OrdinalIgnoreCase)
-                        || tokens[i - 1].Text.Equals("class", StringComparison.OrdinalIgnoreCase)
-                        || tokens[i - 1].Text.Equals("property", StringComparison.OrdinalIgnoreCase)))
+                    && VbKeywords.OpensDefinition(tokens[i - 1].Text))
                 {
                     category = AspTokenCategory.FunctionName;
                 }
@@ -232,14 +243,19 @@ namespace AspClassic.Core.Coloring
                 case TokenKind.Keyword:
                 case TokenKind.Identifier:
                     // O lexer só tokeniza como keyword os blocos estruturais;
-                    // Dim/To/ByVal/etc. chegam como Identifier — os mesmos
-                    // conjuntos valem para os dois.
-                    if (ControlFlow.Contains(token.Text)) return AspTokenCategory.ControlFlow;
-                    if (Modifiers.Contains(token.Text)) return AspTokenCategory.Modifier;
-                    if (DeclarationKeywords.Contains(token.Text)) return AspTokenCategory.VbKeyword;
+                    // Dim/To/ByVal/etc. chegam como Identifier — o papel vale
+                    // para os dois.
+                    switch (VbKeywords.RoleOf(token.Text))
+                    {
+                        case VbKeywordRole.ControlFlow: return AspTokenCategory.ControlFlow;
+                        case VbKeywordRole.Modifier: return AspTokenCategory.Modifier;
+                        case VbKeywordRole.Declaration: return AspTokenCategory.VbKeyword;
+                    }
                     if (token.Kind == TokenKind.Keyword) return AspTokenCategory.VbKeyword;
                     if (AspObjects.Contains(token.Text)) return AspTokenCategory.AspObject;
-                    if (IntrinsicCollections.Contains(token.Text)) return AspTokenCategory.IntrinsicCollection;
+                    // Coleção ou ação SOLTA (fora do ponto): a cor própria vem
+                    // da fonte, como a do membro após ponto.
+                    if (MemberCategoryByName.TryGetValue(token.Text, out var propria)) return propria;
                     if (BuiltinFunctions.Contains(token.Text)) return AspTokenCategory.BuiltinFunction;
                     if (BuiltinConstants.Contains(token.Text)) return AspTokenCategory.BuiltinConstant;
                     if (EventHandlers.Contains(token.Text)) return AspTokenCategory.EventHandler;

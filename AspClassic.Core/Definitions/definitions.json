@@ -3708,5 +3708,17 @@
     "Not": "Performs logical negation on an expression.",
     "Or": "Performs a logical disjunction on two expressions.",
     "Xor": "Performs a logical exclusion on two expressions."
+  },
+  "memberCategories": {
+    "Contents": "collection",
+    "StaticObjects": "collection",
+    "ClientCertificate": "collection",
+    "Cookies": "collection",
+    "Form": "collection",
+    "QueryString": "collection",
+    "ServerVariables": "collection",
+    "Write": "action",
+    "Lock": "action",
+    "Unlock": "action"
   }
 }
