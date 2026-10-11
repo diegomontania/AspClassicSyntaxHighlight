@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using AspClassic.Vsix.Support;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
@@ -9,14 +8,18 @@ using Xunit;
 namespace AspClassic.Vsix.Tests
 {
     /// <summary>
-    /// V7 — a sonda. A varredura do AspBufferLocator achava o PRIMEIRO .asp de
-    /// disco do BufferGraph, e num compare/diff os dois lados podem estar no
-    /// mesmo grafo (premissa nunca medida). A ambiguidade é DETECTADA (contador
-    /// + rastro no Trace) e, havendo mais de um candidato, desempatada pelo
+    /// V7 — fechado, com medida no IDE em 2026-10-11 (modo inline do diff: os
+    /// dois lados caem no mesmo BufferGraph, e o caret desempatou para o lado em
+    /// que ele está). A varredura do AspBufferLocator achava o PRIMEIRO .asp de
+    /// disco do BufferGraph; havendo mais de um candidato, o desempate é o
     /// mapeamento do caret — que não é heurística: é a operação que os três
     /// consumidores fazem logo depois com o buffer escolhido. Os resíduos
-    /// (nenhum lado ou os dois alcançáveis) seguem contados separadamente para
-    /// a medida no IDE dizer se ainda falta critério.
+    /// (nenhum lado ou os dois alcançáveis) mantêm a escolha antiga e ficam
+    /// contados separadamente.
+    ///
+    /// O instrumento da medida (rastro em %TEMP% + apresentação no arquivo) saiu
+    /// junto com o item: os dois testes que o pinavam foram removidos e o rastro
+    /// do caso ambíguo continua só no Trace.
     /// </summary>
     public class AspBufferLocatorTests
     {
@@ -181,44 +184,6 @@ namespace AspClassic.Vsix.Tests
         public void ViewNula_NaoAcha()
         {
             Assert.False(AspBufferLocator.TryFind(null, out _, out _));
-        }
-
-        // O rastro em ARQUIVO é o instrumento da medida no IDE: Trace.* sai para
-        // o OutputDebugString, que só aparece com depurador anexado, e a medida
-        // é feita com o VS normal — sem o arquivo, "nada no Output" seria lido
-        // como "V7 não existe" (falso negativo) em vez de "não instrumentado".
-        // Caminhos exclusivos deste teste: os outros testes de compare também
-        // escrevem no mesmo arquivo.
-        [Fact]
-        public void Compare_DeixaORastroEmArquivoDizendoQualLadoOCaretAlcanca()
-        {
-            var esquerda = Asp(@"C:\site\medida-esquerda.asp");
-            var direita = Asp(@"C:\site\medida-direita.asp");
-            var view = ViewDeCompareComCaret(esquerda, direita, direita);
-
-            Assert.True(AspBufferLocator.TryFind(view, out _, out _));
-
-            Assert.StartsWith(
-                Path.GetTempPath(), AspBufferLocator.CaminhoDoRastro, StringComparison.OrdinalIgnoreCase);
-            Assert.Contains(
-                File.ReadAllLines(AspBufferLocator.CaminhoDoRastro),
-                linha => linha.Contains(@"C:\site\medida-esquerda.asp")
-                      && linha.Contains(@"C:\site\medida-direita.asp")
-                      && linha.EndsWith(@"o caret alcança C:\site\medida-direita.asp.", StringComparison.Ordinal));
-        }
-
-        // O outro lado da medida: a apresentação tem de estar no arquivo desde a
-        // primeira busca, e tem de dizer como ler um arquivo SEM linha de
-        // ambiguidade — senão "não achei nada" não distingue "V7 é falso" de "a
-        // extensão nem rodou".
-        [Fact]
-        public void Rastro_ExisteDesdeAPrimeiraBuscaEDizComoLer()
-        {
-            AspBufferLocator.TryFind(View(Asp(@"C:\site\so-um.asp")), out _, out _);
-
-            var rastro = File.ReadAllText(AspBufferLocator.CaminhoDoRastro);
-            Assert.Contains("AspBufferLocator ativo", rastro);
-            Assert.Contains("Só esta apresentação = a premissa NÃO se confirmou.", rastro);
         }
     }
 }
