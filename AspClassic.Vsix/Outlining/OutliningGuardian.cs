@@ -1,8 +1,6 @@
 using System;
 using System.ComponentModel.Composition;
-using System.Reflection;
 using System.Threading.Tasks;
-using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.Utilities;
@@ -20,6 +18,15 @@ namespace AspClassic.Vsix.Outlining
     [TextViewRole(PredefinedTextViewRoles.Document)]
     internal sealed class OutliningGuardian : IWpfTextViewCreationListener
     {
+        // O nome da option era string mágica repetida em três pontos; agora é
+        // uma constante só.
+        internal const string OptionSuppressOutlining = "SuppressOutlining";
+
+        // Atrasos deliberados: o WebForms só termina de montar o buffer depois
+        // que a view é criada, e desliga o outlining nesse meio-tempo.
+        internal const int Atraso1Ms = 5000;
+        internal const int Atraso2Ms = 15000;
+
         [ImportingConstructor]
         internal OutliningGuardian(IOutliningManagerService outliningService)
         {
@@ -33,51 +40,81 @@ namespace AspClassic.Vsix.Outlining
             try
             {
                 if (!IsAspDocument(textView)) return;
-                textView.Options.SetOptionValue("SuppressOutlining", false);
                 var manager = _outliningService.GetOutliningManager(textView);
-                if (manager == null) return;
-                manager.OutliningEnabledChanged += (s, e) =>
+                new Guardiao(textView, manager);
+            }
+            catch
+            {
+                // guardião nunca pode quebrar o editor
+            }
+        }
+
+        // Corpo do guardião, aplicado na criação e reaplicado pelas duas
+        // tarefas atrasadas. Interno para o teste poder exercitá-lo sem
+        // esperar os 5 s/15 s — é o mesmo corpo que roda de verdade.
+        internal static void Reaplicar(IWpfTextView view, IOutliningManager manager)
+        {
+            // A view pode ter fechado entre o agendamento e a execução: mexer
+            // na option de uma view descartada (e reabilitar o manager dela)
+            // não tem efeito útil.
+            if (view == null || view.IsClosed) return;
+            view.Options.SetOptionValue(OptionSuppressOutlining, false);
+            // O setter está na interface PÚBLICA IOutliningManager. A versão
+            // anterior usava reflection sobre o tipo concreto e checava null:
+            // se o VS renomeasse a propriedade, o guardião virava no-op
+            // silencioso. Pela interface, um rename futuro vira erro de
+            // compilação.
+            if (manager != null) manager.Enabled = true;
+        }
+
+        // Mantido vivo pelas assinaturas que faz; ele mesmo as desfaz no
+        // Closed. Métodos nomeados (e não lambdas anônimos) porque um lambda
+        // não pode ser removido depois: o handler continuaria rodando sobre
+        // uma view já fechada. E o manager é do serviço de outlining, não da
+        // view — cada view criada deixava mais um handler acumulado nele.
+        internal sealed class Guardiao
+        {
+            private readonly IWpfTextView _view;
+            private readonly IOutliningManager _manager;
+
+            internal Guardiao(IWpfTextView view, IOutliningManager manager)
+            {
+                _view = view;
+                _manager = manager;
+
+                view.Closed += OnViewClosed;
+                if (manager != null) manager.OutliningEnabledChanged += OnOutliningEnabledChanged;
+
+                Reaplicar(view, manager);
+
+                // Fire-and-forget deliberado: o retorno é descartado porque
+                // nada espera por eles.
+                _ = ReaplicarAposAsync(Atraso1Ms);
+                _ = ReaplicarAposAsync(Atraso2Ms);
+            }
+
+            private void OnOutliningEnabledChanged(object sender, OutliningEnabledEventArgs e)
+            {
+                if (!e.Enabled) _manager.Enabled = true;
+            }
+
+            private void OnViewClosed(object sender, EventArgs e)
+            {
+                _view.Closed -= OnViewClosed;
+                if (_manager != null) _manager.OutliningEnabledChanged -= OnOutliningEnabledChanged;
+            }
+
+            private async Task ReaplicarAposAsync(int delayMs)
+            {
+                try
                 {
-                    if (!e.Enabled) ReEnable(manager);
-                };
-                var view = textView;
-                // Fire-and-forget deliberado: os atrasos existem para reaplicar
-                // o estado depois que o WebForms terminar de montar o buffer.
-                // O retorno é descartado porque nada espera por eles.
-                _ = ScheduleAsync(() => { view.Options.SetOptionValue("SuppressOutlining", false); ReEnable(manager); }, 5000);
-                _ = ScheduleAsync(() => { view.Options.SetOptionValue("SuppressOutlining", false); ReEnable(manager); }, 15000);
-            }
-            catch
-            {
-                // guardião nunca pode quebrar o editor
-            }
-        }
-
-        private static async Task ScheduleAsync(Action action, int delayMs)
-        {
-            try
-            {
-                await Task.Delay(delayMs);
-                action();
-            }
-            catch
-            {
-                // guardião nunca pode quebrar o editor
-            }
-        }
-
-        private static void ReEnable(IOutliningManager manager)
-        {
-            try
-            {
-                // A classe é internal no editor; o setter é público na classe.
-                var prop = manager.GetType().GetProperty("Enabled", BindingFlags.Public | BindingFlags.Instance);
-                if (prop != null && prop.GetValue(manager) is bool enabled && !enabled)
-                    prop.SetValue(manager, true);
-            }
-            catch
-            {
-                // guardião nunca pode quebrar o editor
+                    await Task.Delay(delayMs).ConfigureAwait(false);
+                    Reaplicar(_view, _manager);
+                }
+                catch
+                {
+                    // guardião nunca pode quebrar o editor
+                }
             }
         }
 
