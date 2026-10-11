@@ -3,7 +3,8 @@
   <Metadata>
     <Identity Id="AspClassicSyntaxHighlight.09f4c1b2-5e7d-4a3b-9c8e-2d6f0a7b3e51" Version="1.1.0" Language="en-US" Publisher="diegomontania" />
     <DisplayName>ASP Classic Syntax Highlight</DisplayName>
-    <Description xml:space="preserve">Syntax highlighting for classic ASP (VBScript) via TextMate grammar.</Description>
+    <Description xml:space="preserve">Coloring, outlining, IntelliSense (completion, QuickInfo, signature help), pairwise delimiter highlight and Go To Definition for classic ASP (VBScript + HTML) files.</Description>
+    <Tags>asp; classic asp; vbscript; syntax highlighting; intellisense; outlining</Tags>
   </Metadata>
   <Installation>
     <!-- VS 2022+ is 64-bit: without ProductArchitecture the extension is treated as legacy (VsixV2) and never loads. -->
