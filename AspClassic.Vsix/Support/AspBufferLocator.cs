@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using Microsoft.VisualStudio.Text;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Projection;
@@ -23,6 +24,21 @@ namespace AspClassic.Vsix.Support
         internal static int Ambiguidades => _ambiguidades;
         internal static int NaoResolvidasPeloCaret => _naoResolvidas;
 
+        // Rastro da medida do V7. Trace.* sai para o OutputDebugString, que só
+        // aparece com depurador anexado — e a medida é feita abrindo um compare
+        // no IDE, sem depurador. Sem este arquivo, "nada no Output" seria lido
+        // como "V7 não existe" (falso negativo) em vez de "não instrumentado".
+        //
+        // Instrumento TEMPORÁRIO, do tamanho do item: o arquivo nasce na
+        // primeira busca de cada sessão do VS (sinal de vida), só ganha linha
+        // nova no caso ambíguo e para depois do teto. Sai quando o V7 fechar.
+        internal static readonly string CaminhoDoRastro =
+            Path.Combine(Path.GetTempPath(), "aspclassic-v7.log");
+
+        private const int TetoDeLinhasDoRastro = 200;
+        private static readonly object _travaDoRastro = new object();
+        private static int _linhasDoRastro;
+
         // Buffer de disco + caminho do arquivo, ou false quando a view não
         // hospeda um documento .asp (ex.: arquivo solto em outro content type).
         internal static bool TryFind(ITextView view, out ITextBuffer buffer, out string filePath)
@@ -30,6 +46,9 @@ namespace AspClassic.Vsix.Support
             buffer = null;
             filePath = null;
             if (view == null) return false;
+            // Fora do try do rastro de propósito: GarantirRastro já engole tudo,
+            // e ela é justamente quem dá o sinal de vida da medida.
+            GarantirRastro();
 
             // V7 — dois .asp de disco na MESMA view acontecem quando o mesmo
             // arquivo aparece duas vezes? Não: acontece num compare/diff, onde
@@ -71,8 +90,8 @@ namespace AspClassic.Vsix.Support
                 // de antes e deixa o rastro — é este o caso que a medida no IDE
                 // precisa distinguir.
                 _naoResolvidas++;
-                Trace.TraceWarning(
-                    "AspBufferLocator: dois buffers .asp de disco na mesma view ('" + primeiroCaminho +
+                Registrar(
+                    "dois buffers .asp de disco na mesma view ('" + primeiroCaminho +
                     "' e '" + segundoCaminho + "') e o caret não desempatou; escolhido o primeiro. " +
                     "Se isto for um compare, V7 é real e a escolha precisa de outro critério.");
                 buffer = primeiro;
@@ -81,12 +100,59 @@ namespace AspClassic.Vsix.Support
             }
 
             bool ehPrimeiro = ReferenceEquals(escolhido, primeiro);
-            Trace.TraceInformation(
-                "AspBufferLocator: dois .asp de disco na mesma view ('" + primeiroCaminho + "' e '" +
+            Registrar(
+                "dois .asp de disco na mesma view ('" + primeiroCaminho + "' e '" +
                 segundoCaminho + "'); o caret alcança " + (ehPrimeiro ? primeiroCaminho : segundoCaminho) + ".");
             buffer = escolhido;
             filePath = ehPrimeiro ? primeiroCaminho : segundoCaminho;
             return true;
+        }
+
+        // O arquivo nasce na PRIMEIRA busca de cada sessão do VS, com uma linha
+        // de apresentação. Sem isso, "arquivo não existe" seria ambíguo entre
+        // "V7 é falso" e "a extensão nem rodou" — e a medida não pode ter essa
+        // dúvida. Arquivo com a apresentação e sem linha de ambiguidade = sinal
+        // positivo de que os dois lados de um compare NÃO caem no mesmo grafo.
+        private static void GarantirRastro()
+        {
+            lock (_travaDoRastro)
+            {
+                if (_linhasDoRastro > 0) return;
+                _linhasDoRastro = 1;
+                try
+                {
+                    File.WriteAllText(
+                        CaminhoDoRastro,
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") +
+                        " AspBufferLocator ativo (medida do V7)." + Environment.NewLine +
+                        "Linha de ambiguidade abaixo = dois .asp de disco no MESMO BufferGraph " +
+                        "(a premissa do compare se confirmou)." + Environment.NewLine +
+                        "Só esta apresentação = a premissa NÃO se confirmou." + Environment.NewLine);
+                }
+                catch
+                {
+                    // R8: instrumento de medida nunca quebra o editor.
+                }
+            }
+        }
+
+        private static void Registrar(string mensagem)
+        {
+            Trace.TraceWarning(mensagem);
+            try
+            {
+                lock (_travaDoRastro)
+                {
+                    if (_linhasDoRastro++ >= TetoDeLinhasDoRastro) return;
+                    File.AppendAllText(
+                        CaminhoDoRastro,
+                        DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + " " + mensagem + Environment.NewLine);
+                }
+            }
+            catch
+            {
+                // R8: instrumento de medida nunca quebra o editor.
+            }
         }
 
         // O desempate NÃO é heurística: é exatamente a operação que os três
