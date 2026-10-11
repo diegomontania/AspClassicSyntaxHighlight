@@ -57,15 +57,106 @@ namespace AspClassic.Vsix.Tests
             Assert.Matches(@"<IncludeDebugSymbolsInVSIXContainer>false</IncludeDebugSymbolsInVSIXContainer>", csproj);
         }
 
-        private static string LerCsproj()
+        /// <summary>
+        /// O par Icon/License repete a armadilha do .pdb por outro caminho: o manifesto
+        /// aponta para um caminho DENTRO do container, e quem põe o arquivo lá é o csproj.
+        /// Se os dois lados divergirem, o build passa limpo e o VS mostra ícone quebrado e
+        /// licença vazia — nada no build reclama. Este teste amarra os dois lados.
+        /// </summary>
+        [Fact]
+        public void IconeELicenca_DoManifesto_ApontamParaOsCaminhosQueOCsprojEmpacota()
+        {
+            var manifesto = LerArquivo("AspClassic.Vsix", "source.extension.vsixmanifest");
+            var csproj = LerCsproj();
+
+            // Separador não é contrato (o container normaliza); o caminho é.
+            Assert.Equal("Resources/Icon.png", Normalizar(ValorDoElemento(manifesto, "Icon")));
+            Assert.Equal("License.txt", Normalizar(ValorDoElemento(manifesto, "License")));
+
+            Assert.Matches(
+                @"<Content\s+Include=""Resources\\Icon\.png"">\s*<IncludeInVSIX>true</IncludeInVSIX>",
+                csproj);
+
+            // License.txt NÃO é cópia: é o LICENSE da raiz ligado para dentro do projeto.
+            // Duas cópias do mesmo texto é o que dessincroniza na primeira edição — e a
+            // que fica no container é a que ninguém lê no dia a dia.
+            //
+            // O <TargetPath> é a parte que carrega o nome, e é contraintuitivo: %(Link)
+            // só alimenta o DIRETÓRIO no container (Microsoft.VsSDK.targets usa
+            // GetDirectoryName(Link)); sem TargetPath a entrada sai como "LICENSE" e o
+            // build Release morre em VSSDK1310 — "license ... missing from the file list
+            // or it will not be in the expected location (License.txt)". Medido.
+            Assert.Matches(
+                @"<Content\s+Include=""\.\.\\LICENSE"">\s*<Link>License\.txt</Link>\s*<TargetPath>License\.txt</TargetPath>\s*<IncludeInVSIX>true</IncludeInVSIX>",
+                csproj);
+        }
+
+        /// <summary>
+        /// Guarda contra o <c>Link</c> apontar para um arquivo que não existe mais: o
+        /// csproj não valida o caminho de um item ligado, então apagar o LICENSE da raiz
+        /// quebraria só o container (e só em Release).
+        /// </summary>
+        [Fact]
+        public void LicencaDaRaiz_EhMITPrimaria()
+        {
+            var licenca = LerArquivo("LICENSE");
+
+            Assert.StartsWith("MIT License", licenca);
+            Assert.Contains("Copyright (c) 2026 diegomontania", licenca);
+            Assert.Contains("THE SOFTWARE IS PROVIDED \"AS IS\"", licenca);
+        }
+
+        /// <summary>
+        /// 90x90 é a medida que o Extension Manager espera; um PNG de outro tamanho é
+        /// aceito no build e aparece deformado (ou some) na UI.
+        /// </summary>
+        [Fact]
+        public void Icone_EhPng90x90()
+        {
+            var caminho = CaminhoAbsoluto("AspClassic.Vsix", "Resources", "Icon.png");
+            Assert.True(File.Exists(caminho), $"ícone não encontrado: {caminho}");
+
+            using (var imagem = System.Drawing.Image.FromFile(caminho))
+            {
+                Assert.Equal(90, imagem.Width);
+                Assert.Equal(90, imagem.Height);
+                Assert.Equal(System.Drawing.Imaging.ImageFormat.Png.Guid, imagem.RawFormat.Guid);
+            }
+        }
+
+        private static string ValorDoElemento(string xml, string elemento)
+        {
+            var m = Regex.Match(xml, "<" + elemento + @"\s*>(.*?)</" + elemento + ">", RegexOptions.Singleline);
+            Assert.True(m.Success, $"elemento <{elemento}> não encontrado no manifesto");
+            return m.Groups[1].Value.Trim();
+        }
+
+        private static string Normalizar(string caminho) => caminho.Replace('\\', '/');
+
+        private static string LerCsproj() => LerArquivo("AspClassic.Vsix", "AspClassic.Vsix.csproj");
+
+        private static string LerArquivo(params string[] partes)
+        {
+            var caminho = CaminhoAbsoluto(partes);
+            Assert.True(File.Exists(caminho), $"arquivo não encontrado: {caminho}");
+            return File.ReadAllText(caminho);
+        }
+
+        private static string CaminhoAbsoluto(params string[] partes)
+        {
+            var caminho = RaizDoRepo();
+            foreach (var parte in partes)
+                caminho = Path.Combine(caminho, parte);
+            return caminho;
+        }
+
+        private static string RaizDoRepo()
         {
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "AspClassic.slnx")))
                 dir = dir.Parent;
             Assert.True(dir != null, $"AspClassic.slnx não encontrado subindo de {AppContext.BaseDirectory}");
-            var caminho = Path.Combine(dir!.FullName, "AspClassic.Vsix", "AspClassic.Vsix.csproj");
-            Assert.True(File.Exists(caminho), $"csproj do Vsix não encontrado: {caminho}");
-            return File.ReadAllText(caminho);
+            return dir!.FullName;
         }
     }
 }

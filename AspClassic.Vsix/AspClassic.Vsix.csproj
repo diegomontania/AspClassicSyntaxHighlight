@@ -75,6 +75,23 @@
       <IncludeInVSIX>true</IncludeInVSIX>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- O <License> do manifesto aponta para License.txt no container. A fonte única
+         do texto é o LICENSE da raiz, ligado aqui — não existe cópia para dessincronizar.
+         Duas armadilhas medidas aqui (VSSDK1310, build Release):
+         1. <Link> NÃO renomeia no container: o VSSDK usa %(Link) só para o diretório
+            (GetDirectoryName) em Microsoft.VsSDK.targets; o nome sai do item spec.
+            Sem TargetPath a entrada vira "LICENSE" e a validação do VSSDK1310 quebra.
+         2. Quem dá o nome final é <TargetPath>, empilhado no VSIXSourceItem e lido pelo
+            CreateVsixContainer. Pinado em VsixPackagingTests. -->
+    <Content Include="..\LICENSE">
+      <Link>License.txt</Link>
+      <TargetPath>License.txt</TargetPath>
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
+    <!-- O <Icon> do manifesto aponta para este caminho dentro do container. -->
+    <Content Include="Resources\Icon.png">
+      <IncludeInVSIX>true</IncludeInVSIX>
+    </Content>
   </ItemGroup>
 
   <!-- IncludeDebugSymbolsInVSIXContainer=false só filtra os símbolos DESTE

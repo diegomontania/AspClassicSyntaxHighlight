@@ -30,6 +30,8 @@
     <Reference Include="PresentationFramework" />
     <Reference Include="WindowsBase" />
     <Reference Include="System.Reflection.DispatchProxy" />
+    <!-- Para medir as dimensões do Icon.png em VsixPackagingTests. -->
+    <Reference Include="System.Drawing" />
   </ItemGroup>
 
   <ItemGroup>

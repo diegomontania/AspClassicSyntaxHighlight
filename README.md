@@ -73,9 +73,23 @@ Para gerar o container sem deployar:
   `DefinitionsSyncTests` roda o conversor de verdade e compara linha a linha. Editar
   o json à mão quebra o teste; a fonte é o `src/`. Ver
   [`AspClassic.Core/Definitions/README.md`](AspClassic.Core/Definitions/README.md).
+- **`<License>` e `<Icon>` no manifesto: a ordem e o `TargetPath`.** Os filhos de
+  `<Metadata>` são uma `xs:sequence` (`PackageManifestSchema.Metadata.xsd`): `License`
+  vem antes de `Icon`, e os dois antes de `Tags` — fora disso o build Release para em
+  `VSSDK1062`. E o nome do arquivo **dentro do container** não sai do `%(Link)`: o
+  VSSDK usa `GetDirectoryName(Link)` só para o diretório, então sem
+  `%(TargetPath)` a entrada vira `LICENSE` e o build para em `VSSDK1310` (licença
+  ausente de `License.txt`). Pinado em
+  `AspClassic.Vsix.Tests/VsixPackagingTests.cs`.
 
 ## Terceiros
 
 Gramática TextMate, keywords e mapas de cor derivam de projetos da comunidade (MIT);
 os textos de licença estão em `AspClassic.Vsix/Licenses/` e os créditos em
 `AspClassic.Vsix/NOTICE`, ambos incluídos no container.
+
+## Licença
+
+MIT — o texto está em [`LICENSE`](LICENSE), na raiz. O mesmo arquivo entra no container
+como `License.txt` (é o que o instalador exibe), sem cópia: o csproj liga o arquivo da
+raiz. O ícone do Extension Manager é `AspClassic.Vsix/Resources/Icon.png` (90x90).
