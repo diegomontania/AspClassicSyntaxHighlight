@@ -137,22 +137,29 @@ namespace AspClassic.Vsix.IntelliSense
         internal static string FormatInclude(IncludeResolver.IncludeDiagnostic d)
         {
             var nl = Environment.NewLine;
-            switch (d.Status)
+            // Sem braço "default" DE PROPÓSITO, e com o aviso de "valor sem nome"
+            // desligado no escopo mais estreito possível: os seis membros estão
+            // todos aqui, e um status NOVO passa a dar CS8509 — que segue ligado,
+            // e a rotina de verificação exige 0 warnings — em vez de cair calado
+            // numa mensagem errada. Valor sem nome não existe em produção: quem
+            // constrói o diagnóstico é o Diagnose.
+#pragma warning disable CS8524
+            return d.Status switch
             {
-                case IncludeResolver.IncludeStatus.Resolved:
-                    return "Include: " + d.AttemptedPath + nl + Definicoes(d.DeclarationCount);
-                case IncludeResolver.IncludeStatus.NotFound:
-                    return "Include não encontrado: " + d.AttemptedPath + nl + RegraDoCaminho;
-                case IncludeResolver.IncludeStatus.Rooted:
-                    return "Include ignorado: caminho absoluto (" + d.IncludePath + ")" + nl + RegraDoCaminho;
-                case IncludeResolver.IncludeStatus.TooLarge:
-                    return "Include ignorado: passa de 1 MB (" + Alvo(d) + ")";
-                case IncludeResolver.IncludeStatus.Unreadable:
-                    return "Include ilegível: " + Alvo(d);
-                case IncludeResolver.IncludeStatus.InvalidPath:
-                default:
-                    return "Include com caminho inválido: " + d.IncludePath;
-            }
+                IncludeResolver.IncludeStatus.Resolved =>
+                    "Include: " + d.AttemptedPath + nl + Definicoes(d.DeclarationCount),
+                IncludeResolver.IncludeStatus.NotFound =>
+                    "Include não encontrado: " + d.AttemptedPath + nl + RegraDoCaminho,
+                IncludeResolver.IncludeStatus.Rooted =>
+                    "Include ignorado: caminho absoluto (" + d.IncludePath + ")" + nl + RegraDoCaminho,
+                IncludeResolver.IncludeStatus.TooLarge =>
+                    "Include ignorado: passa de 1 MB (" + Alvo(d) + ")",
+                IncludeResolver.IncludeStatus.Unreadable =>
+                    "Include ilegível: " + Alvo(d),
+                IncludeResolver.IncludeStatus.InvalidPath =>
+                    "Include com caminho inválido: " + d.IncludePath,
+            };
+#pragma warning restore CS8524
         }
 
         private const string RegraDoCaminho =

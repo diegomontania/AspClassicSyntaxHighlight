@@ -109,7 +109,7 @@ namespace AspClassic.Core.Declarations
             var baseDir = Path.GetDirectoryName(Path.GetFullPath(baseFilePath)) ?? "";
             foreach (var include in ExtractIncludes(text))
             {
-                if (Combinar(baseDir, include, out var caminho))
+                if (Combinar(baseDir, include, out var caminho, out _))
                     Collect(caminho, visited, result, 0);
             }
             return result;
@@ -130,13 +130,13 @@ namespace AspClassic.Core.Declarations
 
         private static IncludeDiagnostic Diagnosticar(string dir, Diretiva diretiva)
         {
-            if (!Combinar(dir, diretiva.Caminho, out var caminho))
+            if (!Combinar(dir, diretiva.Caminho, out var caminho, out var motivo))
                 return new IncludeDiagnostic(diretiva.Caminho, null,
-                    Enraizado(diretiva.Caminho) ? IncludeStatus.Rooted : IncludeStatus.InvalidPath,
+                    motivo == Motivo.Enraizado ? IncludeStatus.Rooted : IncludeStatus.InvalidPath,
                     0, diretiva.Start, diretiva.Length);
 
-            if (Ler(caminho, out var motivo) == null)
-                return new IncludeDiagnostic(diretiva.Caminho, caminho, StatusDe(motivo),
+            if (Ler(caminho, out var leitura) == null)
+                return new IncludeDiagnostic(diretiva.Caminho, caminho, StatusDe(leitura),
                     0, diretiva.Start, diretiva.Length);
 
             // Mesma coleta do Resolve, com visitados próprios: a contagem é o
@@ -145,15 +145,6 @@ namespace AspClassic.Core.Declarations
             Collect(caminho, new HashSet<string>(StringComparer.OrdinalIgnoreCase), lista, 0);
             return new IncludeDiagnostic(diretiva.Caminho, caminho, IncludeStatus.Resolved,
                 lista.Sum(f => f.Declarations.Count), diretiva.Start, diretiva.Length);
-        }
-
-        // No .NET Framework IsPathRooted lança com caractere inválido no
-        // caminho; o Combinar já protege, aqui é a mesma pergunta só para
-        // escolher o motivo.
-        private static bool Enraizado(string include)
-        {
-            try { return Path.IsPathRooted(include); }
-            catch (ArgumentException) { return false; }
         }
 
         private static IncludeStatus StatusDe(Leitura motivo)
@@ -210,7 +201,7 @@ namespace AspClassic.Core.Declarations
             var dir = Path.GetDirectoryName(path) ?? "";
             foreach (var include in entrada.Includes)
             {
-                if (Combinar(dir, include, out var caminho))
+                if (Combinar(dir, include, out var caminho, out _))
                     Collect(caminho, visited, result, depth + 1);
             }
         }
@@ -263,20 +254,34 @@ namespace AspClassic.Core.Declarations
 
         private enum Leitura { Ok, Ausente, Grande, Ilegivel }
 
+        // Motivo de a diretiva não entrar na resolução de caminho. São três
+        // estados, e o resto do arquivo só precisa saber QUAL foi (o status
+        // público sai daqui, não de uma segunda pergunta).
+        private enum Motivo { Ok, Enraizado, Invalido }
+
         // No IIS, file= é relativo ao documento que inclui (absoluto é
         // virtual=): caminho enraizado não é resolvido — antes, um
         // file="C:\..." lia qualquer arquivo da máquina.
-        private static bool Combinar(string dir, string include, out string caminho)
+        //
+        // A pergunta "é enraizado?" mora AQUI DENTRO, e não fora: no .NET
+        // Framework IsPathRooted lança ArgumentException com caractere inválido
+        // no caminho (medido: `file="a|b.asp"` → "Illegal characters in path."),
+        // e o Vsix roda em net48 — perguntar fora do try deixava o hover mudo,
+        // que é o defeito que o Diagnose existe para remover.
+        private static bool Combinar(string dir, string include, out string caminho, out Motivo motivo)
         {
             caminho = null;
-            if (string.IsNullOrWhiteSpace(include) || Path.IsPathRooted(include)) return false;
+            motivo = Motivo.Invalido;
+            if (string.IsNullOrWhiteSpace(include)) return false;
             try
             {
+                if (Path.IsPathRooted(include)) { motivo = Motivo.Enraizado; return false; }
                 caminho = Path.GetFullPath(Path.Combine(dir, include));
             }
             catch (ArgumentException) { return false; }        // caractere inválido no caminho
             catch (NotSupportedException) { return false; }    // formato de caminho não suportado
             catch (PathTooLongException) { return false; }
+            motivo = Motivo.Ok;
             return true;
         }
     }

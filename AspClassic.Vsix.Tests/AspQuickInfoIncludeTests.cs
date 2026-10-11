@@ -167,5 +167,20 @@ namespace AspClassic.Vsix.Tests
             Assert.Contains("não encontrado", texto);
             Assert.Contains(Path.Combine(_dir, "sub", "nao-existe.inc"), texto);
         }
+
+        // Por que este caso mora no net48: Path.IsPathRooted LANÇA
+        // ArgumentException em .NET Framework quando o caminho tem caractere
+        // inválido (no .NET 5+ ele não lança). O VSIX roda em net48, então se a
+        // pergunta "é enraizado?" for feita fora do try, a exceção sobe e o
+        // hover morre mudo — exatamente o defeito que o Diagnose veio remover.
+        [Fact]
+        public void Diagnose_CaminhoComCaractereInvalido_ReportaEmVezDeEstourar()
+        {
+            const string src = "<!--#include file=\"a|b.asp\"-->";
+
+            var d = Assert.Single(IncludeResolver.Diagnose(src, Base));
+
+            Assert.Equal(IncludeResolver.IncludeStatus.InvalidPath, d.Status);
+        }
     }
 }
