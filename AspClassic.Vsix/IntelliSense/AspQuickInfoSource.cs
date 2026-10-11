@@ -72,12 +72,12 @@ namespace AspClassic.Vsix.IntelliSense
                         : Array.Empty<IncludeResolver.IncludedFile>();
                 }
                 var pos = mapped.Value.Position;
-                var (word, memberOf) = WordAt(text, pos);
+                var (word, memberOf, wordStart) = WordAt(text, pos);
                 var content = ContentFor(word, memberOf, text);
                 if (content == null)
                     return Task.FromResult<QuickInfoItem>(null);
 
-                var bufferSpan = new SnapshotSpan(bufferSnapshot, new Span(pos - word.Length, word.Length));
+                var bufferSpan = new SnapshotSpan(bufferSnapshot, new Span(wordStart, word.Length));
                 var viewSpans = session.TextView.BufferGraph.MapUpToBuffer(
                     bufferSpan, SpanTrackingMode.EdgeInclusive, session.TextView.TextBuffer);
                 var applicableTo = viewSpans.Count > 0
@@ -142,10 +142,14 @@ namespace AspClassic.Vsix.IntelliSense
             return signature + Environment.NewLine + Environment.NewLine + summary;
         }
 
-        internal static (string word, string memberOf) WordAt(string text, int pos)
+        // O start tem de sair daqui junto com a palavra: WordSpans.At devolve o
+        // identificador INTEIRO que contem pos (recua e avanca), entao derivar o
+        // inicio com "pos - word.Length" so vale com o cursor no fim da palavra.
+        // No meio dela o Span sairia com Start negativo (ArgumentOutOfRange).
+        internal static (string word, string memberOf, int start) WordAt(string text, int pos)
         {
             var span = WordSpans.At(text, pos);
-            return (text.Substring(span.Start, span.Length), span.Owner);
+            return (text.Substring(span.Start, span.Length), span.Owner, span.Start);
         }
 
         public void Dispose() { }
