@@ -41,8 +41,9 @@ namespace AspClassic.Vsix.IntelliSense
         private readonly BufferParseCache _cache;
         private ITextSnapshot _cachedSnapshot;
         private ParseResult _cachedParse;
-        private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludedFile> _cachedIncludes;
-        private System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludeDiagnostic> _cachedDiagnostics;
+        // UMA análise, não duas: antes eram _cachedIncludes + _cachedDiagnostics,
+        // e a coerência entre os dois dependia de serem recalculados no mesmo if.
+        private IncludeResolver.AnalyzeResult _cachedAnalysis;
 
         public AspQuickInfoSource(ITextBuffer buffer)
         {
@@ -74,18 +75,17 @@ namespace AspClassic.Vsix.IntelliSense
                     string path = null;
                     if (_buffer.Properties.TryGetProperty(typeof(ITextDocument), out ITextDocument doc))
                         path = doc.FilePath;
-                    _cachedIncludes = path != null
-                        ? IncludeResolver.Resolve(text, path)
-                        : Array.Empty<IncludeResolver.IncludedFile>();
-                    _cachedDiagnostics = path != null
-                        ? IncludeResolver.Diagnose(text, path)
-                        : Array.Empty<IncludeResolver.IncludeDiagnostic>();
+                    // O parse deste snapshot já está em _cachedParse: passá-lo faz
+                    // o texto hospedeiro ser parseado zero vezes lá dentro.
+                    _cachedAnalysis = path != null
+                        ? IncludeResolver.Analyze(text, _cachedParse, path)
+                        : IncludeResolver.AnalyzeResult.Empty;
                 }
                 var pos = mapped.Value.Position;
 
                 // A diretiva responde ANTES da palavra: o texto dentro do
                 // file="..." não é palavra de código e cairia no hover mudo.
-                var diretiva = IncludeAt(_cachedDiagnostics, pos);
+                var diretiva = IncludeAt(_cachedAnalysis.Directives, pos);
                 if (diretiva != null)
                     return Task.FromResult(new QuickInfoItem(
                         ApplicableTo(session, new SnapshotSpan(
@@ -197,7 +197,7 @@ namespace AspClassic.Vsix.IntelliSense
             }
 
             // Função/sub de outro arquivo (include): avisa onde está e como ir.
-            foreach (var file in _cachedIncludes)
+            foreach (var file in _cachedAnalysis.Files)
             {
                 var decl = file.Declarations.FirstOrDefault(d =>
                     d.Name.Equals(word, StringComparison.OrdinalIgnoreCase));

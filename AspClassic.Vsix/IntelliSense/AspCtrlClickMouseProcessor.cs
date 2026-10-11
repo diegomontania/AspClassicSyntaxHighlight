@@ -154,7 +154,7 @@ namespace AspClassic.Vsix.IntelliSense
                 if (FileDeclarations.CollectWithPositions(parse)
                     .Any(d => d.Name.Equals(word, StringComparison.OrdinalIgnoreCase)))
                     return true;
-                return IncludeResolver.Resolve(text, filePath).Any(f => f.Declarations.Any(d =>
+                return IncludeResolver.Analyze(text, parse, filePath).Files.Any(f => f.Declarations.Any(d =>
                     d.Name.Equals(word, StringComparison.OrdinalIgnoreCase)));
             }
 

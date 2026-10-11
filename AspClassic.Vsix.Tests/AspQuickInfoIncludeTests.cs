@@ -142,7 +142,7 @@ namespace AspClassic.Vsix.Tests
                 "<% Function CalcTotal(x)\nEnd Function\nSub LogMsg(m)\nEnd Sub %>");
             const string src = "<p>topo</p>\r\n<!--#include file=\"lib.asp\"-->\r\n";
 
-            var diag = IncludeResolver.Diagnose(src, Base);
+            var diag = IncludeResolver.Analyze(src, Base).Directives;
             var achada = AspQuickInfoSource.IncludeAt(diag, src.IndexOf("lib.asp", StringComparison.Ordinal));
 
             Assert.NotNull(achada);
@@ -159,7 +159,7 @@ namespace AspClassic.Vsix.Tests
         {
             const string src = "<!--#include file=\"sub\\nao-existe.inc\"-->";
 
-            var diag = IncludeResolver.Diagnose(src, Base);
+            var diag = IncludeResolver.Analyze(src, Base).Directives;
             var achada = AspQuickInfoSource.IncludeAt(diag, src.IndexOf("nao-existe", StringComparison.Ordinal));
 
             Assert.NotNull(achada);
@@ -172,13 +172,13 @@ namespace AspClassic.Vsix.Tests
         // ArgumentException em .NET Framework quando o caminho tem caractere
         // inválido (no .NET 5+ ele não lança). O VSIX roda em net48, então se a
         // pergunta "é enraizado?" for feita fora do try, a exceção sobe e o
-        // hover morre mudo — exatamente o defeito que o Diagnose veio remover.
+        // hover morre mudo — exatamente o defeito que Analyze veio remover.
         [Fact]
-        public void Diagnose_CaminhoComCaractereInvalido_ReportaEmVezDeEstourar()
+        public void Analyze_CaminhoComCaractereInvalido_ReportaEmVezDeEstourar()
         {
             const string src = "<!--#include file=\"a|b.asp\"-->";
 
-            var d = Assert.Single(IncludeResolver.Diagnose(src, Base));
+            var d = Assert.Single(IncludeResolver.Analyze(src, Base).Directives);
 
             Assert.Equal(IncludeResolver.IncludeStatus.InvalidPath, d.Status);
         }

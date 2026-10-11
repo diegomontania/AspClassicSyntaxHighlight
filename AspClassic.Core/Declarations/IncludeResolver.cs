@@ -41,7 +41,7 @@ namespace AspClassic.Core.Declarations
 
         // Estado de UMA diretiva escrita no arquivo hospedeiro (o include que
         // está dentro de um incluído não entra: o hover responde pelo arquivo
-        // aberto). Existe porque Resolve() engole o motivo da falha (R8) — sem
+        // aberto). Existe porque Analyze().Files engole o motivo da falha (R8) — sem
         // o motivo o hover não tem o que dizer, e no legado medido 185 de 193
         // diretivas não resolvem.
         public enum IncludeStatus
@@ -84,6 +84,32 @@ namespace AspClassic.Core.Declarations
             public int Length { get; }
         }
 
+        // Uma análise, duas vistas. O que Resolve e Diagnose devolviam separado
+        // sai da MESMA passada: mesmo parse do texto hospedeiro, mesma
+        // combinação de caminho por diretiva. Antes eram duas portas que
+        // parseavam o texto cada uma — medido em um arquivo de 9.079
+        // linhas: 37,9 ms por parse e 70,4 ms de redundância por edição.
+        public sealed class AnalyzeResult
+        {
+            internal AnalyzeResult(IReadOnlyList<IncludedFile> files,
+                IReadOnlyList<IncludeDiagnostic> directives)
+            {
+                Files = files;
+                Directives = directives;
+            }
+
+            /// <summary>O que os includes trazem, sem repetir arquivo (era o Resolve).</summary>
+            public IReadOnlyList<IncludedFile> Files { get; }
+
+            /// <summary>Uma entrada por diretiva do hospedeiro (era o Diagnose).</summary>
+            public IReadOnlyList<IncludeDiagnostic> Directives { get; }
+
+            // Para quem não tem arquivo em disco (buffer sem ITextDocument):
+            // não paga alocação por hover.
+            public static readonly AnalyzeResult Empty =
+                new AnalyzeResult(Array.Empty<IncludedFile>(), Array.Empty<IncludeDiagnostic>());
+        }
+
         private sealed class Entrada
         {
             public Entrada(DateTime escrito, IReadOnlyList<Declaration> declaracoes, IReadOnlyList<string> includes)
@@ -101,36 +127,45 @@ namespace AspClassic.Core.Declarations
         private static readonly ConcurrentDictionary<string, Entrada> Cache =
             new ConcurrentDictionary<string, Entrada>(StringComparer.OrdinalIgnoreCase);
 
-        public static IReadOnlyList<IncludedFile> Resolve(string text, string baseFilePath)
+        // Para quem só tem o texto: parseia o hospedeiro aqui (uma vez).
+        public static AnalyzeResult Analyze(string text, string baseFilePath)
         {
-            var result = new List<IncludedFile>();
-            if (baseFilePath == null) return result;
-            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            return Analyze(text, text == null ? null : AspParser.Parse(text), baseFilePath);
+        }
+
+        // Para quem JÁ parseou: os três consumidores de produção têm o
+        // ParseResult do BufferParseCache na mão, e passá-lo é o que faz o
+        // texto hospedeiro ser parseado ZERO vezes aqui dentro.
+        public static AnalyzeResult Analyze(string text, ParseResult parse, string baseFilePath)
+        {
+            if (text == null || parse == null || baseFilePath == null) return AnalyzeResult.Empty;
+
+            var arquivos = new List<IncludedFile>();
+            var diretivas = new List<IncludeDiagnostic>();
             var baseDir = Path.GetDirectoryName(Path.GetFullPath(baseFilePath)) ?? "";
-            foreach (var include in ExtractIncludes(text))
+            var visitados = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var diretiva in ExtrairDiretivas(text, parse))
             {
-                if (Combinar(baseDir, include, out var caminho, out _))
-                    Collect(caminho, visited, result, 0);
+                // Uma pergunta, duas vistas: antes Resolve e Diagnose chamavam
+                // Combinar cada um para a MESMA diretiva.
+                var combinou = Combinar(baseDir, diretiva.Caminho, out var caminho, out var motivo);
+
+                if (combinou)
+                    Collect(caminho, visitados, arquivos, 0);
+
+                diretivas.Add(Desfecho(diretiva, combinou, caminho, motivo));
             }
-            return result;
+
+            return new AnalyzeResult(arquivos, diretivas);
         }
 
-        // Diagnóstico por diretiva do arquivo hospedeiro: Resolve() só devolve
-        // o que deu certo, então quem quer AVISAR precisa desta porta. Não muda
-        // o comportamento de Resolve() (mesmo Combinar, mesmo Ler com cache).
-        public static IReadOnlyList<IncludeDiagnostic> Diagnose(string text, string baseFilePath)
+        // O desfecho de UMA diretiva. Recebe a resposta do Combinar em vez de
+        // perguntar de novo: quem pergunta é o Analyze.
+        private static IncludeDiagnostic Desfecho(
+            Diretiva diretiva, bool combinou, string caminho, Motivo motivo)
         {
-            var result = new List<IncludeDiagnostic>();
-            if (text == null || baseFilePath == null) return result;
-            var baseDir = Path.GetDirectoryName(Path.GetFullPath(baseFilePath)) ?? "";
-            foreach (var diretiva in ExtrairDiretivas(text, AspParser.Parse(text)))
-                result.Add(Diagnosticar(baseDir, diretiva));
-            return result;
-        }
-
-        private static IncludeDiagnostic Diagnosticar(string dir, Diretiva diretiva)
-        {
-            if (!Combinar(dir, diretiva.Caminho, out var caminho, out var motivo))
+            if (!combinou)
                 return new IncludeDiagnostic(diretiva.Caminho, null,
                     motivo == Motivo.Enraizado ? IncludeStatus.Rooted : IncludeStatus.InvalidPath,
                     0, diretiva.Start, diretiva.Length);
@@ -139,12 +174,13 @@ namespace AspClassic.Core.Declarations
                 return new IncludeDiagnostic(diretiva.Caminho, caminho, StatusDe(leitura),
                     0, diretiva.Start, diretiva.Length);
 
-            // Mesma coleta do Resolve, com visitados próprios: a contagem é o
-            // que ESTA diretiva traz (o alvo e os incluídos dele).
-            var lista = new List<IncludedFile>();
-            Collect(caminho, new HashSet<string>(StringComparer.OrdinalIgnoreCase), lista, 0);
+            // Coleta com visitados próprios: a contagem é o que ESTA diretiva
+            // traz (o alvo e os incluídos dele), não o acumulado das outras.
+            // O Ler é cacheado, então isto não volta ao disco.
+            var propria = new List<IncludedFile>();
+            Collect(caminho, new HashSet<string>(StringComparer.OrdinalIgnoreCase), propria, 0);
             return new IncludeDiagnostic(diretiva.Caminho, caminho, IncludeStatus.Resolved,
-                lista.Sum(f => f.Declarations.Count), diretiva.Start, diretiva.Length);
+                propria.Sum(f => f.Declarations.Count), diretiva.Start, diretiva.Length);
         }
 
         private static IncludeStatus StatusDe(Leitura motivo)
@@ -155,12 +191,6 @@ namespace AspClassic.Core.Declarations
                 case Leitura.Ilegivel: return IncludeStatus.Unreadable;
                 default: return IncludeStatus.NotFound;
             }
-        }
-
-        public static IReadOnlyList<string> ExtractIncludes(string text)
-        {
-            if (text == null) return new List<string>();
-            return ExtrairDiretivas(text, AspParser.Parse(text)).Select(d => d.Caminho).ToList();
         }
 
         private sealed class Diretiva

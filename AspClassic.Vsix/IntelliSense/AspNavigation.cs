@@ -41,8 +41,9 @@ namespace AspClassic.Vsix.IntelliSense
                     return MoveTo(view, snapshot, local.Position);
                 }
 
-                // Cross-file: primeiro include que declara a palavra.
-                foreach (var file in IncludeResolver.Resolve(text, filePath))
+                // Cross-file: primeiro include que declara a palavra. O parse já
+                // está na mão (linha acima), então o texto não é parseado de novo.
+                foreach (var file in IncludeResolver.Analyze(text, parse, filePath).Files)
                 {
                     var decl = file.Declarations.FirstOrDefault(d =>
                         d.Name.Equals(word, StringComparison.OrdinalIgnoreCase));
