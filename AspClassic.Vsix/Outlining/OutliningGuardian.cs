@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.ComponentModel.Composition;
 using System.Threading.Tasks;
+using System.Windows.Threading;
 using Microsoft.VisualStudio.Text.Editor;
 using Microsoft.VisualStudio.Text.Outlining;
 using Microsoft.VisualStudio.Utilities;
@@ -77,15 +78,32 @@ namespace AspClassic.Vsix.Outlining
             private readonly IWpfTextView _view;
             private readonly IOutliningManager _manager;
 
+            // Dispatcher da thread que criou a view (o ctor roda no fio de UI).
+            // É por ele que a aplicação sai da pilha de criação e é nele que a
+            // tarefa atrasada — que termina numa thread do pool — entrega o
+            // trabalho.
+            private readonly Dispatcher _dispatcher;
+
             internal Guardiao(IWpfTextView view, IOutliningManager manager)
             {
                 _view = view;
                 _manager = manager;
+                _dispatcher = Dispatcher.CurrentDispatcher;
 
                 view.Closed += OnViewClosed;
                 if (manager != null) manager.OutliningEnabledChanged += OnOutliningEnabledChanged;
 
-                Reaplicar(view, manager);
+                // A aplicação imediata NÃO é síncrona de propósito. Este ctor
+                // roda dentro de WpfTextView.Initialize
+                // (BindContentTypeSpecificAssets) e o diff viewer escuta
+                // EditorOptionsChanged: escrever a option aqui reentra no
+                // DifferenceViewer que ainda está montando o host da direita
+                // (EnsureRightHost -> DiffControl.AddAsRowToGrid) e o VS estoura
+                // "Specified element is already the logical child of another
+                // element" — medido no ActivityLog da instância Experimental,
+                // abrindo dois .asp com /diff. Agendada, a escrita acontece com
+                // a view já montada e o mesmo contrato vale.
+                AplicarNoDispatcher();
 
                 // Fire-and-forget deliberado: o retorno é descartado porque
                 // nada espera por eles.
@@ -109,6 +127,49 @@ namespace AspClassic.Vsix.Outlining
                 try
                 {
                     await Task.Delay(delayMs).ConfigureAwait(false);
+                    AplicarNoDispatcher();
+                }
+                catch
+                {
+                    // guardião nunca pode quebrar o editor
+                }
+            }
+
+            // Entrega a aplicação ao dispatcher da view. Existe por dois
+            // motivos: (1) adiar — escrever a option na pilha de criação é o
+            // que quebra o diff viewer; (2) IEditorOptions é afinado pela
+            // thread de UI, e a tarefa atrasada termina numa thread do pool
+            // (ConfigureAwait(false)) — escrever de lá era escrever fora do fio
+            // de UI, com o catch (R8) escondendo a falha e transformando o
+            // guardião atrasado em no-op silencioso.
+            //
+            // O VSTHRD001 pede JoinableTaskFactory.SwitchToMainThreadAsync, que
+            // NÃO serve aqui: já estamos no fio de UI, e ele completa síncrono
+            // nesse caso — traria a reentrância de volta. O que se quer é
+            // adiamento (Background roda depois da operação corrente do
+            // dispatcher) e BeginInvoke não bloqueia: não há risco de deadlock.
+#pragma warning disable VSTHRD001
+            private void AplicarNoDispatcher()
+            {
+                if (_dispatcher == null || _dispatcher.HasShutdownStarted) return;
+                try
+                {
+                    _ = _dispatcher.BeginInvoke(AplicarComGuarda, DispatcherPriority.Background);
+                }
+                catch
+                {
+                    // dispatcher em desligamento (VS fechando)
+                }
+            }
+#pragma warning restore VSTHRD001
+
+            // O delegate agendado roda solto no dispatcher: se estourasse ali,
+            // a exceção subiria para o handler de exceções não tratadas do
+            // dispatcher e derrubaria o VS.
+            private void AplicarComGuarda()
+            {
+                try
+                {
                     Reaplicar(_view, _manager);
                 }
                 catch

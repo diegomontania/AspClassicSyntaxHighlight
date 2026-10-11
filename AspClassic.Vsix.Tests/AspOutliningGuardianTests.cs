@@ -33,6 +33,20 @@ namespace AspClassic.Vsix.Tests
             return new OutliningGuardian.Guardiao(view.Wpf, manager);
         }
 
+        // Roda o que o guardião agendou no dispatcher desta thread (a do
+        // Sta.Run) sem esperar por nada: Invoke na MESMA prioridade executa
+        // antes o que já está na fila nessa prioridade. É o pump que o IDE faz
+        // sozinho depois de criar a view. O VSTHRD001 não se aplica: aqui não
+        // há fio de UI para onde trocar — é o teste dirigindo a fila.
+#pragma warning disable VSTHRD001
+        private static void RodarAgendado()
+        {
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(
+                new System.Action(() => { }),
+                System.Windows.Threading.DispatcherPriority.Background);
+        }
+#pragma warning restore VSTHRD001
+
         // Conta os handlers de OutliningEnabledChanged. O duplo precisa do
         // campo real: o guardião assina por delegate, e o teste mede quantos
         // sobraram depois do Closed.
@@ -57,11 +71,43 @@ namespace AspClassic.Vsix.Tests
                 manager.Escritas = 0;
 
                 Criar(view, manager);
+                RodarAgendado();
 
                 Assert.True(manager.Enabled); // o guardião religou
                 Assert.Equal(1, manager.Escritas);
                 Assert.False((bool)options.GetOptionValue(
                     OutliningGuardian.OptionSuppressOutlining));
+            });
+        }
+
+        // Testemunha da reentrância que quebrava o diff viewer: o ctor do
+        // guardião roda DENTRO de WpfTextView.Initialize, e escrever a option
+        // ali dispara EditorOptionsChanged no meio da montagem do host do
+        // DifferenceViewer ("Specified element is already the logical child of
+        // another element", ActivityLog da Experimental com /diff). Sem o
+        // agendamento, as duas asserções abaixo falham.
+        [Fact]
+        public void CriacaoDaView_NaoEscreveOptionNaPilhaDeCriacao()
+        {
+            Sta.Run(() =>
+            {
+                var options = new OptionsForTests();
+                var (view, _, _) = ViewForTestsFactory.Nova(BufferAsp(), 0, options);
+                var manager = new OutliningManagerForTests();
+                manager.Enabled = false;
+                manager.Escritas = 0;
+
+                Criar(view, manager);
+
+                // Nada foi tocado ainda: a escrita está na fila do dispatcher.
+                Assert.Empty(options.Escritos);
+                Assert.Equal(0, manager.Escritas);
+
+                // E o efeito continua sendo o prometido, um ciclo depois.
+                RodarAgendado();
+                Assert.False((bool)options.GetOptionValue(
+                    OutliningGuardian.OptionSuppressOutlining));
+                Assert.True(manager.Enabled);
             });
         }
 
