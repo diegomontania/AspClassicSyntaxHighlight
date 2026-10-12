@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json.schemastore.org/vsix-publish",
+  "categories": [ "programming languages", "coding" ],
+  "identity": {
+    "internalName": "AspClassicSyntaxHighlight"
+  },
+  "overview": "docs/marketplace-overview.md",
+  "priceCategory": "free",
+  "publisher": "aspclassicsyntaxhighlight",
+  "private": false,
+  "qna": true,
+  "repo": "https://github.com/diegomontania/AspClassicSyntaxHighlight",
+  "assetFiles": [
+    {
+      "pathOnDisk": "docs/without-extension.gif",
+      "targetPath": "images/without-extension.gif"
+    },
+    {
+      "pathOnDisk": "docs/with-extension.gif",
+      "targetPath": "images/with-extension.gif"
+    }
+  ]
+}
