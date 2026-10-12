@@ -107,6 +107,25 @@ namespace AspClassic.Vsix.Tests
         }
 
         /// <summary>
+        /// O <c>Publisher</c> do manifesto é o campo "Author" do designer do VSIX, e o
+        /// Marketplace compara essa string com o display name do publisher da conta
+        /// antes de aceitar o upload. Se diferirem, ele recusa com "Publisher display
+        /// name (...) in Marketplace and Author name (...) in the extension need to be
+        /// the same to publish the extension" — e nada no build avisa, só a publicação.
+        /// A string abaixo é o display name do publisher onde a extensão é publicada:
+        /// mudar um lado sem o outro quebra na hora de publicar, não na de compilar.
+        /// </summary>
+        [Fact]
+        public void AuthorDoManifesto_EhODisplayNameDoPublisherNoMarketplace()
+        {
+            var manifesto = LerArquivo("AspClassic.Vsix", "source.extension.vsixmanifest");
+
+            var m = Regex.Match(manifesto, @"<Identity\b[^>]*\bPublisher=""([^""]*)""");
+            Assert.True(m.Success, "atributo Publisher não encontrado no <Identity> do manifesto");
+            Assert.Equal("Asp Classic Syntax Highlight", m.Groups[1].Value);
+        }
+
+        /// <summary>
         /// 90x90 é a medida que o Extension Manager espera; um PNG de outro tamanho é
         /// aceito no build e aparece deformado (ou some) na UI.
         /// </summary>

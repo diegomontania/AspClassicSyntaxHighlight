@@ -1,7 +1,12 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
-    <Identity Id="AspClassicSyntaxHighlight.09f4c1b2-5e7d-4a3b-9c8e-2d6f0a7b3e51" Version="1.2.0" Language="en-US" Publisher="diegomontania" />
+    <!-- Publisher é o campo "Author" do designer do VSIX, e o Marketplace compara esta
+         string com o display name do publisher da conta antes de aceitar o upload:
+         se diferirem, ele recusa com "Publisher display name (...) in Marketplace and
+         Author name (...) in the extension need to be the same to publish the
+         extension". Nada no build avisa — só a publicação. Medido em 2026-10-11. -->
+    <Identity Id="AspClassicSyntaxHighlight.09f4c1b2-5e7d-4a3b-9c8e-2d6f0a7b3e51" Version="1.2.0" Language="en-US" Publisher="Asp Classic Syntax Highlight" />
     <DisplayName>ASP Classic Syntax Highlight</DisplayName>
     <Description xml:space="preserve">Coloring, outlining, IntelliSense (completion, QuickInfo, signature help), pairwise delimiter highlight and Go To Definition for classic ASP (VBScript + HTML) files.</Description>
     <!-- A ordem dos filhos de <Metadata> é uma xs:sequence, não uma escolha livre
