@@ -3,9 +3,10 @@
 Extensão do Visual Studio para **ASP clássico** (VBScript + HTML). Colore, estrutura
 e completa código em arquivos `.asp` — que o VS 2026 não reconhece nativamente.
 
-Alvo: VS 2022+ (17.0 até 19.0), `amd64`. Estado atual do trabalho e das pendências
-conhecidas: [`pendencias-2026-10-10.md`](pendencias-2026-10-10.md). Decisões de
-arquitetura e o plano das camadas: [`plano-extensao-asp-classico.md`](plano-extensao-asp-classico.md).
+Alvo: VS 2022+ (17.0 até 19.0), `amd64`. Decisões de arquitetura e o plano das
+camadas: [`plano-extensao-asp-classico.md`](plano-extensao-asp-classico.md) — o §12
+dele é a lista do que segue aberto. Instalação numa máquina limpa:
+[`roteiro-marco-9-maquina-limpa.md`](roteiro-marco-9-maquina-limpa.md).
 
 ## O que ele faz
 
