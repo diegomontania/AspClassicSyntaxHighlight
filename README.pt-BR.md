@@ -14,6 +14,13 @@ IntelliSense — sem exigir que o código seja migrado.
 | Versão | 1.2.0 |
 | Licença | MIT |
 
+| Sem a extensão | Com a extensão |
+|---|---|
+| <img src="docs/without-extension.gif" width="480" alt="VS 2026 num arquivo .asp com o colorizer herdado do WebForms: &lt;% %&gt; em verde e o resto sem cor"> | <img src="docs/with-extension.gif" width="480" alt="O mesmo arquivo .asp com a extensão carregada: palavras-chave, strings, comentários e números coloridos"> |
+
+As duas gravações são o **mesmo arquivo, sem edição**, no VS 2026: à esquerda só o que
+o IDE entrega, à direita com a extensão carregada.
+
 ## O problema
 
 O VS 2026 não reconhece `.asp` como linguagem. O arquivo abre, mas sai praticamente

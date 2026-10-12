@@ -14,6 +14,13 @@ IntelliSense — without asking anyone to migrate the code first.
 | Version | 1.2.0 |
 | License | MIT |
 
+| Without the extension | With the extension |
+|---|---|
+| <img src="docs/without-extension.gif" width="480" alt="VS 2026 on a .asp file with the legacy WebForms colorizer: &lt;% %&gt; in green, everything else in plain text"> | <img src="docs/with-extension.gif" width="480" alt="The same .asp file with the extension loaded: keywords, strings, comments and numbers colored"> |
+
+Both recordings are the **same file, unedited**, in VS 2026: on the left only what the
+IDE ships, on the right with the extension loaded.
+
 ## The problem
 
 VS 2026 does not recognize `.asp` as a language. The file opens, but it comes up
