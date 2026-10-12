@@ -5,7 +5,7 @@ using Microsoft.VisualStudio.Utilities;
 
 namespace AspClassic.Vsix.Coloring
 {
-    // Cores do tema Dark+ do VS Code (documento asp-classic-support §7).
+    // Cores do tema Dark+ do VS Code (as de zbecknell/asp-classic-support).
     // Nomes de formato únicos; o [ClassificationType] amarra ao tipo rico.
     //
     // [Order(After = "VBScript Identifier")] em TODOS, e isto é o que faz a cor

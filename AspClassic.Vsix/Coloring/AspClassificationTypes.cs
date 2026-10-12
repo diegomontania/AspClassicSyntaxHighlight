@@ -5,7 +5,7 @@ using Microsoft.VisualStudio.Utilities;
 
 namespace AspClassic.Vsix.Coloring
 {
-    // Tipos de classificação ricos (documento asp-classic-support §7): cada um
+    // Tipos de classificação ricos (mapa de zbecknell/asp-classic-support): cada um
     // herda de um tipo predefinido para respeitar os temas. Os nomes vêm do
     // Core (AspTokenCategoryNames) — uma categoria nova se define num lugar só.
     internal static class AspClassificationTypes

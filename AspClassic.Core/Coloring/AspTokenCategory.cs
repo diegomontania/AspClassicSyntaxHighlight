@@ -1,9 +1,8 @@
 namespace AspClassic.Core.Coloring
 {
-    // Marco 1 fase 2: categorias de cor por token, mapa do documento
-    // "asp-classic-support-mapa-de-cores-e-keywords" (seções 4/5/7 com as
-    // correções da seção 9). O VSIX renderiza via classifier do buffer
-    // visual (WebFormsProjection).
+    // Marco 1 fase 2: categorias de cor por token, derivadas do mapa de cores e
+    // keywords de zbecknell/asp-classic-support (MIT — atribuição no NOTICE).
+    // O VSIX renderiza via classifier do buffer visual (WebFormsProjection).
     public enum AspTokenCategory
     {
         None,

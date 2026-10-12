@@ -6,8 +6,8 @@ using AspClassic.Core.Model;
 
 namespace AspClassic.Core.Coloring
 {
-    // Classificação rica por token (mapa do documento asp-classic-support,
-    // seções 4/5/7, com as correções da seção 9).
+    // Classificação rica por token, sobre o mapa de cores e keywords de
+    // zbecknell/asp-classic-support (MIT — atribuição no NOTICE).
     //
     // Único dono da DECISÃO de cor: há UM passe context-aware e é aqui que
     // papel/categoria viram AspTokenCategory. O VOCABULÁRIO, porém, não mora

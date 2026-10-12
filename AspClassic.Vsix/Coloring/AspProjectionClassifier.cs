@@ -10,7 +10,7 @@ using Microsoft.VisualStudio.Utilities;
 
 namespace AspClassic.Vsix.Coloring
 {
-    // Classifier rico (documento asp-classic-support §4/§5/§7): roda no buffer
+    // Classifier rico (mapa de zbecknell/asp-classic-support): roda no buffer
     // VISUAL (WebFormsProjection) — é dele que a view renderiza a
     // classificação. Tokens sem categoria (HTML) não recebem span: o
     // colorizer legado segue pintando o HTML por baixo.
