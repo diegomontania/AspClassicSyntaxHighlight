@@ -1,0 +1,93 @@
+# Coloque este arquivo em: .github/workflows/build-vsix.yml
+#
+# O que faz:
+#   1. Compila AspClassic.slnx em Release no runner Windows padrão do GitHub
+#      (windows-latest, hoje com Visual Studio 2026)
+#   2. Roda os testes do AspClassic.Core (net10.0, sem VS) e do AspClassic.Vsix (net48)
+#   3. Publica o .vsix como artefato do workflow
+#   4. (Depois da aprovação da SignPath) assina o .vsix: bloco comentado no final
+#
+# Custo: R$ 0 em repositório público com runner padrão. Enquanto o repositório
+# for privado, cada execução consome minutos da cota gratuita (Windows gasta mais
+# que Linux). Por isso os gatilhos abaixo são poucos: PR, tag e execução manual.
+
+name: Build VSIX
+
+on:
+  pull_request:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SOLUTION: AspClassic.slnx
+  CORE_TESTS: AspClassic.Core.Tests/AspClassic.Core.Tests.csproj
+  VSIX_TESTS: AspClassic.Vsix.Tests/AspClassic.Vsix.Tests.csproj
+  VSIX_PROJECT_DIR: AspClassic.Vsix
+
+jobs:
+  build:
+    runs-on: windows-latest   # runner padrão: gratuito em repositório público
+    outputs:
+      artifact-id: ${{ steps.upload-unsigned-artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build (Release)
+        run: msbuild "$env:SOLUTION" /restore /p:Configuration=Release /m
+
+      - name: Tests - AspClassic.Core (208, sem VS)
+        run: dotnet test "$env:CORE_TESTS" --configuration Release --no-build
+
+      - name: Tests - AspClassic.Vsix (102, net48 com doubles do SDK)
+        run: dotnet test "$env:VSIX_TESTS" --configuration Release --no-build
+
+      - name: Upload unsigned VSIX
+        id: upload-unsigned-artifact   # o id é usado pela etapa de assinatura
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix-unsigned
+          path: ${{ env.VSIX_PROJECT_DIR }}/bin/Release/**/*.vsix
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # ASSINATURA COM SIGNPATH (ative só depois que o projeto for aprovado)
+  #
+  # Passos prévios, no painel da SignPath:
+  #   - criar o projeto e a política de assinatura (signing policy)
+  #   - configurar o artifact configuration para o VSIX
+  #   - gerar um API token e guardá-lo no GitHub em
+  #     Settings > Secrets and variables > Actions > SIGNPATH_API_TOKEN
+  #
+  # Depois: descomente o bloco abaixo e preencha os valores entre < >.
+  # A SignPath exige que os jobs anteriores tenham rodado em runners hospedados
+  # pelo GitHub (como o job "build" acima).
+  #
+  # sign:
+  #   needs: build
+  #   runs-on: windows-latest
+  #   permissions:
+  #     contents: read
+  #     actions: read
+  #   steps:
+  #     - name: Submit signing request
+  #       uses: signpath/github-action-submit-signing-request@v2
+  #       with:
+  #         api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+  #         organization-id: "<SignPath organization id>"
+  #         project-slug: "<SignPath project slug>"
+  #         signing-policy-slug: "<SignPath signing policy slug>"
+  #         github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+  #         wait-for-completion: true
+  #         output-artifact-directory: signed
+  #
+  #     - uses: actions/upload-artifact@v4
+  #       with:
+  #         name: vsix-signed
+  #         path: signed/*.vsix
+  # ---------------------------------------------------------------------------
