@@ -44,8 +44,8 @@ usable over code that is already in production.
 - **Fail by omission, never by excess.** A malformed file must not produce an
   exception or an absurd region; when in doubt, the extension stays quiet.
 - **Measure before deciding.** Every scope decision carries the number that supported
-  it — corpus composition, cost in ms, priority in the format map — recorded in the
-  plan.
+  it — corpus composition, cost in ms, priority in the format map — and it is recorded
+  where it is applied: in the code's comments or in the commit message that made it.
 
 ### What is deliberately out, and why
 
@@ -145,15 +145,6 @@ To produce the container without deploying:
 A `.vsix` is a zip and carries a timestamp: **the hash changes on every rebuild**.
 `VSIXInstaller` also refuses to install while an MSBuild worker is alive holding the
 files — check `Get-Process MSBuild` first.
-
-## Where the decisions live
-
-- [`plano-extensao-asp-classico.md`](plano-extensao-asp-classico.md) — architecture,
-  risks, milestones with completion criteria, and a record of every scope decision
-  with the measurement that supported it. **§12** is the list of what is still open.
-  *(in Portuguese)*
-- [`roteiro-marco-9-maquina-limpa.md`](roteiro-marco-9-maquina-limpa.md) — installing
-  on a clean machine, with the container's numbers pinned. *(in Portuguese)*
 
 ## Third party
 

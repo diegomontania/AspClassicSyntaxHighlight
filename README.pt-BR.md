@@ -43,7 +43,8 @@ sobre o código que já está em produção.
 - **Errar por omissão, nunca por excesso.** Arquivo malformado não pode gerar exceção
   nem região absurda; na dúvida, a extensão se cala.
 - **Medir antes de decidir.** Toda decisão de escopo carrega o número que a sustentou
-  (composição do corpus, custo em ms, prioridade no format map), registrado no plano.
+  (composição do corpus, custo em ms, prioridade no format map), e fica registrada
+  onde é aplicada: nos comentários do código ou na mensagem do commit que a tomou.
 
 ### O que fica de fora, e por quê
 
@@ -141,14 +142,6 @@ Para gerar o container sem deployar:
 O `.vsix` é um zip e carrega carimbo de tempo: **o hash muda a cada rebuild**. O
 `VSIXInstaller` também recusa instalar enquanto houver um worker do MSBuild vivo
 segurando os arquivos — confira `Get-Process MSBuild` antes.
-
-## Onde estão as decisões
-
-- [`plano-extensao-asp-classico.md`](plano-extensao-asp-classico.md) — arquitetura,
-  riscos, marcos com critério de pronto e o registro de cada decisão de escopo com a
-  medida que a sustentou. O **§12** é a lista do que segue aberto. *(em português)*
-- [`roteiro-marco-9-maquina-limpa.md`](roteiro-marco-9-maquina-limpa.md) — instalação
-  numa máquina limpa, com os números do container pinados. *(em português)*
 
 ## Terceiros
 
