@@ -94,7 +94,7 @@ AspClassic.slnx
 │   ├─ Package/              AspClassicPackage
 │   └─ Support/              AspBufferLocator, BufferParseCache
 ├─ AspClassic.Core.Tests     net10.0 — 208 testes, sem VS
-├─ AspClassic.Vsix.Tests     net48  — 101 testes, com dublês do SDK
+├─ AspClassic.Vsix.Tests     net48  — 102 testes, com dublês do SDK
 └─ tools/DefinitionsConverter
 ```
 
