@@ -4,11 +4,11 @@ Visual Studio 2026 does not recognize `.asp` as a language. The file opens, but 
 
 **Before** — VS 2026 on an unedited `.asp` file, with only what the IDE ships:
 
-![An .asp file in VS 2026 with the legacy WebForms colorizer: the ASP delimiters in green, everything else in plain text](images/without-extension.gif)
+![An .asp file in VS 2026 with the legacy WebForms colorizer: the ASP delimiters in green, everything else in plain text](https://i.imgur.com/O1LwK4Q.gif)
 
 **After** — the same file, unchanged, with AspClassic loaded:
 
-![The same .asp file with the extension loaded: keywords, strings, comments and numbers colored](images/with-extension.gif)
+![The same .asp file with the extension loaded: keywords, strings, comments and numbers colored](https://i.imgur.com/88Xnuc1.gif)
 
 ## The problem
 

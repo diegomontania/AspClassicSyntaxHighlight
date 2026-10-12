@@ -9,15 +9,5 @@
   "publisher": "aspclassicsyntaxhighlight",
   "private": false,
   "qna": true,
-  "repo": "https://github.com/diegomontania/AspClassicSyntaxHighlight",
-  "assetFiles": [
-    {
-      "pathOnDisk": "docs/without-extension.gif",
-      "targetPath": "images/without-extension.gif"
-    },
-    {
-      "pathOnDisk": "docs/with-extension.gif",
-      "targetPath": "images/with-extension.gif"
-    }
-  ]
+  "repo": "https://github.com/diegomontania/AspClassicSyntaxHighlight"
 }
