@@ -2,6 +2,8 @@
 
 [English](README.md) · **Português**
 
+<p align="center"><img src="AspClassic.Vsix/Resources/Icon-128.png" width="128" height="128" alt="Ícone: quatro barras verticais arredondadas, uma por cor da paleta da extensão"></p>
+
 Extensão do Visual Studio para **ASP clássico** (VBScript + HTML). Dá a arquivos `.asp`
 o tratamento que o VS 2026 reserva a linguagens de primeira classe — cor, estrutura e
 IntelliSense — sem exigir que o código seja migrado.
