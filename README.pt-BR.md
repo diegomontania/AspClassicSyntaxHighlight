@@ -73,13 +73,13 @@ sobre o código que já está em produção.
 |---|---|---|
 | Coloração TextMate | gramática + `language-configuration` | `AspClassic.Vsix/Grammars/` |
 | Coloração semântica nativa | classifier de projeção + formatos de cor ancorados no tipo legado | `AspClassic.Vsix/Coloring/`, `AspClassic.Core/Coloring/` |
-| Dobramento de blocos | `If`/`Sub`/`Function`/`Class`/`Property`/`For`/`Do`/`While`/`Select Case`/`With`, atravessando `<% %>`; JS por chaves | `AspClassic.Vsix/Outlining/`, `AspClassic.Core/Outlining/`, `AspClassic.Core/Structure/` |
+| Dobramento de blocos | `If`/`Sub`/`Function`/`Class`/`Property`/`For`/`Do`/`While`/`Select Case`/`With`, atravessando `<% %>`; JS por chaves. `Ctrl+M, Ctrl+O` (nativo) ou `Ctrl+Shift+M` (comando da extensão) colapsa os métodos (`Sub`/`Function`/`Property`) do arquivo | `AspClassic.Vsix/Outlining/`, `AspClassic.Core/Outlining/`, `AspClassic.Core/Structure/` |
 | Par destacado | bloco VBScript mais interno sob o cursor + `<% %>` e `"` | `AspClassic.Vsix/PairHighlight/`, `AspClassic.Core/PairFinding/` |
 | Guias de estrutura | linhas verticais de bloco no editor | `AspClassic.Vsix/Structure/` |
 | IntelliSense | completion, QuickInfo (hover), signature help | `AspClassic.Vsix/IntelliSense/` |
-| Ctrl+Click / Ir para definição | símbolos do arquivo e de includes | `AspClassic.Vsix/IntelliSense/AspCtrlClickMouseProcessor.cs`, `Commands/GoToDefinition.vsct` |
-| Includes `<!--#include file="...">` | resolução recursiva (teto 8, guarda de ciclo, só `file=`), consumida por definição e hover | `AspClassic.Core/Declarations/IncludeResolver.cs` |
-| Aviso de include não resolvido | o hover sobre a diretiva diz se resolveu e, se não, **por quê** (não encontrado, enraizado, acima de 1 MB, ilegível, caminho inválido) | `AspClassic.Vsix/IntelliSense/AspQuickInfoSource.cs` |
+| Ctrl+Click / Ir para definição | símbolos do arquivo e de includes; no caminho de um `<!--#include file="...">`, abre o arquivo incluído | `AspClassic.Vsix/IntelliSense/AspCtrlClickMouseProcessor.cs`, `Commands/GoToDefinition.vsct`, `IntelliSense/AspNavigation.cs` |
+| Includes `<!--#include file="...">` | resolução recursiva (teto 8, guarda de ciclo, só `file=`), consumida por definição, hover e clique no caminho | `AspClassic.Core/Declarations/IncludeResolver.cs` |
+| Aviso de include não resolvido | o hover sobre a diretiva diz se resolveu e, se não, **por quê** (não encontrado, enraizado, acima de 1 MB, ilegível, caminho inválido); quando resolve, ensina o `Ctrl+Click` para abrir | `AspClassic.Vsix/IntelliSense/AspQuickInfoSource.cs` |
 
 O caminho de `include` é **relativo ao diretório do arquivo que inclui** — o que o IIS
 faz com `file=`. Caminho enraizado não é resolvido.

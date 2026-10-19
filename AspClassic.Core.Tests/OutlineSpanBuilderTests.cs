@@ -1,6 +1,7 @@
 using System.Linq;
 using AspClassic.Core.Model;
 using AspClassic.Core.Outlining;
+using AspClassic.Core.Structure;
 using Xunit;
 
 namespace AspClassic.Core.Tests
@@ -126,6 +127,21 @@ namespace AspClassic.Core.Tests
         public void RegionsNulas_DevolveVazio()
         {
             Assert.Empty(OutlineSpanBuilder.Build("<% If a Then %>", null));
+        }
+
+        // O tipo do bloco viaja para o OutlineSpan: é ele que o tagger lê para
+        // marcar métodos como IsImplementation e habilitar o Collapse to
+        // Definitions nativo do editor.
+        [Theory]
+        [InlineData("<% Sub S() %>\r\nx\r\n<% End Sub %>", BlockKind.Sub)]
+        [InlineData("<% Function F() %>\r\nx\r\n<% End Function %>", BlockKind.Function)]
+        [InlineData("<% Property Get P() %>\r\nx\r\n<% End Property %>", BlockKind.Property)]
+        [InlineData("<% If a Then %>\r\nx\r\n<% End If %>", BlockKind.If)]
+        [InlineData("<% For i = 1 To 2 %>\r\nx\r\n<% Next %>", BlockKind.For)]
+        public void Kind_VemDaRegiao(string src, BlockKind esperado)
+        {
+            var span = Assert.Single(Build(src));
+            Assert.Equal(esperado, span.Kind);
         }
     }
 }

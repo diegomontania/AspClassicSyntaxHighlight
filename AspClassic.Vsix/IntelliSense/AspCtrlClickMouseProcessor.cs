@@ -149,6 +149,16 @@ namespace AspClassic.Vsix.IntelliSense
                 if (!mapped.HasValue) return false;
                 var cache = BufferParseCache.Get(buffer, AspParser.Parse);
                 cache.Get(out _, out var text, out var parse);
+
+                // A diretiva responde ANTES da palavra — a mesma precedência
+                // do Navigate, para a mão aparecer exatamente onde o clique
+                // vai navegar. Diretiva não resolvida não vira mão.
+                if (IncludeResolver.IsDirectiveAt(parse.Tokens, mapped.Value.Position))
+                {
+                    var include = IncludeResolver.DirectiveAt(text, parse, filePath, mapped.Value.Position);
+                    return include != null && include.Status == IncludeResolver.IncludeStatus.Resolved;
+                }
+
                 var word = AspNavigation.WordAt(text, mapped.Value.Position);
                 if (word.Length == 0) return false;
                 if (FileDeclarations.CollectWithPositions(parse)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using AspClassic.Core.Declarations;
+using AspClassic.Core.Lexing;
 using AspClassic.Core.Model;
 using Xunit;
 
@@ -304,6 +305,63 @@ namespace AspClassic.Core.Tests
             var r = IncludeResolver.Analyze("<!--#include file=\"a.asp\"-->", (string)null!);
 
             Assert.Same(IncludeResolver.AnalyzeResult.Empty, r);
+        }
+
+        // A posição dentro do token responde pela diretiva — é a regra que o
+        // Ctrl+Click usa para abrir o alvo. O token vai de "<!--#include" até
+        // o começo do "-->": o último caractere responde, o fechamento não.
+        [Fact]
+        public void DirectiveAt_PosicaoDentroDoToken_DevolveADiretiva()
+        {
+            File.WriteAllText(Path.Combine(_dir, "lib.asp"), "<% Function FA()\nEnd Function %>");
+            const string src = "<!--#include file=\"lib.asp\"-->";
+            var parse = AspParser.Parse(src);
+
+            var noCaminho = IncludeResolver.DirectiveAt(
+                src, parse, Base, src.IndexOf("lib.asp", StringComparison.Ordinal));
+
+            Assert.NotNull(noCaminho);
+            Assert.Equal(IncludeResolver.IncludeStatus.Resolved, noCaminho.Status);
+            Assert.Equal(Path.Combine(_dir, "lib.asp"), noCaminho.AttemptedPath);
+        }
+
+        [Fact]
+        public void DirectiveAt_ForaDoToken_DevolveNulo()
+        {
+            const string src = "<p>x</p><!--#include file=\"lib.asp\"-->";
+            var parse = AspParser.Parse(src);
+
+            Assert.Null(IncludeResolver.DirectiveAt(
+                src, parse, Base, src.IndexOf("<p>", StringComparison.Ordinal)));
+            Assert.Null(IncludeResolver.DirectiveAt(src, parse, Base, src.Length));
+        }
+
+        [Fact]
+        public void IsDirectiveAt_UltimoCaractereResponde_FechamentoNao()
+        {
+            const string src = "<!--#include file=\"lib.asp\"-->";
+            var parse = AspParser.Parse(src);
+            var token = parse.Tokens.First(t => t.Kind == TokenKind.IncludeDirective);
+
+            Assert.True(IncludeResolver.IsDirectiveAt(parse.Tokens, token.Start));
+            Assert.True(IncludeResolver.IsDirectiveAt(parse.Tokens, token.Start + token.Length - 1));
+            Assert.False(IncludeResolver.IsDirectiveAt(parse.Tokens, token.Start + token.Length));
+            Assert.False(IncludeResolver.IsDirectiveAt(parse.Tokens, token.Start - 1));
+            Assert.False(IncludeResolver.IsDirectiveAt(null, 0));
+        }
+
+        // virtual= é token de diretiva, mas a resolução não o cobre. A
+        // navegação usa IsDirectiveAt justamente para não cair na busca por
+        // palavra e abrir um destino errado.
+        [Fact]
+        public void DirectiveAt_Virtual_NaoTemAlvoMasContinuaSendoDiretiva()
+        {
+            const string src = "<!--#include virtual=\"/lib.asp\"-->";
+            var parse = AspParser.Parse(src);
+            var pos = src.IndexOf("lib", StringComparison.Ordinal);
+
+            Assert.True(IncludeResolver.IsDirectiveAt(parse.Tokens, pos));
+            Assert.Null(IncludeResolver.DirectiveAt(src, parse, Base, pos));
         }
     }
 }

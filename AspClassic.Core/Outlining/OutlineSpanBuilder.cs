@@ -45,7 +45,7 @@ namespace AspClassic.Core.Outlining
                 var collapsedEnd = spanEnd - (endLineBreak > 0 ? endLineBreak : 0);
                 if (collapsedEnd < spanStart) collapsedEnd = spanStart;
 
-                result.Add(new OutlineSpan(spanStart, spanEnd, spanStart, collapsedEnd, hint));
+                result.Add(new OutlineSpan(region.Kind, spanStart, spanEnd, spanStart, collapsedEnd, hint));
             }
             return result;
         }

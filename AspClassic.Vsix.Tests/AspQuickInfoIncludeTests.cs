@@ -131,6 +131,8 @@ namespace AspClassic.Vsix.Tests
 
             Assert.Contains(@"C:\site\lib.asp", texto);
             Assert.Contains(esperado, texto);
+            // O caminho do include não parece clicável: o hover ensina o atalho.
+            Assert.Contains("Ctrl+Click", texto);
         }
 
         // Fim a fim no que é testável por dentro: texto real -> Diagnose ->

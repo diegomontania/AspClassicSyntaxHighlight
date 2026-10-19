@@ -119,16 +119,13 @@ namespace AspClassic.Vsix.IntelliSense
                 : session.TextView.TextSnapshot.CreateTrackingSpan(0, 0, SpanTrackingMode.EdgeInclusive);
         }
 
-        // A diretiva sob o caret. O token vai de "<!--#include" até o começo do
-        // "-->", então o fim do token não responde (pos == Start + Length já
-        // está fora) — inclusive o texto no meio de file="...".
+        // A diretiva sob o caret. A regra do span vive no Core (IncludeResolver)
+        // porque a navegação também precisa dela: o hover e o Ctrl+Click não
+        // podem discordar sobre onde a diretiva começa e termina.
         internal static IncludeResolver.IncludeDiagnostic IncludeAt(
             System.Collections.Generic.IReadOnlyList<IncludeResolver.IncludeDiagnostic> diretivas, int pos)
         {
-            if (diretivas == null) return null;
-            foreach (var d in diretivas)
-                if (pos >= d.Start && pos < d.Start + d.Length) return d;
-            return null;
+            return IncludeResolver.DirectiveAt(diretivas, pos);
         }
 
         // O texto do hover. O caminho tentado é o que o usuário precisa ver
@@ -147,7 +144,7 @@ namespace AspClassic.Vsix.IntelliSense
             return d.Status switch
             {
                 IncludeResolver.IncludeStatus.Resolved =>
-                    "Include: " + d.AttemptedPath + nl + Definicoes(d.DeclarationCount),
+                    "Include: " + d.AttemptedPath + nl + Definicoes(d.DeclarationCount) + nl + AtalhoParaAbrir,
                 IncludeResolver.IncludeStatus.NotFound =>
                     "Include não encontrado: " + d.AttemptedPath + nl + RegraDoCaminho,
                 IncludeResolver.IncludeStatus.Rooted =>
@@ -164,6 +161,11 @@ namespace AspClassic.Vsix.IntelliSense
 
         private const string RegraDoCaminho =
             "file= é relativo à pasta deste arquivo (no IIS, caminho absoluto é virtual=).";
+
+        // O hover é onde o usuário descobre o Ctrl+Click: o caminho do include
+        // não parece clicável. Só aparece quando resolve — não se promete
+        // navegação para um alvo que não existe.
+        private const string AtalhoParaAbrir = "Ctrl+Click abre o arquivo incluído.";
 
         private static string Alvo(IncludeResolver.IncludeDiagnostic d) => d.AttemptedPath ?? d.IncludePath;
 

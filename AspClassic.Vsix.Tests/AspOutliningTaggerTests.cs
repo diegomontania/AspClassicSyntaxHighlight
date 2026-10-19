@@ -72,5 +72,23 @@ namespace AspClassic.Vsix.Tests
             Assert.NotEmpty(comSpans);
             Assert.Equal(comSpans.Count, semSpans.Count);
         }
+
+        // O Edit.CollapseToDefinitions do editor colapsa as regiões cujo tag
+        // tem IsImplementation == true. Métodos precisam estar marcados;
+        // blocos de controle não (o comando nativo os expande antes).
+        [Fact]
+        public void Tags_SoMetodosSaoImplementacao()
+        {
+            const string src = "<% Sub S() %>\r\n<% If a Then %>\r\nx\r\n<% End If %>\r\n<% End Sub %>";
+            var buffer = new TextBufferForTests(src);
+            var tagger = new AspOutliningTagger(buffer);
+
+            var tags = tagger.GetTags(Tudo(buffer.CurrentSnapshot)).ToList();
+
+            var sub = tags.Single(t => t.Span.Start == 0);
+            Assert.True(sub.Tag.IsImplementation);
+            var ifTag = tags.Single(t => t.Span.Start > 0);
+            Assert.False(ifTag.Tag.IsImplementation);
+        }
     }
 }

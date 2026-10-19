@@ -1,3 +1,5 @@
+using AspClassic.Core.Structure;
+
 namespace AspClassic.Core.Outlining
 {
     /// <summary>
@@ -7,8 +9,9 @@ namespace AspClassic.Core.Outlining
     /// </summary>
     public struct OutlineSpan
     {
-        public OutlineSpan(int start, int end, int collapsedStart, int collapsedEnd, string hint)
+        public OutlineSpan(BlockKind kind, int start, int end, int collapsedStart, int collapsedEnd, string hint)
         {
+            Kind = kind;
             Start = start;
             End = end;
             CollapsedStart = collapsedStart;
@@ -16,6 +19,9 @@ namespace AspClassic.Core.Outlining
             Hint = hint;
         }
 
+        // Tipo do bloco. O tagger usa isto para marcar métodos como região de
+        // implementação, que é o que o Collapse to Definitions do editor colapsa.
+        public BlockKind Kind { get; }
         public int Start { get; }
         public int End { get; }
         public int CollapsedStart { get; }

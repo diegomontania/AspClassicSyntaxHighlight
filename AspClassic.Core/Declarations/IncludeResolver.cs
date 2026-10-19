@@ -160,6 +160,42 @@ namespace AspClassic.Core.Declarations
             return new AnalyzeResult(arquivos, diretivas);
         }
 
+        // A diretiva cujo token cobre a posição. A regra do span mora aqui
+        // porque o hover e a navegação precisam da MESMA resposta: o token vai
+        // de "<!--#include" até o começo do "-->", então o fim do token não
+        // responde — inclusive o texto no meio de file="...".
+        public static IncludeDiagnostic DirectiveAt(
+            IReadOnlyList<IncludeDiagnostic> diretivas, int position)
+        {
+            if (diretivas == null) return null;
+            foreach (var d in diretivas)
+                if (position >= d.Start && position < d.Start + d.Length) return d;
+            return null;
+        }
+
+        // Diz se a posição cai no token de QUALQUER diretiva, inclusive
+        // virtual= (que a resolução não cobre). A navegação usa isto para dar
+        // precedência à diretiva: dentro dela, o caminho não é nome de função.
+        public static bool IsDirectiveAt(IReadOnlyList<Token> tokens, int position)
+        {
+            if (tokens == null) return false;
+            foreach (var token in tokens)
+                if (token.Kind == TokenKind.IncludeDirective
+                    && position >= token.Start && position < token.Start + token.Length)
+                    return true;
+            return false;
+        }
+
+        // Para quem tem o texto e o parse: só toca em disco quando a posição
+        // está dentro de uma diretiva. Clique em código comum não paga a
+        // análise dos includes.
+        public static IncludeDiagnostic DirectiveAt(
+            string text, ParseResult parse, string baseFilePath, int position)
+        {
+            if (!IsDirectiveAt(parse?.Tokens, position)) return null;
+            return DirectiveAt(Analyze(text, parse, baseFilePath).Directives, position);
+        }
+
         // O desfecho de UMA diretiva. Recebe a resposta do Combinar em vez de
         // perguntar de novo: quem pergunta é o Analyze.
         private static IncludeDiagnostic Desfecho(

@@ -48,8 +48,12 @@ namespace AspClassic.Vsix.Outlining
                 {
                     var span = new SnapshotSpan(snapshot, Span.FromBounds(o.Start, o.End));
                     var collapsed = new SnapshotSpan(snapshot, Span.FromBounds(o.CollapsedStart, o.CollapsedEnd));
+                    // IsImplementation é o que o Edit.CollapseToDefinitions
+                    // nativo colapsa (o handler do editor filtra exatamente
+                    // por essa flag). Sub/Function/Property são "definições";
+                    // If/For/HTML ficam de fora e são expandidos pelo comando.
                     result.Add(new TagSpan<IOutliningRegionTag>(
-                        span, new OutliningRegionTag(false, false, o.Hint, collapsed)));
+                        span, new OutliningRegionTag(false, OutlineKinds.IsMethod(o.Kind), o.Hint, collapsed)));
                 }
             }
             catch

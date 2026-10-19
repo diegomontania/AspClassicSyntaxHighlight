@@ -11,6 +11,12 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <GeneratePkgDefFile>true</GeneratePkgDefFile>
+    <!-- O alvo do VSSDK assume DeployExtension=true e copia para
+         Extensions\<Publisher>\<Name>\<Version>. No VS 2026 essa cópia não entra
+         no Extension Manager e, coexistindo com a instalação do VSIXInstaller
+         (mesmo ID), o VS descarta as duas do catálogo MEF. O deploy é explícito
+         no deploy-exp.ps1, via VSIXInstaller. -->
+    <DeployExtension>false</DeployExtension>
     <UseCodebase>true</UseCodebase>
     <IncludeAssemblyInVSIXContainer>true</IncludeAssemblyInVSIXContainer>
     <IncludeDebugSymbolsInVSIXContainer>false</IncludeDebugSymbolsInVSIXContainer>

@@ -20,12 +20,20 @@
           <ButtonText>Go To Definition (ASP Classic)</ButtonText>
         </Strings>
       </Button>
+      <Button guid="guidAspClassicCommands" id="cmdidCollapseMethods" priority="0x0101" type="Button">
+        <Parent guid="guidAspClassicCommands" id="grpAspClassic"/>
+        <Strings>
+          <ButtonText>Collapse Methods (ASP Classic)</ButtonText>
+        </Strings>
+      </Button>
     </Buttons>
   </Commands>
 
   <KeyBindings>
     <KeyBinding guid="guidAspClassicCommands" id="cmdidGoToDefinition"
                 editor="guidVSStd97" key1="F12" mod1="Control Shift"/>
+    <KeyBinding guid="guidAspClassicCommands" id="cmdidCollapseMethods"
+                editor="guidVSStd97" key1="M" mod1="Control Shift"/>
   </KeyBindings>
 
   <Symbols>
@@ -33,6 +41,7 @@
     <GuidSymbol name="guidAspClassicCommands" value="{5A1E2B3C-9D4E-4F5A-8B6C-7D8E9F0A1B2C}">
       <IDSymbol name="grpAspClassic" value="0x1000"/>
       <IDSymbol name="cmdidGoToDefinition" value="0x1001"/>
+      <IDSymbol name="cmdidCollapseMethods" value="0x1002"/>
     </GuidSymbol>
   </Symbols>
 </CommandTable>

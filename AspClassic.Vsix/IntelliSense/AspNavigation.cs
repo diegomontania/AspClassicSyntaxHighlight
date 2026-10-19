@@ -31,6 +31,20 @@ namespace AspClassic.Vsix.IntelliSense
                 if (!mapped.HasValue) return false;
 
                 BufferParseCache.Get(buffer, AspParser.Parse).Get(out var snapshot, out var text, out var parse);
+
+                // A diretiva responde ANTES da palavra: o texto dentro do
+                // file="..." não é declaração, e clicar nele deve abrir o alvo.
+                // Se a diretiva existe mas não resolve (ou é virtual=, que a
+                // resolução não cobre), não se tenta interpretar o caminho
+                // como nome de função — o hover já explica o motivo.
+                if (IncludeResolver.IsDirectiveAt(parse.Tokens, mapped.Value.Position))
+                {
+                    var include = IncludeResolver.DirectiveAt(text, parse, filePath, mapped.Value.Position);
+                    if (include == null || include.Status != IncludeResolver.IncludeStatus.Resolved)
+                        return false;
+                    return OpenAndMove(include.AttemptedPath, 0);
+                }
+
                 var word = WordAt(text, mapped.Value.Position);
                 if (word.Length == 0) return false;
 
