@@ -47,20 +47,29 @@ $builtManifest = Join-Path $PSScriptRoot "AspClassic.Vsix\bin\$Configuration\net
 $identity = [regex]::Match((Get-Content $builtManifest -Raw),
     'Id="(AspClassicSyntaxHighlight[^"]*)"\s+Version="([^"]+)"')
 if (-not $identity.Success) { throw "Identity not found in $builtManifest" }
+$newId = $identity.Groups[1].Value
 $newVersion = [version]$identity.Groups[2].Value
 
 $major = $vs.installationVersion.Split('.')[0]
 $hive = Join-Path $env:LOCALAPPDATA "Microsoft\VisualStudio\$major.0_$InstanceId$RootSuffix"
 $installedVersion = $null
+$oldIds = New-Object System.Collections.Generic.List[string]
 Get-ChildItem (Join-Path $hive "Extensions") -Recurse -Filter "extension.vsixmanifest" -ErrorAction SilentlyContinue |
     ForEach-Object {
         $m = [regex]::Match((Get-Content $_.FullName -Raw),
             'Id="(AspClassicSyntaxHighlight[^"]*)"\s+Version="([^"]+)"')
-        if ($m.Success) {
-            $version = [version]$m.Groups[2].Value
-            if ($null -eq $installedVersion -or $version -gt $installedVersion) {
-                $installedVersion = $version
-            }
+        if (-not $m.Success) { return }
+        $id = $m.Groups[1].Value
+        $version = [version]$m.Groups[2].Value
+        if ($id -ne $newId) {
+            # Identidade antiga (troca de publisher mudou o GUID): precisa sair
+            # antes, senao as duas registram o MESMO Package GUID. A pending
+            # deletion e de outro ID, entao nao derruba a instalacao nova.
+            if (-not $oldIds.Contains($id)) { $oldIds.Add($id) }
+            return
+        }
+        if ($null -eq $installedVersion -or $version -gt $installedVersion) {
+            $installedVersion = $version
         }
     }
 if ($null -ne $installedVersion -and $newVersion -le $installedVersion) {
@@ -68,6 +77,12 @@ if ($null -ne $installedVersion -and $newVersion -le $installedVersion) {
 }
 
 $installer = Join-Path $vs.installationPath "Common7\IDE\VSIXInstaller.exe"
+foreach ($oldId in $oldIds) {
+    $oldLog = Join-Path $env:TEMP "AspClassic-remove-old-$RootSuffix.log"
+    Start-Process -FilePath $installer -Wait -ArgumentList @(
+        '/quiet', "/rootsuffix:$RootSuffix", "/instanceIds:$InstanceId",
+        "/logFile:$oldLog", "/uninstall:$oldId") | Out-Null
+}
 $installLog = Join-Path $env:TEMP "AspClassic-install-$RootSuffix.log"
 $install = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @(
     '/quiet', "/rootsuffix:$RootSuffix", "/instanceIds:$InstanceId",
