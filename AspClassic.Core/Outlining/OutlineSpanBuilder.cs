@@ -8,10 +8,10 @@ namespace AspClassic.Core.Outlining
     /// Conversão pura de Region em OutlineSpan — a mesma que o tagger fazia com
     /// ITextSnapshot.GetLineFromPosition. Regras (espelham o editor):
     /// 1. O span cobre linhas inteiras: da primeira linha de Region.Start até o
-    ///    fim da linha de Region.End, incluindo a quebra de linha.
-    /// 2. O span colapsado termina ANTES da quebra de linha da última linha do
-    ///    bloco: incluir a quebra cola a linha seguinte ao texto colapsado e o
-    ///    hit-test de mouse do editor lança NRE sobre a borda (VS 2026).
+    ///    FIM da linha de Region.End, sem a quebra de linha seguinte.
+    /// 2. A quebra depois do fechador fica FORA do span. Incluí-la elide o
+    ///    terminador junto com o bloco e a linha seguinte é renderizada ao lado
+    ///    do "...", na mesma linha visual (medido no WebForms e no JS).
     /// 3. Posições são clampadas a [0, text.Length - 1] (comportamento do
     ///    snapshot do editor para posições no fim do buffer).
     /// 4. Bloco degenerado (span vazio) não gera outline.
@@ -34,18 +34,18 @@ namespace AspClassic.Core.Outlining
                 var endLine = LineIndex.Of(lineStarts, Math.Min(region.End, clamp));
 
                 var spanStart = lineStarts[startLine];
-                var spanEnd = endLine + 1 < lineStarts.Length ? lineStarts[endLine + 1] : text.Length;
+                var lastLineEnd = endLine + 1 < lineStarts.Length ? lineStarts[endLine + 1] : text.Length;
+                // A quebra depois do fechador NÃO entra no span: o editor elide
+                // o span inteiro, e elidir o terminador cola o próximo texto ao
+                // "..." (mesma linha visual) em vez de deixá-lo na linha de baixo.
+                var spanEnd = lastLineEnd - LineBreakLength(text, lineStarts[endLine], lastLineEnd);
                 if (spanEnd <= spanStart) continue;
 
                 var startLineEnd = startLine + 1 < lineStarts.Length ? lineStarts[startLine + 1] : text.Length;
                 var startLineLength = startLineEnd - spanStart - LineBreakLength(text, spanStart, startLineEnd);
                 var hint = text.Substring(spanStart, Math.Min(startLineLength, 100)).TrimEnd() + " ...";
 
-                var endLineBreak = LineBreakLength(text, lineStarts[endLine], spanEnd);
-                var collapsedEnd = spanEnd - (endLineBreak > 0 ? endLineBreak : 0);
-                if (collapsedEnd < spanStart) collapsedEnd = spanStart;
-
-                result.Add(new OutlineSpan(region.Kind, spanStart, spanEnd, spanStart, collapsedEnd, hint));
+                result.Add(new OutlineSpan(region.Kind, spanStart, spanEnd, spanStart, spanEnd, hint));
             }
             return result;
         }

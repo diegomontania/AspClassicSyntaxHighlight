@@ -1,10 +1,18 @@
 # Dev loop: builds the VSIX and installs it into the Experimental instance with
-# VSIXInstaller (the Extension Manager API). The VSSDK deploy target defaults
-# DeployExtension=true and copies the extension to
-# Extensions\<Publisher>\<Name>\<Version>; in VS 2026 that copy is not registered
-# by the Extension Manager and, when it coexists with the VSIXInstaller copy
-# (same extension ID), VS drops both from the MEF catalog. So the build does not
-# deploy; installation is explicit here.
+# VSIXInstaller (the Extension Manager API).
+#
+# Do NOT uninstall before installing. VSIXInstaller records the removed folder in
+# a pending-deletion list that the next Visual Studio start processes; when the
+# reinstall uses the same extension ID, the pending deletion takes the new
+# registration down with it and the extension disappears from the MEF catalog.
+# An install with a HIGHER version upgrades in a single transaction (old folder
+# deleted by the same commit), so bump Version in source.extension.vsixmanifest
+# before running this script.
+#
+# The VSSDK deploy target (DeployExtension) is disabled in the csproj: it copies
+# to Extensions\<Publisher>\<Name>\<Version>, a copy the Extension Manager does
+# not register. If that copy coexists with the VSIXInstaller one (same ID), VS
+# drops both.
 param(
     [string]$Configuration = "Debug",
     [string]$InstanceId = "d608b307",
@@ -33,17 +41,33 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $vsix = Join-Path $PSScriptRoot "AspClassic.Vsix\bin\$Configuration\net48\AspClassic.Vsix.vsix"
 if (-not (Test-Path $vsix)) { throw "VSIX not generated: $vsix" }
 
+# Same-version install is a no-op, so the new DLLs would never reach the hive.
+# Require a version bump before deploying, and fail with the reason.
+$builtManifest = Join-Path $PSScriptRoot "AspClassic.Vsix\bin\$Configuration\net48\extension.vsixmanifest"
+$identity = [regex]::Match((Get-Content $builtManifest -Raw),
+    'Id="(AspClassicSyntaxHighlight[^"]*)"\s+Version="([^"]+)"')
+if (-not $identity.Success) { throw "Identity not found in $builtManifest" }
+$newVersion = [version]$identity.Groups[2].Value
+
+$major = $vs.installationVersion.Split('.')[0]
+$hive = Join-Path $env:LOCALAPPDATA "Microsoft\VisualStudio\$major.0_$InstanceId$RootSuffix"
+$installedVersion = $null
+Get-ChildItem (Join-Path $hive "Extensions") -Recurse -Filter "extension.vsixmanifest" -ErrorAction SilentlyContinue |
+    ForEach-Object {
+        $m = [regex]::Match((Get-Content $_.FullName -Raw),
+            'Id="(AspClassicSyntaxHighlight[^"]*)"\s+Version="([^"]+)"')
+        if ($m.Success) {
+            $version = [version]$m.Groups[2].Value
+            if ($null -eq $installedVersion -or $version -gt $installedVersion) {
+                $installedVersion = $version
+            }
+        }
+    }
+if ($null -ne $installedVersion -and $newVersion -le $installedVersion) {
+    throw "Version $newVersion is not newer than the installed $installedVersion. Bump Version in AspClassic.Vsix\source.extension.vsixmanifest before deploying."
+}
+
 $installer = Join-Path $vs.installationPath "Common7\IDE\VSIXInstaller.exe"
-$extensionId = "AspClassicSyntaxHighlight.09f4c1b2-5e7d-4a3b-9c8e-2d6f0a7b3e51"
-
-# Uninstall the previous registration first: installing the same version over
-# itself is a no-op and would keep the old DLLs. This fails harmlessly when the
-# extension is not installed yet.
-$uninstallLog = Join-Path $env:TEMP "AspClassic-uninstall-$RootSuffix.log"
-Start-Process -FilePath $installer -Wait -ArgumentList @(
-    '/quiet', "/rootsuffix:$RootSuffix", "/instanceIds:$InstanceId",
-    "/logFile:$uninstallLog", "/uninstall:$extensionId") | Out-Null
-
 $installLog = Join-Path $env:TEMP "AspClassic-install-$RootSuffix.log"
 $install = Start-Process -FilePath $installer -Wait -PassThru -ArgumentList @(
     '/quiet', "/rootsuffix:$RootSuffix", "/instanceIds:$InstanceId",
@@ -54,11 +78,9 @@ if ($install.ExitCode -ne 0) {
 
 # VSIXInstaller updates the Extension Manager caches; the MEF catalog is separate
 # and is rebuilt from scratch when ComponentModelCache is cleared.
-$major = $vs.installationVersion.Split('.')[0]
-$hive = Join-Path $env:LOCALAPPDATA "Microsoft\VisualStudio\$major.0_$InstanceId$RootSuffix"
 $marker = Join-Path $hive "Extensions\extensions.configurationchanged"
 if (-not (Test-Path $marker)) { New-Item -ItemType File -Path $marker | Out-Null }
 (Get-Item $marker).LastWriteTime = Get-Date
 Remove-Item (Join-Path $hive "ComponentModelCache\*") -Recurse -Force -ErrorAction SilentlyContinue
 
-Write-Host "Installed $vsix into $RootSuffix ($InstanceId); MEF cache cleared: $hive"
+Write-Host "Installed $vsix ($newVersion) into $RootSuffix ($InstanceId); MEF cache cleared: $hive"
