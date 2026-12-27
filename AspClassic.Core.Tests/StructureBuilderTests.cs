@@ -209,6 +209,29 @@ namespace AspClassic.Core.Tests
             AssertRegions("<% While cond\nWend %>", (BlockKind.While, 1, 2));
         }
 
+        [Fact]
+        public void WhileLogoDepoisDeLoop_AbreBloco()
+        {
+            AssertRegions("<% Do\nx = 1\nLoop\nWhile cond\nWend %>",
+                (BlockKind.Do, 1, 3), (BlockKind.While, 4, 5));
+            AssertRegions("<% Do\nLoop %>\n<% While cond\nWend %>",
+                (BlockKind.Do, 1, 2), (BlockKind.While, 3, 4));
+        }
+
+        [Fact]
+        public void WhileNaLinhaDepoisDeDo_AbreBloco()
+        {
+            AssertRegions("<% Do\nWhile cond\nWend\nLoop %>",
+                (BlockKind.Do, 1, 4), (BlockKind.While, 2, 3));
+        }
+
+        [Fact]
+        public void LoopWhileComContinuacaoDeLinha_NaoAbreBloco()
+        {
+            AssertRegions("<% Do\nLoop _\nWhile cond\nWend %>", (BlockKind.Do, 1, 2));
+            AssertRegions("<% Do _\nWhile cond\nLoop %>", (BlockKind.Do, 1, 3));
+        }
+
         // Next com variável; For Each
 
         [Fact]

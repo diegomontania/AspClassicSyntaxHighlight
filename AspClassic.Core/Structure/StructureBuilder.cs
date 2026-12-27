@@ -13,7 +13,7 @@ namespace AspClassic.Core.Structure
         {
             var stack = new BlockStack();
             var regions = new List<Region>();
-            string prev = null; // palavra-chave anterior (para Do While / Loop While)
+            string prev = null; // palavra-chave anterior (para Exit Sub/Function/For...)
 
             for (int i = 0; i < tokens.Count; i++)
             {
@@ -35,7 +35,7 @@ namespace AspClassic.Core.Structure
                     case "for": stack.Push(BlockKind.For, t.Start, t.End, t.Line); break;
                     case "do": stack.Push(BlockKind.Do, t.Start, t.End, t.Line); break;
                     case "while":
-                        if (prev != "do" && prev != "loop") stack.Push(BlockKind.While, t.Start, t.End, t.Line);
+                        if (!CompletaDoOuLoop(tokens, i)) stack.Push(BlockKind.While, t.Start, t.End, t.Line);
                         break;
                     case "select": stack.Push(BlockKind.SelectCase, t.Start, t.End, t.Line); break;
                     case "with": stack.Push(BlockKind.With, t.Start, t.End, t.Line); break;
@@ -107,6 +107,18 @@ namespace AspClassic.Core.Structure
             var open = stack.Pop();
             if (closerEnd > open.Start)
                 regions.Add(new Region(kind, open.Start, closerEnd, open.Line, closerLine, open.OpenerEnd, closerStart));
+        }
+
+        // "Do While" e "Loop While" são um comando só quando o While vem logo depois,
+        // na mesma linha lógica. Em outra linha ou em outro segmento <% %>, ele
+        // abre um While ... Wend próprio. Limite: o lexer não emite ":", então
+        // "Loop : While x" na mesma linha ainda é lido como "Loop While x".
+        private static bool CompletaDoOuLoop(IReadOnlyList<Token> tokens, int whileIndex)
+        {
+            int j = whileIndex - 1;
+            while (j >= 0 && tokens[j].Kind == TokenKind.NewLine && tokens[j].IsContinuation) j--;
+            if (j < 0 || tokens[j].Kind != TokenKind.Keyword) return false;
+            return tokens[j].Text == "do" || tokens[j].Text == "loop";
         }
 
         // If de uma linha: há código depois do Then na mesma linha lógica.
