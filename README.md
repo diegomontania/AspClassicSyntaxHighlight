@@ -116,8 +116,9 @@ the extension's `net48` and the tests' `net10.0` at the same time.
 `DefinitionsSyncTests`, which runs the real converter and compares line by line. See
 [`AspClassic.Core/Definitions/README.md`](AspClassic.Core/Definitions/README.md).
 
-The test corpus is in
-[`AspClassic.Core.Tests/Corpus`](AspClassic.Core.Tests/Corpus)
+The test corpus is a small set of `.asp` files written by hand for this project — what
+each one covers is in
+[`AspClassic.Core.Tests/Corpus/LEIA-ME.md`](AspClassic.Core.Tests/Corpus/LEIA-ME.md)
 *(in Portuguese)*.
 
 ## Build, test and deploy

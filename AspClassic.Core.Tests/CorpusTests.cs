@@ -4,6 +4,8 @@ using Xunit;
 namespace AspClassic.Core.Tests
 {
     // Golden files: uma linha por região, formato "Kind linhaInicio-linhaFim".
+    // Os exemplos foram escritos à mão para o projeto, em UTF-8 sem BOM — ver
+    // Corpus/LEIA-ME.md.
     public class CorpusTests
     {
         public static IEnumerable<object[]> CorpusFiles()

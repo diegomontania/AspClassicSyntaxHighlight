@@ -122,7 +122,7 @@ namespace AspClassic.Vsix.Tests
 
             var m = Regex.Match(manifesto, @"<Identity\b[^>]*\bPublisher=""([^""]*)""");
             Assert.True(m.Success, "atributo Publisher não encontrado no <Identity> do manifesto");
-            Assert.Equal("Asp Classic Syntax Highlight", m.Groups[1].Value);
+            Assert.Equal("diegomontania", m.Groups[1].Value);
         }
 
         /// <summary>

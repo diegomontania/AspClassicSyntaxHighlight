@@ -115,8 +115,9 @@ pelo `net10.0` dos testes ao mesmo tempo.
 que roda o conversor de verdade e compara linha a linha. Ver
 [`AspClassic.Core/Definitions/README.md`](AspClassic.Core/Definitions/README.md).
 
-O corpus de teste está em
-[`AspClassic.Core.Tests/Corpus`](AspClassic.Core.Tests/Corpus).
+O corpus de teste é um conjunto pequeno de arquivos `.asp` escritos à mão para este
+projeto — o que cada um cobre está em
+[`AspClassic.Core.Tests/Corpus/LEIA-ME.md`](AspClassic.Core.Tests/Corpus/LEIA-ME.md).
 
 ## Build, teste e deploy
 
