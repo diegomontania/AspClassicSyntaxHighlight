@@ -4,7 +4,7 @@
 
 **[Instalar pelo Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=diegomontania.ASPClassicSyntaxHighlight)**
 
-<p align="center"><img src="AspClassic.Vsix/Resources/Icon-128.png" width="128" height="128" alt="Ícone: quatro barras verticais arredondadas, uma por cor da paleta da extensão"></p>
+<p align="center"><img src="AspClassic.Vsix/Resources/Icon-128.png" width="128" height="128" alt="Ícone: quatro linhas de código, uma por cor da paleta da extensão, em fundo azul-escuro"></p>
 
 Extensão do Visual Studio para **ASP clássico** (VBScript + HTML). Dá a arquivos `.asp`
 o tratamento que o VS 2026 reserva a linguagens de primeira classe — cor, estrutura e

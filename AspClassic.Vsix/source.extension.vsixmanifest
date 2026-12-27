@@ -6,7 +6,7 @@
          se diferirem, ele recusa com "Publisher display name (...) in Marketplace and
          Author name (...) in the extension need to be the same to publish the
          extension". Nada no build avisa — só a publicação. Medido em 2026-10-11. -->
-    <Identity Id="AspClassicSyntaxHighlight.40c1ed6c-772c-42fb-9cab-926ce6be8efc" Version="1.2.2" Language="en-US" Publisher="diegomontania" />
+    <Identity Id="AspClassicSyntaxHighlight.40c1ed6c-772c-42fb-9cab-926ce6be8efc" Version="1.2.3" Language="en-US" Publisher="diegomontania" />
     <DisplayName>ASP Classic Syntax Highlight</DisplayName>
     <Description xml:space="preserve">Coloring, outlining, IntelliSense (completion, QuickInfo, signature help), pairwise delimiter highlight and Go To Definition for classic ASP (VBScript + HTML) files.</Description>
     <!-- A ordem dos filhos de <Metadata> é uma xs:sequence, não uma escolha livre
