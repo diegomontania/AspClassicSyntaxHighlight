@@ -2,6 +2,8 @@
 
 [English](README.md) · **Português**
 
+**[Instalar pelo Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=diegomontania.ASPClassicSyntaxHighlight)**
+
 <p align="center"><img src="AspClassic.Vsix/Resources/Icon-128.png" width="128" height="128" alt="Ícone: quatro barras verticais arredondadas, uma por cor da paleta da extensão"></p>
 
 Extensão do Visual Studio para **ASP clássico** (VBScript + HTML). Dá a arquivos `.asp`
@@ -11,7 +13,7 @@ IntelliSense — sem exigir que o código seja migrado.
 | | |
 |---|---|
 | Alvo | VS 2022+ (`[17.0, 19.0)`), `amd64` |
-| Versão | 1.2.0 |
+| Versão | [A mais recente no Marketplace](https://marketplace.visualstudio.com/items?itemName=diegomontania.ASPClassicSyntaxHighlight) |
 | Licença | MIT |
 
 | Sem a extensão | Com a extensão |
