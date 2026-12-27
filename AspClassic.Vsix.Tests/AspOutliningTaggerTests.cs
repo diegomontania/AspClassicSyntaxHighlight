@@ -50,7 +50,10 @@ namespace AspClassic.Vsix.Tests
             {
                 Assert.True(tag.Span.Start >= 0 && tag.Span.End <= Fonte.Length);
                 Assert.False(tag.Tag.IsDefaultCollapsed);
-                Assert.NotNull(tag.Tag.CollapsedForm);
+                // só o "...": a primeira linha continua no editor, no lugar dela
+                Assert.Equal("...", tag.Tag.CollapsedForm);
+                Assert.Equal("<% If a Then %>".Length, tag.Span.Start.Position);
+                Assert.Equal(Fonte, ((SnapshotSpan)tag.Tag.CollapsedHintForm).GetText());
             }
         }
 
@@ -85,9 +88,9 @@ namespace AspClassic.Vsix.Tests
 
             var tags = tagger.GetTags(Tudo(buffer.CurrentSnapshot)).ToList();
 
-            var sub = tags.Single(t => t.Span.Start == 0);
+            var sub = tags.Single(t => t.Span.Start == "<% Sub S() %>".Length);
             Assert.True(sub.Tag.IsImplementation);
-            var ifTag = tags.Single(t => t.Span.Start > 0);
+            var ifTag = tags.Single(t => t.Span.Start > "<% Sub S() %>".Length);
             Assert.False(ifTag.Tag.IsImplementation);
         }
     }

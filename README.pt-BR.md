@@ -46,7 +46,7 @@ sobre o código que já está em produção.
 - **A lógica independente do IDE mora fora do IDE.** Lexer, parser, classificador,
   pares, dobra e resolução de include vivem em `AspClassic.Core`, que **não referencia
   o VS SDK**. É por isso que eles são testáveis com `dotnet test`, sem abrir o Visual
-  Studio, e é lá que estão as 208 provas.
+  Studio, e é lá que estão as 205 provas.
 - **Errar por omissão, nunca por excesso.** Arquivo malformado não pode gerar exceção
   nem região absurda; na dúvida, a extensão se cala.
 - **Medir antes de decidir.** Toda decisão de escopo carrega o número que a sustentou
@@ -101,8 +101,8 @@ AspClassic.slnx
 │   ├─ Coloring/  Outlining/  PairHighlight/  Structure/  IntelliSense/
 │   ├─ Package/              AspClassicPackage
 │   └─ Support/              AspBufferLocator, BufferParseCache
-├─ AspClassic.Core.Tests     net10.0 — 208 testes, sem VS
-├─ AspClassic.Vsix.Tests     net48  — 102 testes, com dublês do SDK
+├─ AspClassic.Core.Tests     net10.0 — 205 testes, sem VS
+├─ AspClassic.Vsix.Tests     net48  — 103 testes, com dublês do SDK
 └─ tools/DefinitionsConverter
 ```
 

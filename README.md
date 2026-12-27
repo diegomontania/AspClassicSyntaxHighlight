@@ -47,7 +47,7 @@ usable over code that is already in production.
 - **Logic that does not need the IDE lives outside the IDE.** Lexer, parser,
   classifier, pairs, folding and include resolution live in `AspClassic.Core`, which
   **does not reference the VS SDK**. That is why they are testable with `dotnet test`,
-  without opening Visual Studio, and that is where the 208 tests live.
+  without opening Visual Studio, and that is where the 205 tests live.
 - **Fail by omission, never by excess.** A malformed file must not produce an
   exception or an absurd region; when in doubt, the extension stays quiet.
 - **Measure before deciding.** Every scope decision carries the number that supported
@@ -102,8 +102,8 @@ AspClassic.slnx
 │   ├─ Coloring/  Outlining/  PairHighlight/  Structure/  IntelliSense/
 │   ├─ Package/              AspClassicPackage
 │   └─ Support/              AspBufferLocator, BufferParseCache
-├─ AspClassic.Core.Tests     net10.0 — 208 tests, no VS
-├─ AspClassic.Vsix.Tests     net48  — 102 tests, with SDK doubles
+├─ AspClassic.Core.Tests     net10.0 — 205 tests, no VS
+├─ AspClassic.Vsix.Tests     net48  — 103 tests, with SDK doubles
 └─ tools/DefinitionsConverter
 ```
 

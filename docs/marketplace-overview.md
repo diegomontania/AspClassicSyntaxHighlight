@@ -41,7 +41,7 @@ Rewriting the legacy is not on the table. This extension exists to make the edit
 
 - **Work with the editor, not against it.** The extension adds to what Visual Studio already does rather than replacing it. Where the host already delivers (HTML color, folding of HTML elements), the extension stays out, so behavior follows your theme and does not break when the IDE version changes.
 - **One analysis, several views.** The lexer runs once per buffer and feeds color, folding, pairs, structure and IntelliSense. There is no scanner per feature.
-- **Logic that does not need the IDE lives outside the IDE.** Lexer, parser, classifier, pairs, folding and include resolution live in `AspClassic.Core`, which does not reference the Visual Studio SDK. That is why they are testable with `dotnet test`, without opening Visual Studio, and that is where the 208 tests live.
+- **Logic that does not need the IDE lives outside the IDE.** Lexer, parser, classifier, pairs, folding and include resolution live in `AspClassic.Core`, which does not reference the Visual Studio SDK. That is why they are testable with `dotnet test`, without opening Visual Studio, and that is where the 205 tests live.
 - **Fail by omission, never by excess.** A malformed file must not produce an exception or an absurd region. When in doubt, the extension stays quiet.
 - **Measure before deciding.** Every scope decision carries the number that supported it (corpus composition, cost in ms, priority in the format map), recorded in the plan.
 

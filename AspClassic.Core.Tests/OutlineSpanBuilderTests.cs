@@ -16,55 +16,50 @@ namespace AspClassic.Core.Tests
         }
 
         [Fact]
-        public void RegiaoUnica_SpanCobreLinhasInteiras_SemAQuebraSeguinte()
+        public void RegiaoUnica_ComecaNoFimDoCabecalho_SemAQuebraSeguinte()
         {
             var src = "<% If a Then %>\r\n<div>\r\n<% End If %>\r\n</div>";
             var spans = Build(src);
             Assert.Single(spans);
             var s = spans[0];
-            Assert.Equal(0, s.Start);
+            // a linha do If fica de fora: continua sendo código, alinhado e colorido
+            Assert.Equal("<% If a Then %>".Length, s.Start);
+            Assert.Equal(0, s.HintStart);
             // span termina no fim do conteúdo do End If; a quebra que separa a
             // linha seguinte fica FORA — elidi-la cola o </div> no "..."
             var endIfLineEnd = src.IndexOf("</div>", System.StringComparison.Ordinal);
             Assert.Equal(endIfLineEnd - 2, s.End);
-            Assert.Equal(endIfLineEnd - 2, s.CollapsedEnd);
-            Assert.Equal("<% If a Then %> ...", s.Hint);
+            Assert.Equal(endIfLineEnd - 2, s.HintEnd);
         }
 
         [Fact]
         public void RegioesAninhadas_PaiContemFilho()
         {
             // Caso do bug real: Function com For dentro. O filho precisa ficar
-            // estritamente dentro do pai, e o collapsed do filho dentro do
-            // collapsed do pai — sem sobreposição parcial.
+            // estritamente dentro do pai — sem sobreposição parcial.
             var src = "<% Function F() %>\r\n<% For i = 1 To 2 %>\r\nx\r\n<% Next %>\r\n<% End Function %>\r\nnext";
             var spans = Build(src);
             Assert.Equal(2, spans.Length);
 
-            var parent = spans.Single(s => s.Start == 0);
-            var child = spans.Single(s => s.Start != 0);
+            var parent = spans.Single(s => s.Kind == BlockKind.Function);
+            var child = spans.Single(s => s.Kind == BlockKind.For);
 
             Assert.True(parent.Start <= child.Start);
             Assert.True(child.End <= parent.End);
-            Assert.True(parent.CollapsedStart <= child.CollapsedStart);
-            Assert.True(child.CollapsedEnd <= parent.CollapsedEnd);
 
             // o pai termina antes da quebra que separa a linha do "next"
             var nextLine = src.IndexOf("next", System.StringComparison.Ordinal);
             Assert.Equal(nextLine - 2, parent.End);
-            Assert.Equal(parent.End, parent.CollapsedEnd);
-            Assert.Equal("<% Function F() %> ...", parent.Hint);
+            Assert.Equal("<% Function F() %>".Length, parent.Start);
         }
 
         [Fact]
-        public void UltimaLinhaSemQuebraFinal_ColapsadoIgualSpan()
+        public void UltimaLinhaSemQuebraFinal_VaiAteOFimDoTexto()
         {
             var src = "<% If a Then %>\r\nb\r\n<% End If %>";
             var spans = Build(src);
             Assert.Single(spans);
             Assert.Equal(src.Length, spans[0].End);
-            // sem quebra final, nada a excluir do collapsed
-            Assert.Equal(spans[0].End, spans[0].CollapsedEnd);
         }
 
         [Fact]
@@ -75,29 +70,27 @@ namespace AspClassic.Core.Tests
             Assert.Single(spans);
             var nextLine = src.IndexOf("</div>", System.StringComparison.Ordinal);
             Assert.Equal(nextLine - 1, spans[0].End);
-            Assert.Equal(spans[0].End, spans[0].CollapsedEnd);
         }
 
+        // Só a primeira linha ficaria visível, e ela já é o bloco inteiro.
         [Fact]
-        public void BlocoDeUmaLinha_GeraSpanDeUmaLinha()
+        public void BlocoDeUmaLinha_NaoGeraSpan()
         {
-            var src = "<% Sub S() : End Sub %>\r\nx";
-            var spans = Build(src);
-            Assert.Single(spans);
-            var s = spans[0];
-            Assert.Equal(0, s.Start);
-            Assert.Equal(src.IndexOf("x", System.StringComparison.Ordinal) - 2, s.End);
-            Assert.Equal(s.End, s.CollapsedEnd);
+            Assert.Empty(Build("<% Sub S() : End Sub %>\r\nx"));
         }
 
-        [Fact]
-        public void Hint_CapadoEm100Caracteres()
+        // Bug visual: o recuo entrava no span e era redesenhado dentro da caixa
+        // do "...", deslocado para a direita em relação ao resto do código.
+        [Theory]
+        [InlineData("    ")]
+        [InlineData("\t\t")]
+        public void BlocoComRecuo_RecuoEPrimeiraLinhaFicamForaDoSpan(string recuo)
         {
-            var first = new string('a', 150);
-            var src = "<% If " + first + " Then %>\r\nb\r\n<% End If %>";
-            var spans = Build(src);
-            Assert.Single(spans);
-            Assert.Equal(100 + 4, spans[0].Hint.Length); // 100 + " ..."
+            var src = "<%\r\n" + recuo + "If a Then  \r\n" + recuo + "b\r\n" + recuo + "End If\r\n%>";
+            var span = Assert.Single(Build(src));
+            // os espaços no fim da linha entram, para o "..." encostar no Then
+            Assert.Equal(src.IndexOf("Then", System.StringComparison.Ordinal) + 4, span.Start);
+            Assert.Equal(src.IndexOf("End If", System.StringComparison.Ordinal) + 6, span.End);
         }
 
         [Fact]
@@ -154,7 +147,7 @@ namespace AspClassic.Core.Tests
         {
             var src = "<% Function Foo() %>\r\nx\r\n<% End Function %>\r\n<% Function Bar() %>\r\ny\r\n<% End Function %>";
             var spans = OutlineSpanBuilder.Build(src, AspParser.Parse(src).AllRegions);
-            var foo = spans.Single(s => s.Hint.Contains("Function Foo"));
+            var foo = spans.Single(s => src.Substring(s.HintStart).StartsWith("<% Function Foo", System.StringComparison.Ordinal));
             var barStart = src.IndexOf("<% Function Bar", System.StringComparison.Ordinal);
             Assert.Equal(barStart - 2, foo.End);
         }
@@ -164,7 +157,7 @@ namespace AspClassic.Core.Tests
         {
             var src = "<script>\r\nfunction foo() {\r\n  x();\r\n}\r\nfunction bar() {\r\n  y();\r\n}\r\n</script>";
             var spans = OutlineSpanBuilder.Build(src, AspParser.Parse(src).AllRegions);
-            var foo = spans.Single(s => s.Hint.Contains("function foo"));
+            var foo = spans.Single(s => src.Substring(s.HintStart).StartsWith("function foo", System.StringComparison.Ordinal));
             var barStart = src.IndexOf("function bar", System.StringComparison.Ordinal);
             Assert.Equal(barStart - 2, foo.End);
         }
